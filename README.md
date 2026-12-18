@@ -187,6 +187,20 @@ Output shape (one file per window; extra fields such as `window`, `deck_count`,
                            "sideboard": []}}]}
 ```
 
+## Phase 4: daily meta update
+
+`.github/workflows/update_meta.yml` runs daily (18:30 UTC, after the cache's ~17:00
+UTC refresh) and on manual `workflow_dispatch`. It seeds cards, ingests the trailing
+60-day window (the widest daily pull; never `--full-history`), runs `classify` and
+`analyze`, and refreshes `last_7d.json`, `last_14d.json`, `last_30d.json` and
+`last_60d.json` (each with its `large_events` block) plus `unclassified_report.json`.
+Only `analytics/out/` is committed to the default branch. The SQLite file, Scryfall
+dump and cache JSON stay on the runner, and a check fails the job if anything outside
+`analytics/out/` changed. Runs that change only `generated_at` are discarded, and the
+commit is pushed with the default `GITHUB_TOKEN` and `[skip ci]`, so it does not
+retrigger workflows. No secrets or paid services are used. If the default branch is
+protected, allow `github-actions[bot]` to push to it.
+
 ## Tests
 
 ```bash
