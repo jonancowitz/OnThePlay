@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { presetFor } from './lib'
 import type { EventSize, Filters, PresetData, PresetId, Source, TimeWindow } from './types'
 
-const WINDOWS: TimeWindow[] = ['last_14d', 'last_30d', 'post_ban']
+const WINDOWS: TimeWindow[] = ['last_7d', 'last_14d', 'last_30d', 'last_60d']
 const SIZES: EventSize[] = ['all', '64plus']
 const SOURCES: Source[] = ['all', 'mtgo', 'paper']
 

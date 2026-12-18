@@ -1,96 +1,96 @@
 {
  "format": "pauper",
- "preset": "post_ban",
+ "preset": "last_60d",
  "generated_at": "2026-12-18T12:00:00Z",
  "archetypes": [
   {
    "id": "kuldotha-red",
    "name": "Kuldotha Red",
    "color_identity": "R",
-   "meta_share": 0.1415,
-   "wins": 106,
-   "losses": 124,
-   "draws": 7,
-   "n": 237,
-   "win_rate": 0.461,
-   "ci_low": 0.398,
-   "ci_high": 0.525,
-   "ev": 0.457,
+   "meta_share": 0.1818,
+   "wins": 504,
+   "losses": 491,
+   "draws": 27,
+   "n": 1022,
+   "win_rate": 0.507,
+   "ci_low": 0.476,
+   "ci_high": 0.538,
+   "ev": 0.512,
    "bad_matchups_45": 2,
    "bad_matchups_40": 2,
-   "matchup_stdev": 0.162,
+   "matchup_stdev": 0.101,
    "matchups": {
     "kuldotha-red": {
-     "wins": 10,
-     "losses": 11,
-     "draws": 0,
-     "n": 21,
-     "win_rate": 0.476,
-     "ci_low": 0.283,
-     "ci_high": 0.676
+     "wins": 53,
+     "losses": 53,
+     "draws": 4,
+     "n": 110,
+     "win_rate": 0.5,
+     "ci_low": 0.406,
+     "ci_high": 0.594
     },
     "affinity": {
-     "wins": 11,
-     "losses": 32,
-     "draws": 2,
-     "n": 45,
-     "win_rate": 0.256,
-     "ci_low": 0.149,
-     "ci_high": 0.402
+     "wins": 88,
+     "losses": 135,
+     "draws": 5,
+     "n": 228,
+     "win_rate": 0.395,
+     "ci_low": 0.333,
+     "ci_high": 0.46
     },
     "grixis-affinity": {
-     "wins": 14,
-     "losses": 16,
-     "draws": 1,
-     "n": 31,
-     "win_rate": 0.467,
-     "ci_low": 0.302,
-     "ci_high": 0.639
+     "wins": 59,
+     "losses": 66,
+     "draws": 3,
+     "n": 128,
+     "win_rate": 0.472,
+     "ci_low": 0.387,
+     "ci_high": 0.559
     },
     "broodscale": {
-     "wins": 15,
-     "losses": 18,
+     "wins": 64,
+     "losses": 44,
      "draws": 1,
-     "n": 34,
-     "win_rate": 0.455,
-     "ci_low": 0.298,
-     "ci_high": 0.62
+     "n": 109,
+     "win_rate": 0.593,
+     "ci_low": 0.498,
+     "ci_high": 0.681
     },
     "mono-blue-faeries": {
-     "wins": 23,
-     "losses": 19,
-     "draws": 2,
-     "n": 44,
-     "win_rate": 0.548,
-     "ci_low": 0.399,
-     "ci_high": 0.688
+     "wins": 101,
+     "losses": 68,
+     "draws": 4,
+     "n": 173,
+     "win_rate": 0.598,
+     "ci_low": 0.522,
+     "ci_high": 0.669
     },
     "jund-wildfire": {
-     "wins": 22,
-     "losses": 7,
-     "draws": 0,
-     "n": 29,
-     "win_rate": 0.759,
-     "ci_low": 0.579,
-     "ci_high": 0.878
+     "wins": 92,
+     "losses": 58,
+     "draws": 4,
+     "n": 154,
+     "win_rate": 0.613,
+     "ci_low": 0.533,
+     "ci_high": 0.688
     },
     "caw-gates": {
-     "wins": 17,
-     "losses": 20,
-     "draws": 1,
-     "n": 38,
-     "win_rate": 0.459,
-     "ci_low": 0.31,
-     "ci_high": 0.616
+     "wins": 93,
+     "losses": 106,
+     "draws": 8,
+     "n": 207,
+     "win_rate": 0.467,
+     "ci_low": 0.399,
+     "ci_high": 0.537
     },
     "bogles": {
-     "wins": 4,
-     "losses": 12,
-     "draws": 0,
-     "n": 16,
-     "win_rate": 0.25,
-     "ci_low": 0.102,
-     "ci_high": 0.495
+     "wins": 7,
+     "losses": 14,
+     "draws": 2,
+     "n": 23,
+     "win_rate": 0.333,
+     "ci_low": 0.172,
+     "ci_high": 0.546
     }
    },
    "flex_slots": [
@@ -99,34 +99,34 @@
      "board": "main",
      "copies": {
       "0": {
-       "n": 3,
-       "win_rate": 0.333,
-       "ci_low": 0.061,
-       "ci_high": 0.792
+       "n": 7,
+       "win_rate": 0.571,
+       "ci_low": 0.25,
+       "ci_high": 0.842
       },
       "1": {
-       "n": 3,
-       "win_rate": 0.333,
-       "ci_low": 0.061,
-       "ci_high": 0.792
+       "n": 9,
+       "win_rate": 0.556,
+       "ci_low": 0.267,
+       "ci_high": 0.811
       },
       "2": {
-       "n": 4,
-       "win_rate": 0.5,
-       "ci_low": 0.15,
-       "ci_high": 0.85
+       "n": 17,
+       "win_rate": 0.471,
+       "ci_low": 0.262,
+       "ci_high": 0.69
       },
       "3": {
-       "n": 8,
-       "win_rate": 0.5,
-       "ci_low": 0.215,
-       "ci_high": 0.785
+       "n": 37,
+       "win_rate": 0.514,
+       "ci_low": 0.359,
+       "ci_high": 0.666
       },
       "4": {
-       "n": 24,
-       "win_rate": 0.417,
-       "ci_low": 0.245,
-       "ci_high": 0.612
+       "n": 111,
+       "win_rate": 0.468,
+       "ci_low": 0.378,
+       "ci_high": 0.561
       }
      }
     },
@@ -135,34 +135,34 @@
      "board": "main",
      "copies": {
       "0": {
-       "n": 4,
+       "n": 22,
        "win_rate": 0.5,
-       "ci_low": 0.15,
-       "ci_high": 0.85
+       "ci_low": 0.307,
+       "ci_high": 0.693
       },
       "1": {
-       "n": 4,
+       "n": 18,
        "win_rate": 0.5,
-       "ci_low": 0.15,
-       "ci_high": 0.85
+       "ci_low": 0.29,
+       "ci_high": 0.71
       },
       "2": {
-       "n": 7,
-       "win_rate": 0.429,
-       "ci_low": 0.158,
-       "ci_high": 0.75
+       "n": 31,
+       "win_rate": 0.516,
+       "ci_low": 0.348,
+       "ci_high": 0.68
       },
       "3": {
-       "n": 19,
-       "win_rate": 0.474,
-       "ci_low": 0.273,
-       "ci_high": 0.683
+       "n": 81,
+       "win_rate": 0.506,
+       "ci_low": 0.4,
+       "ci_high": 0.612
       },
       "4": {
-       "n": 3,
-       "win_rate": 0.667,
-       "ci_low": 0.208,
-       "ci_high": 0.939
+       "n": 13,
+       "win_rate": 0.538,
+       "ci_low": 0.291,
+       "ci_high": 0.768
       }
      }
     },
@@ -171,34 +171,34 @@
      "board": "side",
      "copies": {
       "0": {
-       "n": 6,
+       "n": 24,
        "win_rate": 0.5,
-       "ci_low": 0.188,
-       "ci_high": 0.812
+       "ci_low": 0.314,
+       "ci_high": 0.686
       },
       "1": {
-       "n": 8,
-       "win_rate": 0.5,
-       "ci_low": 0.215,
-       "ci_high": 0.785
+       "n": 37,
+       "win_rate": 0.514,
+       "ci_low": 0.359,
+       "ci_high": 0.666
       },
       "2": {
-       "n": 12,
-       "win_rate": 0.417,
-       "ci_low": 0.193,
-       "ci_high": 0.68
+       "n": 50,
+       "win_rate": 0.48,
+       "ci_low": 0.348,
+       "ci_high": 0.615
       },
       "3": {
-       "n": 12,
-       "win_rate": 0.417,
-       "ci_low": 0.193,
-       "ci_high": 0.68
+       "n": 51,
+       "win_rate": 0.51,
+       "ci_low": 0.377,
+       "ci_high": 0.641
       },
       "4": {
-       "n": 3,
-       "win_rate": 0.333,
-       "ci_low": 0.061,
-       "ci_high": 0.792
+       "n": 9,
+       "win_rate": 0.556,
+       "ci_low": 0.267,
+       "ci_high": 0.811
       }
      }
     }
@@ -309,90 +309,90 @@
    "id": "affinity",
    "name": "Affinity",
    "color_identity": "U",
-   "meta_share": 0.1604,
-   "wins": 135,
-   "losses": 113,
-   "draws": 9,
-   "n": 257,
-   "win_rate": 0.544,
-   "ci_low": 0.482,
-   "ci_high": 0.605,
-   "ev": 0.54,
-   "bad_matchups_45": 2,
+   "meta_share": 0.1616,
+   "wins": 506,
+   "losses": 428,
+   "draws": 24,
+   "n": 958,
+   "win_rate": 0.542,
+   "ci_low": 0.51,
+   "ci_high": 0.573,
+   "ev": 0.539,
+   "bad_matchups_45": 1,
    "bad_matchups_40": 0,
-   "matchup_stdev": 0.102,
+   "matchup_stdev": 0.069,
    "matchups": {
     "kuldotha-red": {
-     "wins": 32,
-     "losses": 11,
-     "draws": 2,
-     "n": 45,
-     "win_rate": 0.744,
-     "ci_low": 0.598,
-     "ci_high": 0.851
+     "wins": 135,
+     "losses": 88,
+     "draws": 5,
+     "n": 228,
+     "win_rate": 0.605,
+     "ci_low": 0.54,
+     "ci_high": 0.667
     },
     "affinity": {
-     "wins": 10,
-     "losses": 11,
-     "draws": 1,
-     "n": 22,
-     "win_rate": 0.476,
-     "ci_low": 0.283,
-     "ci_high": 0.676
+     "wins": 48,
+     "losses": 49,
+     "draws": 4,
+     "n": 101,
+     "win_rate": 0.495,
+     "ci_low": 0.397,
+     "ci_high": 0.593
     },
     "grixis-affinity": {
-     "wins": 19,
-     "losses": 18,
-     "draws": 0,
-     "n": 37,
-     "win_rate": 0.514,
-     "ci_low": 0.359,
-     "ci_high": 0.666
+     "wins": 57,
+     "losses": 51,
+     "draws": 2,
+     "n": 110,
+     "win_rate": 0.528,
+     "ci_low": 0.434,
+     "ci_high": 0.619
     },
     "broodscale": {
-     "wins": 18,
-     "losses": 17,
+     "wins": 52,
+     "losses": 36,
      "draws": 1,
-     "n": 36,
-     "win_rate": 0.514,
-     "ci_low": 0.356,
-     "ci_high": 0.67
+     "n": 89,
+     "win_rate": 0.591,
+     "ci_low": 0.486,
+     "ci_high": 0.688
     },
     "mono-blue-faeries": {
-     "wins": 17,
-     "losses": 23,
-     "draws": 1,
-     "n": 41,
-     "win_rate": 0.425,
-     "ci_low": 0.285,
-     "ci_high": 0.578
+     "wins": 78,
+     "losses": 93,
+     "draws": 5,
+     "n": 176,
+     "win_rate": 0.456,
+     "ci_low": 0.383,
+     "ci_high": 0.531
     },
     "jund-wildfire": {
-     "wins": 20,
-     "losses": 13,
-     "draws": 3,
-     "n": 36,
-     "win_rate": 0.606,
-     "ci_low": 0.437,
-     "ci_high": 0.753
+     "wins": 88,
+     "losses": 65,
+     "draws": 5,
+     "n": 158,
+     "win_rate": 0.575,
+     "ci_low": 0.496,
+     "ci_high": 0.651
     },
     "caw-gates": {
-     "wins": 22,
-     "losses": 22,
-     "draws": 1,
-     "n": 45,
-     "win_rate": 0.5,
-     "ci_low": 0.358,
-     "ci_high": 0.642
+     "wins": 86,
+     "losses": 80,
+     "draws": 6,
+     "n": 172,
+     "win_rate": 0.518,
+     "ci_low": 0.443,
+     "ci_high": 0.593
     },
     "bogles": {
-     "wins": 7,
-     "losses": 9,
-     "draws": 1,
-     "n": 17,
-     "win_rate": 0.438,
-     "ci_low": 0.231,
-     "ci_high": 0.668
+     "wins": 10,
+     "losses": 15,
+     "draws": 0,
+     "n": 25,
+     "win_rate": 0.4,
+     "ci_low": 0.234,
+     "ci_high": 0.593
     }
    },
    "flex_slots": [
@@ -401,34 +401,34 @@
      "board": "main",
      "copies": {
       "0": {
-       "n": 3,
-       "win_rate": 0.667,
-       "ci_low": 0.208,
-       "ci_high": 0.939
+       "n": 7,
+       "win_rate": 0.571,
+       "ci_low": 0.25,
+       "ci_high": 0.842
       },
       "1": {
-       "n": 3,
-       "win_rate": 0.667,
-       "ci_low": 0.208,
-       "ci_high": 0.939
+       "n": 9,
+       "win_rate": 0.556,
+       "ci_low": 0.267,
+       "ci_high": 0.811
       },
       "2": {
-       "n": 6,
-       "win_rate": 0.5,
-       "ci_low": 0.188,
-       "ci_high": 0.812
+       "n": 24,
+       "win_rate": 0.542,
+       "ci_low": 0.351,
+       "ci_high": 0.721
       },
       "3": {
-       "n": 10,
-       "win_rate": 0.6,
-       "ci_low": 0.313,
-       "ci_high": 0.832
+       "n": 34,
+       "win_rate": 0.559,
+       "ci_low": 0.395,
+       "ci_high": 0.711
       },
       "4": {
-       "n": 21,
+       "n": 77,
        "win_rate": 0.571,
-       "ci_low": 0.365,
-       "ci_high": 0.755
+       "ci_low": 0.46,
+       "ci_high": 0.676
       }
      }
     },
@@ -437,34 +437,34 @@
      "board": "side",
      "copies": {
       "0": {
-       "n": 9,
-       "win_rate": 0.556,
-       "ci_low": 0.267,
-       "ci_high": 0.811
+       "n": 29,
+       "win_rate": 0.552,
+       "ci_low": 0.375,
+       "ci_high": 0.716
       },
       "1": {
-       "n": 7,
-       "win_rate": 0.571,
-       "ci_low": 0.25,
-       "ci_high": 0.842
+       "n": 24,
+       "win_rate": 0.583,
+       "ci_low": 0.388,
+       "ci_high": 0.755
       },
       "2": {
-       "n": 10,
-       "win_rate": 0.6,
-       "ci_low": 0.313,
-       "ci_high": 0.832
+       "n": 37,
+       "win_rate": 0.541,
+       "ci_low": 0.384,
+       "ci_high": 0.69
       },
       "3": {
-       "n": 16,
-       "win_rate": 0.5,
-       "ci_low": 0.28,
-       "ci_high": 0.72
+       "n": 59,
+       "win_rate": 0.525,
+       "ci_low": 0.4,
+       "ci_high": 0.647
       },
       "4": {
-       "n": 3,
-       "win_rate": 0.667,
-       "ci_low": 0.208,
-       "ci_high": 0.939
+       "n": 8,
+       "win_rate": 0.5,
+       "ci_low": 0.215,
+       "ci_high": 0.785
       }
      }
     }
@@ -585,90 +585,90 @@
    "id": "grixis-affinity",
    "name": "Grixis Affinity",
    "color_identity": "UBR",
-   "meta_share": 0.1132,
-   "wins": 94,
-   "losses": 98,
-   "draws": 4,
-   "n": 196,
-   "win_rate": 0.49,
-   "ci_low": 0.42,
+   "meta_share": 0.1111,
+   "wins": 332,
+   "losses": 305,
+   "draws": 17,
+   "n": 654,
+   "win_rate": 0.521,
+   "ci_low": 0.482,
    "ci_high": 0.56,
-   "ev": 0.491,
-   "bad_matchups_45": 2,
+   "ev": 0.521,
+   "bad_matchups_45": 0,
    "bad_matchups_40": 0,
-   "matchup_stdev": 0.048,
+   "matchup_stdev": 0.04,
    "matchups": {
     "kuldotha-red": {
-     "wins": 16,
-     "losses": 14,
-     "draws": 1,
-     "n": 31,
-     "win_rate": 0.533,
-     "ci_low": 0.361,
-     "ci_high": 0.698
+     "wins": 66,
+     "losses": 59,
+     "draws": 3,
+     "n": 128,
+     "win_rate": 0.528,
+     "ci_low": 0.441,
+     "ci_high": 0.613
     },
     "affinity": {
-     "wins": 18,
-     "losses": 19,
-     "draws": 0,
-     "n": 37,
-     "win_rate": 0.486,
-     "ci_low": 0.334,
-     "ci_high": 0.641
+     "wins": 51,
+     "losses": 57,
+     "draws": 2,
+     "n": 110,
+     "win_rate": 0.472,
+     "ci_low": 0.381,
+     "ci_high": 0.566
     },
     "grixis-affinity": {
-     "wins": 5,
-     "losses": 5,
+     "wins": 18,
+     "losses": 18,
      "draws": 0,
-     "n": 10,
+     "n": 36,
      "win_rate": 0.5,
-     "ci_low": 0.237,
-     "ci_high": 0.763
+     "ci_low": 0.345,
+     "ci_high": 0.655
     },
     "broodscale": {
-     "wins": 11,
-     "losses": 12,
-     "draws": 1,
-     "n": 24,
-     "win_rate": 0.478,
-     "ci_low": 0.292,
-     "ci_high": 0.67
+     "wins": 33,
+     "losses": 25,
+     "draws": 0,
+     "n": 58,
+     "win_rate": 0.569,
+     "ci_low": 0.441,
+     "ci_high": 0.688
     },
     "mono-blue-faeries": {
-     "wins": 15,
-     "losses": 19,
-     "draws": 0,
-     "n": 34,
-     "win_rate": 0.441,
-     "ci_low": 0.289,
-     "ci_high": 0.605
-    },
-    "jund-wildfire": {
-     "wins": 13,
-     "losses": 11,
-     "draws": 1,
-     "n": 25,
-     "win_rate": 0.542,
-     "ci_low": 0.351,
-     "ci_high": 0.721
-    },
-    "caw-gates": {
-     "wins": 13,
-     "losses": 19,
-     "draws": 1,
-     "n": 33,
-     "win_rate": 0.406,
-     "ci_low": 0.255,
+     "wins": 64,
+     "losses": 66,
+     "draws": 4,
+     "n": 134,
+     "win_rate": 0.492,
+     "ci_low": 0.408,
      "ci_high": 0.577
     },
+    "jund-wildfire": {
+     "wins": 52,
+     "losses": 39,
+     "draws": 4,
+     "n": 95,
+     "win_rate": 0.571,
+     "ci_low": 0.469,
+     "ci_high": 0.668
+    },
+    "caw-gates": {
+     "wins": 59,
+     "losses": 51,
+     "draws": 3,
+     "n": 113,
+     "win_rate": 0.536,
+     "ci_low": 0.444,
+     "ci_high": 0.627
+    },
     "bogles": {
-     "wins": 8,
-     "losses": 4,
-     "draws": 0,
-     "n": 12,
-     "win_rate": 0.667,
-     "ci_low": 0.391,
-     "ci_high": 0.862
+     "wins": 7,
+     "losses": 8,
+     "draws": 1,
+     "n": 16,
+     "win_rate": 0.467,
+     "ci_low": 0.248,
+     "ci_high": 0.699
     }
    },
    "flex_slots": [
@@ -677,34 +677,34 @@
      "board": "main",
      "copies": {
       "0": {
-       "n": 3,
-       "win_rate": 0.333,
-       "ci_low": 0.061,
-       "ci_high": 0.792
+       "n": 8,
+       "win_rate": 0.5,
+       "ci_low": 0.215,
+       "ci_high": 0.785
       },
       "1": {
-       "n": 3,
-       "win_rate": 0.333,
-       "ci_low": 0.061,
-       "ci_high": 0.792
+       "n": 11,
+       "win_rate": 0.455,
+       "ci_low": 0.213,
+       "ci_high": 0.72
       },
       "2": {
-       "n": 6,
+       "n": 20,
        "win_rate": 0.5,
-       "ci_low": 0.188,
-       "ci_high": 0.812
+       "ci_low": 0.299,
+       "ci_high": 0.701
       },
       "3": {
-       "n": 15,
-       "win_rate": 0.533,
-       "ci_low": 0.301,
-       "ci_high": 0.752
+       "n": 47,
+       "win_rate": 0.532,
+       "ci_low": 0.392,
+       "ci_high": 0.667
       },
       "4": {
-       "n": 7,
-       "win_rate": 0.571,
-       "ci_low": 0.25,
-       "ci_high": 0.842
+       "n": 20,
+       "win_rate": 0.55,
+       "ci_low": 0.342,
+       "ci_high": 0.742
       }
      }
     },
@@ -713,34 +713,34 @@
      "board": "side",
      "copies": {
       "0": {
-       "n": 6,
-       "win_rate": 0.5,
-       "ci_low": 0.188,
-       "ci_high": 0.812
+       "n": 24,
+       "win_rate": 0.542,
+       "ci_low": 0.351,
+       "ci_high": 0.721
       },
       "1": {
-       "n": 5,
-       "win_rate": 0.6,
-       "ci_low": 0.231,
-       "ci_high": 0.882
+       "n": 18,
+       "win_rate": 0.556,
+       "ci_low": 0.337,
+       "ci_high": 0.754
       },
       "2": {
-       "n": 6,
-       "win_rate": 0.5,
-       "ci_low": 0.188,
-       "ci_high": 0.812
+       "n": 21,
+       "win_rate": 0.524,
+       "ci_low": 0.324,
+       "ci_high": 0.717
       },
       "3": {
-       "n": 14,
-       "win_rate": 0.429,
-       "ci_low": 0.214,
-       "ci_high": 0.674
+       "n": 42,
+       "win_rate": 0.524,
+       "ci_low": 0.377,
+       "ci_high": 0.666
       },
       "4": {
-       "n": 3,
-       "win_rate": 0.333,
-       "ci_low": 0.061,
-       "ci_high": 0.792
+       "n": 5,
+       "win_rate": 0.4,
+       "ci_low": 0.118,
+       "ci_high": 0.769
       }
      }
     }
@@ -871,90 +871,90 @@
    "id": "broodscale",
    "name": "Broodscale",
    "color_identity": "BG",
-   "meta_share": 0.1132,
-   "wins": 102,
-   "losses": 96,
-   "draws": 4,
-   "n": 202,
-   "win_rate": 0.515,
-   "ci_low": 0.446,
-   "ci_high": 0.584,
-   "ev": 0.515,
-   "bad_matchups_45": 1,
+   "meta_share": 0.0808,
+   "wins": 219,
+   "losses": 295,
+   "draws": 9,
+   "n": 523,
+   "win_rate": 0.426,
+   "ci_low": 0.384,
+   "ci_high": 0.469,
+   "ev": 0.424,
+   "bad_matchups_45": 5,
    "bad_matchups_40": 1,
-   "matchup_stdev": 0.094,
+   "matchup_stdev": 0.039,
    "matchups": {
     "kuldotha-red": {
-     "wins": 18,
-     "losses": 15,
+     "wins": 44,
+     "losses": 64,
      "draws": 1,
-     "n": 34,
-     "win_rate": 0.545,
-     "ci_low": 0.38,
-     "ci_high": 0.702
+     "n": 109,
+     "win_rate": 0.407,
+     "ci_low": 0.319,
+     "ci_high": 0.502
     },
     "affinity": {
-     "wins": 17,
-     "losses": 18,
+     "wins": 36,
+     "losses": 52,
      "draws": 1,
-     "n": 36,
-     "win_rate": 0.486,
-     "ci_low": 0.33,
-     "ci_high": 0.644
+     "n": 89,
+     "win_rate": 0.409,
+     "ci_low": 0.312,
+     "ci_high": 0.514
     },
     "grixis-affinity": {
-     "wins": 12,
-     "losses": 11,
-     "draws": 1,
-     "n": 24,
-     "win_rate": 0.522,
-     "ci_low": 0.33,
-     "ci_high": 0.708
+     "wins": 25,
+     "losses": 33,
+     "draws": 0,
+     "n": 58,
+     "win_rate": 0.431,
+     "ci_low": 0.312,
+     "ci_high": 0.559
     },
     "broodscale": {
-     "wins": 6,
-     "losses": 7,
-     "draws": 0,
-     "n": 13,
-     "win_rate": 0.462,
-     "ci_low": 0.232,
-     "ci_high": 0.709
+     "wins": 11,
+     "losses": 11,
+     "draws": 2,
+     "n": 24,
+     "win_rate": 0.5,
+     "ci_low": 0.307,
+     "ci_high": 0.693
     },
     "mono-blue-faeries": {
-     "wins": 11,
-     "losses": 23,
-     "draws": 0,
-     "n": 34,
-     "win_rate": 0.324,
-     "ci_low": 0.191,
-     "ci_high": 0.492
+     "wins": 31,
+     "losses": 56,
+     "draws": 2,
+     "n": 89,
+     "win_rate": 0.356,
+     "ci_low": 0.264,
+     "ci_high": 0.461
     },
     "jund-wildfire": {
-     "wins": 15,
-     "losses": 9,
+     "wins": 29,
+     "losses": 40,
      "draws": 1,
-     "n": 25,
-     "win_rate": 0.625,
-     "ci_low": 0.427,
-     "ci_high": 0.788
+     "n": 70,
+     "win_rate": 0.42,
+     "ci_low": 0.311,
+     "ci_high": 0.538
     },
     "caw-gates": {
-     "wins": 20,
-     "losses": 15,
-     "draws": 0,
-     "n": 35,
-     "win_rate": 0.571,
-     "ci_low": 0.409,
-     "ci_high": 0.72
+     "wins": 45,
+     "losses": 47,
+     "draws": 4,
+     "n": 96,
+     "win_rate": 0.489,
+     "ci_low": 0.389,
+     "ci_high": 0.59
     },
     "bogles": {
      "wins": 9,
-     "losses": 5,
+     "losses": 3,
      "draws": 0,
-     "n": 14,
-     "win_rate": 0.643,
-     "ci_low": 0.388,
-     "ci_high": 0.837
+     "n": 12,
+     "win_rate": 0.75,
+     "ci_low": 0.468,
+     "ci_high": 0.911
     }
    },
    "flex_slots": [
@@ -963,34 +963,34 @@
      "board": "main",
      "copies": {
       "0": {
-       "n": 3,
-       "win_rate": 0.333,
-       "ci_low": 0.061,
-       "ci_high": 0.792
+       "n": 6,
+       "win_rate": 0.5,
+       "ci_low": 0.188,
+       "ci_high": 0.812
       },
       "1": {
-       "n": 3,
-       "win_rate": 0.667,
-       "ci_low": 0.208,
-       "ci_high": 0.939
+       "n": 9,
+       "win_rate": 0.444,
+       "ci_low": 0.189,
+       "ci_high": 0.733
       },
       "2": {
-       "n": 5,
-       "win_rate": 0.6,
-       "ci_low": 0.231,
-       "ci_high": 0.882
+       "n": 13,
+       "win_rate": 0.385,
+       "ci_low": 0.177,
+       "ci_high": 0.645
       },
       "3": {
-       "n": 8,
-       "win_rate": 0.5,
-       "ci_low": 0.215,
-       "ci_high": 0.785
+       "n": 20,
+       "win_rate": 0.45,
+       "ci_low": 0.258,
+       "ci_high": 0.658
       },
       "4": {
-       "n": 16,
-       "win_rate": 0.5,
-       "ci_low": 0.28,
-       "ci_high": 0.72
+       "n": 40,
+       "win_rate": 0.425,
+       "ci_low": 0.285,
+       "ci_high": 0.578
       }
      }
     },
@@ -999,34 +999,34 @@
      "board": "side",
      "copies": {
       "0": {
-       "n": 10,
-       "win_rate": 0.5,
-       "ci_low": 0.237,
-       "ci_high": 0.763
+       "n": 28,
+       "win_rate": 0.393,
+       "ci_low": 0.236,
+       "ci_high": 0.576
       },
       "1": {
-       "n": 7,
-       "win_rate": 0.429,
-       "ci_low": 0.158,
-       "ci_high": 0.75
+       "n": 16,
+       "win_rate": 0.438,
+       "ci_low": 0.231,
+       "ci_high": 0.668
       },
       "2": {
-       "n": 7,
-       "win_rate": 0.429,
-       "ci_low": 0.158,
-       "ci_high": 0.75
+       "n": 19,
+       "win_rate": 0.421,
+       "ci_low": 0.231,
+       "ci_high": 0.637
       },
       "3": {
-       "n": 8,
-       "win_rate": 0.5,
-       "ci_low": 0.215,
-       "ci_high": 0.785
+       "n": 21,
+       "win_rate": 0.476,
+       "ci_low": 0.283,
+       "ci_high": 0.676
       },
       "4": {
-       "n": 3,
-       "win_rate": 0.667,
-       "ci_low": 0.208,
-       "ci_high": 0.939
+       "n": 4,
+       "win_rate": 0.5,
+       "ci_low": 0.15,
+       "ci_high": 0.85
       }
      }
     }
@@ -1147,90 +1147,90 @@
    "id": "mono-blue-faeries",
    "name": "Mono-Blue Faeries",
    "color_identity": "U",
-   "meta_share": 0.1509,
-   "wins": 128,
-   "losses": 114,
-   "draws": 5,
-   "n": 247,
-   "win_rate": 0.529,
-   "ci_low": 0.466,
-   "ci_high": 0.591,
-   "ev": 0.53,
+   "meta_share": 0.1616,
+   "wins": 443,
+   "losses": 466,
+   "draws": 20,
+   "n": 929,
+   "win_rate": 0.487,
+   "ci_low": 0.455,
+   "ci_high": 0.52,
+   "ev": 0.486,
    "bad_matchups_45": 2,
    "bad_matchups_40": 0,
-   "matchup_stdev": 0.083,
+   "matchup_stdev": 0.076,
    "matchups": {
     "kuldotha-red": {
-     "wins": 19,
-     "losses": 23,
-     "draws": 2,
-     "n": 44,
-     "win_rate": 0.452,
-     "ci_low": 0.312,
-     "ci_high": 0.601
+     "wins": 68,
+     "losses": 101,
+     "draws": 4,
+     "n": 173,
+     "win_rate": 0.402,
+     "ci_low": 0.331,
+     "ci_high": 0.478
     },
     "affinity": {
-     "wins": 23,
-     "losses": 17,
-     "draws": 1,
-     "n": 41,
-     "win_rate": 0.575,
-     "ci_low": 0.422,
-     "ci_high": 0.715
+     "wins": 93,
+     "losses": 78,
+     "draws": 5,
+     "n": 176,
+     "win_rate": 0.544,
+     "ci_low": 0.469,
+     "ci_high": 0.617
     },
     "grixis-affinity": {
-     "wins": 19,
-     "losses": 15,
-     "draws": 0,
-     "n": 34,
-     "win_rate": 0.559,
-     "ci_low": 0.395,
-     "ci_high": 0.711
-    },
-    "broodscale": {
-     "wins": 23,
-     "losses": 11,
-     "draws": 0,
-     "n": 34,
-     "win_rate": 0.676,
-     "ci_low": 0.508,
-     "ci_high": 0.809
-    },
-    "mono-blue-faeries": {
-     "wins": 9,
-     "losses": 10,
-     "draws": 0,
-     "n": 19,
-     "win_rate": 0.474,
-     "ci_low": 0.273,
-     "ci_high": 0.683
-    },
-    "jund-wildfire": {
-     "wins": 14,
-     "losses": 19,
-     "draws": 1,
-     "n": 34,
-     "win_rate": 0.424,
-     "ci_low": 0.272,
+     "wins": 66,
+     "losses": 64,
+     "draws": 4,
+     "n": 134,
+     "win_rate": 0.508,
+     "ci_low": 0.423,
      "ci_high": 0.592
     },
-    "caw-gates": {
-     "wins": 22,
-     "losses": 19,
+    "broodscale": {
+     "wins": 56,
+     "losses": 31,
+     "draws": 2,
+     "n": 89,
+     "win_rate": 0.644,
+     "ci_low": 0.539,
+     "ci_high": 0.736
+    },
+    "mono-blue-faeries": {
+     "wins": 42,
+     "losses": 43,
      "draws": 0,
-     "n": 41,
-     "win_rate": 0.537,
-     "ci_low": 0.387,
-     "ci_high": 0.679
+     "n": 85,
+     "win_rate": 0.494,
+     "ci_low": 0.39,
+     "ci_high": 0.598
+    },
+    "jund-wildfire": {
+     "wins": 75,
+     "losses": 86,
+     "draws": 4,
+     "n": 165,
+     "win_rate": 0.466,
+     "ci_low": 0.39,
+     "ci_high": 0.543
+    },
+    "caw-gates": {
+     "wins": 73,
+     "losses": 96,
+     "draws": 1,
+     "n": 170,
+     "win_rate": 0.432,
+     "ci_low": 0.36,
+     "ci_high": 0.507
     },
     "bogles": {
-     "wins": 8,
+     "wins": 12,
      "losses": 10,
-     "draws": 1,
-     "n": 19,
-     "win_rate": 0.444,
-     "ci_low": 0.246,
-     "ci_high": 0.663
+     "draws": 0,
+     "n": 22,
+     "win_rate": 0.545,
+     "ci_low": 0.347,
+     "ci_high": 0.731
     }
    },
    "flex_slots": [
@@ -1239,34 +1239,34 @@
      "board": "main",
      "copies": {
       "0": {
-       "n": 3,
-       "win_rate": 0.667,
-       "ci_low": 0.208,
-       "ci_high": 0.939
+       "n": 4,
+       "win_rate": 0.5,
+       "ci_low": 0.15,
+       "ci_high": 0.85
       },
       "1": {
-       "n": 3,
-       "win_rate": 0.667,
-       "ci_low": 0.208,
-       "ci_high": 0.939
+       "n": 7,
+       "win_rate": 0.429,
+       "ci_low": 0.158,
+       "ci_high": 0.75
       },
       "2": {
-       "n": 5,
-       "win_rate": 0.6,
-       "ci_low": 0.231,
-       "ci_high": 0.882
+       "n": 18,
+       "win_rate": 0.5,
+       "ci_low": 0.29,
+       "ci_high": 0.71
       },
       "3": {
-       "n": 9,
-       "win_rate": 0.556,
-       "ci_low": 0.267,
-       "ci_high": 0.811
+       "n": 30,
+       "win_rate": 0.5,
+       "ci_low": 0.332,
+       "ci_high": 0.668
       },
       "4": {
-       "n": 24,
-       "win_rate": 0.583,
-       "ci_low": 0.388,
-       "ci_high": 0.755
+       "n": 91,
+       "win_rate": 0.484,
+       "ci_low": 0.384,
+       "ci_high": 0.585
       }
      }
     },
@@ -1275,34 +1275,34 @@
      "board": "main",
      "copies": {
       "0": {
-       "n": 12,
-       "win_rate": 0.583,
-       "ci_low": 0.32,
-       "ci_high": 0.807
+       "n": 45,
+       "win_rate": 0.511,
+       "ci_low": 0.37,
+       "ci_high": 0.65
       },
       "1": {
-       "n": 4,
-       "win_rate": 0.5,
-       "ci_low": 0.15,
-       "ci_high": 0.85
-      },
-      "2": {
        "n": 15,
        "win_rate": 0.533,
        "ci_low": 0.301,
        "ci_high": 0.752
       },
-      "3": {
-       "n": 6,
+      "2": {
+       "n": 60,
        "win_rate": 0.5,
-       "ci_low": 0.188,
-       "ci_high": 0.812
+       "ci_low": 0.377,
+       "ci_high": 0.623
+      },
+      "3": {
+       "n": 23,
+       "win_rate": 0.435,
+       "ci_low": 0.256,
+       "ci_high": 0.632
       },
       "4": {
-       "n": 3,
-       "win_rate": 0.667,
-       "ci_low": 0.208,
-       "ci_high": 0.939
+       "n": 8,
+       "win_rate": 0.5,
+       "ci_low": 0.215,
+       "ci_high": 0.785
       }
      }
     }
@@ -1428,90 +1428,90 @@
    "id": "jund-wildfire",
    "name": "Jund Wildfire",
    "color_identity": "BRG",
-   "meta_share": 0.1038,
-   "wins": 80,
-   "losses": 105,
-   "draws": 7,
-   "n": 192,
-   "win_rate": 0.432,
-   "ci_low": 0.363,
-   "ci_high": 0.504,
-   "ev": 0.43,
-   "bad_matchups_45": 4,
-   "bad_matchups_40": 3,
-   "matchup_stdev": 0.1,
+   "meta_share": 0.1313,
+   "wins": 351,
+   "losses": 410,
+   "draws": 20,
+   "n": 781,
+   "win_rate": 0.461,
+   "ci_low": 0.426,
+   "ci_high": 0.497,
+   "ev": 0.459,
+   "bad_matchups_45": 3,
+   "bad_matchups_40": 1,
+   "matchup_stdev": 0.062,
    "matchups": {
     "kuldotha-red": {
-     "wins": 7,
-     "losses": 22,
-     "draws": 0,
-     "n": 29,
-     "win_rate": 0.241,
-     "ci_low": 0.122,
-     "ci_high": 0.421
+     "wins": 58,
+     "losses": 92,
+     "draws": 4,
+     "n": 154,
+     "win_rate": 0.387,
+     "ci_low": 0.312,
+     "ci_high": 0.467
     },
     "affinity": {
-     "wins": 13,
-     "losses": 20,
-     "draws": 3,
-     "n": 36,
-     "win_rate": 0.394,
-     "ci_low": 0.247,
-     "ci_high": 0.563
+     "wins": 65,
+     "losses": 88,
+     "draws": 5,
+     "n": 158,
+     "win_rate": 0.425,
+     "ci_low": 0.349,
+     "ci_high": 0.504
     },
     "grixis-affinity": {
-     "wins": 11,
-     "losses": 13,
-     "draws": 1,
-     "n": 25,
-     "win_rate": 0.458,
-     "ci_low": 0.279,
-     "ci_high": 0.649
+     "wins": 39,
+     "losses": 52,
+     "draws": 4,
+     "n": 95,
+     "win_rate": 0.429,
+     "ci_low": 0.332,
+     "ci_high": 0.531
     },
     "broodscale": {
-     "wins": 9,
-     "losses": 15,
+     "wins": 40,
+     "losses": 29,
      "draws": 1,
-     "n": 25,
-     "win_rate": 0.375,
-     "ci_low": 0.212,
-     "ci_high": 0.573
+     "n": 70,
+     "win_rate": 0.58,
+     "ci_low": 0.462,
+     "ci_high": 0.689
     },
     "mono-blue-faeries": {
-     "wins": 19,
-     "losses": 14,
-     "draws": 1,
-     "n": 34,
-     "win_rate": 0.576,
-     "ci_low": 0.408,
-     "ci_high": 0.728
+     "wins": 86,
+     "losses": 75,
+     "draws": 4,
+     "n": 165,
+     "win_rate": 0.534,
+     "ci_low": 0.457,
+     "ci_high": 0.61
     },
     "jund-wildfire": {
-     "wins": 5,
-     "losses": 6,
-     "draws": 0,
-     "n": 11,
-     "win_rate": 0.455,
-     "ci_low": 0.213,
-     "ci_high": 0.72
+     "wins": 26,
+     "losses": 27,
+     "draws": 2,
+     "n": 55,
+     "win_rate": 0.491,
+     "ci_low": 0.361,
+     "ci_high": 0.621
     },
     "caw-gates": {
-     "wins": 12,
-     "losses": 16,
-     "draws": 1,
-     "n": 29,
-     "win_rate": 0.429,
-     "ci_low": 0.265,
-     "ci_high": 0.609
+     "wins": 54,
+     "losses": 63,
+     "draws": 2,
+     "n": 119,
+     "win_rate": 0.462,
+     "ci_low": 0.374,
+     "ci_high": 0.552
     },
     "bogles": {
      "wins": 9,
-     "losses": 5,
+     "losses": 11,
      "draws": 0,
-     "n": 14,
-     "win_rate": 0.643,
-     "ci_low": 0.388,
-     "ci_high": 0.837
+     "n": 20,
+     "win_rate": 0.45,
+     "ci_low": 0.258,
+     "ci_high": 0.658
     }
    },
    "flex_slots": [
@@ -1520,34 +1520,34 @@
      "board": "main",
      "copies": {
       "0": {
-       "n": 3,
-       "win_rate": 0.333,
-       "ci_low": 0.061,
-       "ci_high": 0.792
+       "n": 10,
+       "win_rate": 0.5,
+       "ci_low": 0.237,
+       "ci_high": 0.763
       },
       "1": {
-       "n": 4,
+       "n": 14,
        "win_rate": 0.5,
-       "ci_low": 0.15,
-       "ci_high": 0.85
+       "ci_low": 0.268,
+       "ci_high": 0.732
       },
       "2": {
-       "n": 4,
-       "win_rate": 0.5,
-       "ci_low": 0.15,
-       "ci_high": 0.85
+       "n": 14,
+       "win_rate": 0.429,
+       "ci_low": 0.214,
+       "ci_high": 0.674
       },
       "3": {
-       "n": 6,
-       "win_rate": 0.5,
-       "ci_low": 0.188,
-       "ci_high": 0.812
+       "n": 24,
+       "win_rate": 0.458,
+       "ci_low": 0.279,
+       "ci_high": 0.649
       },
       "4": {
-       "n": 17,
-       "win_rate": 0.412,
-       "ci_low": 0.216,
-       "ci_high": 0.64
+       "n": 61,
+       "win_rate": 0.426,
+       "ci_low": 0.31,
+       "ci_high": 0.551
       }
      }
     },
@@ -1556,34 +1556,34 @@
      "board": "side",
      "copies": {
       "0": {
-       "n": 7,
-       "win_rate": 0.429,
-       "ci_low": 0.158,
-       "ci_high": 0.75
+       "n": 34,
+       "win_rate": 0.412,
+       "ci_low": 0.264,
+       "ci_high": 0.578
       },
       "1": {
-       "n": 3,
-       "win_rate": 0.333,
-       "ci_low": 0.061,
-       "ci_high": 0.792
+       "n": 13,
+       "win_rate": 0.462,
+       "ci_low": 0.232,
+       "ci_high": 0.709
       },
       "2": {
-       "n": 10,
-       "win_rate": 0.4,
-       "ci_low": 0.168,
-       "ci_high": 0.687
+       "n": 41,
+       "win_rate": 0.463,
+       "ci_low": 0.321,
+       "ci_high": 0.613
       },
       "3": {
-       "n": 9,
-       "win_rate": 0.444,
-       "ci_low": 0.189,
-       "ci_high": 0.733
+       "n": 40,
+       "win_rate": 0.475,
+       "ci_low": 0.329,
+       "ci_high": 0.625
       },
       "4": {
-       "n": 3,
-       "win_rate": 0.333,
-       "ci_low": 0.061,
-       "ci_high": 0.792
+       "n": 6,
+       "win_rate": 0.5,
+       "ci_low": 0.188,
+       "ci_high": 0.812
       }
      }
     }
@@ -1704,90 +1704,90 @@
    "id": "caw-gates",
    "name": "Caw-Gates",
    "color_identity": "WU",
-   "meta_share": 0.1509,
-   "wins": 125,
-   "losses": 108,
-   "draws": 5,
-   "n": 238,
-   "win_rate": 0.536,
-   "ci_low": 0.472,
-   "ci_high": 0.599,
-   "ev": 0.541,
-   "bad_matchups_45": 1,
+   "meta_share": 0.1515,
+   "wins": 454,
+   "losses": 418,
+   "draws": 24,
+   "n": 896,
+   "win_rate": 0.521,
+   "ci_low": 0.487,
+   "ci_high": 0.554,
+   "ev": 0.521,
+   "bad_matchups_45": 0,
    "bad_matchups_40": 0,
-   "matchup_stdev": 0.137,
+   "matchup_stdev": 0.039,
    "matchups": {
     "kuldotha-red": {
-     "wins": 20,
-     "losses": 17,
-     "draws": 1,
-     "n": 38,
-     "win_rate": 0.541,
-     "ci_low": 0.384,
-     "ci_high": 0.69
+     "wins": 106,
+     "losses": 93,
+     "draws": 8,
+     "n": 207,
+     "win_rate": 0.533,
+     "ci_low": 0.463,
+     "ci_high": 0.601
     },
     "affinity": {
-     "wins": 22,
-     "losses": 22,
-     "draws": 1,
-     "n": 45,
-     "win_rate": 0.5,
-     "ci_low": 0.358,
-     "ci_high": 0.642
+     "wins": 80,
+     "losses": 86,
+     "draws": 6,
+     "n": 172,
+     "win_rate": 0.482,
+     "ci_low": 0.407,
+     "ci_high": 0.557
     },
     "grixis-affinity": {
-     "wins": 19,
-     "losses": 13,
-     "draws": 1,
-     "n": 33,
-     "win_rate": 0.594,
-     "ci_low": 0.423,
-     "ci_high": 0.745
+     "wins": 51,
+     "losses": 59,
+     "draws": 3,
+     "n": 113,
+     "win_rate": 0.464,
+     "ci_low": 0.373,
+     "ci_high": 0.556
     },
     "broodscale": {
-     "wins": 15,
-     "losses": 20,
-     "draws": 0,
-     "n": 35,
-     "win_rate": 0.429,
-     "ci_low": 0.28,
-     "ci_high": 0.591
+     "wins": 47,
+     "losses": 45,
+     "draws": 4,
+     "n": 96,
+     "win_rate": 0.511,
+     "ci_low": 0.41,
+     "ci_high": 0.611
     },
     "mono-blue-faeries": {
-     "wins": 19,
-     "losses": 22,
-     "draws": 0,
-     "n": 41,
-     "win_rate": 0.463,
-     "ci_low": 0.321,
-     "ci_high": 0.613
+     "wins": 96,
+     "losses": 73,
+     "draws": 1,
+     "n": 170,
+     "win_rate": 0.568,
+     "ci_low": 0.493,
+     "ci_high": 0.64
     },
     "jund-wildfire": {
-     "wins": 16,
-     "losses": 12,
-     "draws": 1,
-     "n": 29,
-     "win_rate": 0.571,
-     "ci_low": 0.391,
-     "ci_high": 0.735
+     "wins": 63,
+     "losses": 54,
+     "draws": 2,
+     "n": 119,
+     "win_rate": 0.538,
+     "ci_low": 0.448,
+     "ci_high": 0.626
     },
     "caw-gates": {
-     "wins": 9,
-     "losses": 10,
-     "draws": 1,
-     "n": 20,
-     "win_rate": 0.474,
-     "ci_low": 0.273,
-     "ci_high": 0.683
+     "wins": 39,
+     "losses": 39,
+     "draws": 3,
+     "n": 81,
+     "win_rate": 0.5,
+     "ci_low": 0.392,
+     "ci_high": 0.608
     },
     "bogles": {
-     "wins": 14,
-     "losses": 2,
-     "draws": 1,
-     "n": 17,
-     "win_rate": 0.875,
-     "ci_low": 0.64,
-     "ci_high": 0.965
+     "wins": 11,
+     "losses": 8,
+     "draws": 0,
+     "n": 19,
+     "win_rate": 0.579,
+     "ci_low": 0.363,
+     "ci_high": 0.769
     }
    },
    "flex_slots": [
@@ -1796,34 +1796,34 @@
      "board": "main",
      "copies": {
       "0": {
-       "n": 3,
-       "win_rate": 0.333,
-       "ci_low": 0.061,
-       "ci_high": 0.792
+       "n": 6,
+       "win_rate": 0.5,
+       "ci_low": 0.188,
+       "ci_high": 0.812
       },
       "1": {
-       "n": 3,
-       "win_rate": 0.667,
-       "ci_low": 0.208,
-       "ci_high": 0.939
+       "n": 13,
+       "win_rate": 0.538,
+       "ci_low": 0.291,
+       "ci_high": 0.768
       },
       "2": {
-       "n": 5,
-       "win_rate": 0.6,
-       "ci_low": 0.231,
-       "ci_high": 0.882
+       "n": 19,
+       "win_rate": 0.526,
+       "ci_low": 0.317,
+       "ci_high": 0.727
       },
       "3": {
-       "n": 9,
-       "win_rate": 0.556,
-       "ci_low": 0.267,
-       "ci_high": 0.811
+       "n": 34,
+       "win_rate": 0.529,
+       "ci_low": 0.367,
+       "ci_high": 0.685
       },
       "4": {
-       "n": 19,
-       "win_rate": 0.579,
-       "ci_low": 0.363,
-       "ci_high": 0.769
+       "n": 73,
+       "win_rate": 0.562,
+       "ci_low": 0.448,
+       "ci_high": 0.67
       }
      }
     },
@@ -1832,34 +1832,34 @@
      "board": "side",
      "copies": {
       "0": {
-       "n": 11,
-       "win_rate": 0.545,
-       "ci_low": 0.28,
-       "ci_high": 0.787
+       "n": 41,
+       "win_rate": 0.512,
+       "ci_low": 0.365,
+       "ci_high": 0.657
       },
       "1": {
-       "n": 4,
-       "win_rate": 0.5,
-       "ci_low": 0.15,
-       "ci_high": 0.85
-      },
-      "2": {
        "n": 14,
        "win_rate": 0.5,
        "ci_low": 0.268,
        "ci_high": 0.732
       },
+      "2": {
+       "n": 57,
+       "win_rate": 0.509,
+       "ci_low": 0.383,
+       "ci_high": 0.634
+      },
       "3": {
-       "n": 8,
-       "win_rate": 0.5,
-       "ci_low": 0.215,
-       "ci_high": 0.785
+       "n": 32,
+       "win_rate": 0.531,
+       "ci_low": 0.364,
+       "ci_high": 0.691
       },
       "4": {
-       "n": 3,
-       "win_rate": 0.667,
-       "ci_low": 0.208,
-       "ci_high": 0.939
+       "n": 7,
+       "win_rate": 0.571,
+       "ci_low": 0.25,
+       "ci_high": 0.842
       }
      }
     }
@@ -1980,90 +1980,90 @@
    "id": "bogles",
    "name": "Bogles",
    "color_identity": "GW",
-   "meta_share": 0.066,
-   "wins": 47,
-   "losses": 59,
+   "meta_share": 0.0202,
+   "wins": 69,
+   "losses": 65,
    "draws": 3,
-   "n": 109,
-   "win_rate": 0.443,
-   "ci_low": 0.352,
-   "ci_high": 0.538,
-   "ev": 0.444,
+   "n": 137,
+   "win_rate": 0.515,
+   "ci_low": 0.431,
+   "ci_high": 0.598,
+   "ev": 0.518,
    "bad_matchups_45": 1,
-   "bad_matchups_40": 1,
-   "matchup_stdev": 0.229,
+   "bad_matchups_40": 0,
+   "matchup_stdev": 0.083,
    "matchups": {
     "kuldotha-red": {
-     "wins": 12,
-     "losses": 4,
-     "draws": 0,
-     "n": 16,
-     "win_rate": 0.75,
-     "ci_low": 0.505,
-     "ci_high": 0.898
+     "wins": 14,
+     "losses": 7,
+     "draws": 2,
+     "n": 23,
+     "win_rate": 0.667,
+     "ci_low": 0.454,
+     "ci_high": 0.828
     },
     "affinity": {
-     "wins": 9,
-     "losses": 7,
-     "draws": 1,
-     "n": 17,
-     "win_rate": 0.563,
-     "ci_low": 0.332,
-     "ci_high": 0.769
+     "wins": 15,
+     "losses": 10,
+     "draws": 0,
+     "n": 25,
+     "win_rate": 0.6,
+     "ci_low": 0.407,
+     "ci_high": 0.766
     },
     "grixis-affinity": {
-     "wins": 4,
-     "losses": 8,
-     "draws": 0,
-     "n": 12,
-     "win_rate": 0.333,
-     "ci_low": 0.138,
-     "ci_high": 0.609
+     "wins": 8,
+     "losses": 7,
+     "draws": 1,
+     "n": 16,
+     "win_rate": 0.533,
+     "ci_low": 0.301,
+     "ci_high": 0.752
     },
     "broodscale": {
-     "wins": 5,
+     "wins": 3,
      "losses": 9,
      "draws": 0,
-     "n": 14,
-     "win_rate": 0.357,
-     "ci_low": 0.163,
-     "ci_high": 0.612
+     "n": 12,
+     "win_rate": 0.25,
+     "ci_low": 0.089,
+     "ci_high": 0.532
     },
     "mono-blue-faeries": {
      "wins": 10,
-     "losses": 8,
-     "draws": 1,
-     "n": 19,
-     "win_rate": 0.556,
-     "ci_low": 0.337,
-     "ci_high": 0.754
+     "losses": 12,
+     "draws": 0,
+     "n": 22,
+     "win_rate": 0.455,
+     "ci_low": 0.269,
+     "ci_high": 0.653
     },
     "jund-wildfire": {
-     "wins": 5,
+     "wins": 11,
      "losses": 9,
      "draws": 0,
-     "n": 14,
-     "win_rate": 0.357,
-     "ci_low": 0.163,
-     "ci_high": 0.612
+     "n": 20,
+     "win_rate": 0.55,
+     "ci_low": 0.342,
+     "ci_high": 0.742
     },
     "caw-gates": {
-     "wins": 2,
-     "losses": 14,
-     "draws": 1,
-     "n": 17,
-     "win_rate": 0.125,
-     "ci_low": 0.035,
-     "ci_high": 0.36
+     "wins": 8,
+     "losses": 11,
+     "draws": 0,
+     "n": 19,
+     "win_rate": 0.421,
+     "ci_low": 0.231,
+     "ci_high": 0.637
     },
     "bogles": {
-     "wins": 2,
-     "losses": 3,
+     "wins": 1,
+     "losses": 1,
      "draws": 0,
-     "n": 5,
-     "win_rate": 0.4,
-     "ci_low": 0.118,
-     "ci_high": 0.769
+     "n": 2,
+     "win_rate": 0.5,
+     "ci_low": 0.095,
+     "ci_high": 0.905
     }
    },
    "flex_slots": [
@@ -2073,33 +2073,33 @@
      "copies": {
       "0": {
        "n": 3,
-       "win_rate": 0.333,
-       "ci_low": 0.061,
-       "ci_high": 0.792
+       "win_rate": 0.667,
+       "ci_low": 0.208,
+       "ci_high": 0.939
       },
       "1": {
        "n": 3,
-       "win_rate": 0.333,
-       "ci_low": 0.061,
-       "ci_high": 0.792
+       "win_rate": 0.667,
+       "ci_low": 0.208,
+       "ci_high": 0.939
       },
       "2": {
-       "n": 4,
+       "n": 6,
        "win_rate": 0.5,
-       "ci_low": 0.15,
-       "ci_high": 0.85
+       "ci_low": 0.188,
+       "ci_high": 0.812
       },
       "3": {
-       "n": 4,
-       "win_rate": 0.5,
-       "ci_low": 0.15,
-       "ci_high": 0.85
+       "n": 5,
+       "win_rate": 0.6,
+       "ci_low": 0.231,
+       "ci_high": 0.882
       },
       "4": {
-       "n": 5,
-       "win_rate": 0.4,
-       "ci_low": 0.118,
-       "ci_high": 0.769
+       "n": 7,
+       "win_rate": 0.571,
+       "ci_low": 0.25,
+       "ci_high": 0.842
       }
      }
     },
@@ -2108,10 +2108,10 @@
      "board": "side",
      "copies": {
       "0": {
-       "n": 4,
+       "n": 6,
        "win_rate": 0.5,
-       "ci_low": 0.15,
-       "ci_high": 0.85
+       "ci_low": 0.188,
+       "ci_high": 0.812
       },
       "1": {
        "n": 3,
@@ -2120,16 +2120,16 @@
        "ci_high": 0.792
       },
       "2": {
-       "n": 8,
-       "win_rate": 0.5,
-       "ci_low": 0.215,
-       "ci_high": 0.785
+       "n": 9,
+       "win_rate": 0.556,
+       "ci_low": 0.267,
+       "ci_high": 0.811
       },
       "3": {
        "n": 3,
-       "win_rate": 0.333,
-       "ci_low": 0.061,
-       "ci_high": 0.792
+       "win_rate": 0.667,
+       "ci_low": 0.208,
+       "ci_high": 0.939
       },
       "4": {
        "n": 3,

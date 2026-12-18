@@ -68,9 +68,11 @@ export default function ScatterPlot({ archetypes }: { archetypes: Archetype[] })
       src: a,
     }
   })
-  for (const p of points) {
-    p.left = points.some((q) => q !== p && q.x > p.x && q.x - p.x < 2.5 && Math.abs(q.y - p.y) < 1.5)
-  }
+  points.forEach((p, i) => {
+    p.left = points.some(
+      (q, j) => j !== i && (q.x > p.x + 0.05 || (Math.abs(q.x - p.x) <= 0.05 && j > i)) && q.x - p.x < 2.5 && Math.abs(q.y - p.y) < 1.5,
+    )
+  })
 
   const yMin = Math.floor(Math.min(...archetypes.map((a) => a.ci_low * 100), 45) / 5) * 5
   const yMax = Math.ceil(Math.max(...archetypes.map((a) => a.ci_high * 100), 55) / 5) * 5

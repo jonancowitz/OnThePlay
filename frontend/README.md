@@ -11,7 +11,7 @@ npm run fixtures # regenerate the placeholder JSON in public/data/
 
 ## Data contract
 
-The app reads `public/data/<preset>.json` at runtime (`last_14d`, `last_30d`, `post_ban`, `large_events_64plus`). Each file has `format`, `preset`, `generated_at` and an `archetypes[]` array (shape in `src/types.ts`).
+The app reads `public/data/<preset>.json` at runtime (`last_7d`, `last_14d`, `last_30d`, `last_60d`, `large_events_64plus`). Each file has `format`, `preset`, `generated_at` and an `archetypes[]` array (shape in `src/types.ts`).
 
 **The JSON checked in here is fixture data** produced by `scripts/generate-fixtures.mjs` (seeded, deterministic). It stands in until the analytics pipeline writes real files to the same paths; replacing the files requires no frontend change.
 
@@ -24,9 +24,9 @@ Conventions the UI relies on:
 
 ## Filters
 
-- Time window and event size choose the preset file. `64+` maps to `large_events_64plus.json` and takes precedence over the time window (that dataset has its own window), so the window buttons are disabled while it is active.
+- Time window (Last 7 / 14 / 30 / 60 Days) chooses the preset file. Event size is its own control: `All` uses the window file, `64+` uses `large_events_64plus.json`. The window buttons stay enabled with 64+, but until the pipeline emits per-window 64+ files (extend `presetFor()` in `src/lib.ts`) that dataset is a single file, so the window does not change it and the bar says so. Unknown values in the URL (for example the old `window=post_ban`) fall back to Last 30 Days.
 - **Source (All / MTGO / Paper) is a client-side no-op for now**: the JSON is not split by source, so every selection shows the same data and the bar says so. When the pipeline emits per-source files, extend `presetFor()` in `src/lib.ts`.
-- Filters live in the URL hash query (`#/?window=post_ban&size=all&source=all`), so views are shareable.
+- Filters live in the URL hash query (`#/?window=last_60d&size=all&source=all`), so views are shareable.
 
 ## Routes (hash router, so it works on static hosting)
 

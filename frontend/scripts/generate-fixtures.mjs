@@ -53,9 +53,10 @@ const UPPER = {
 }
 
 const PRESETS = [
+  { preset: 'last_7d', seed: 7, total: 520, shareShift: [0.02, -0.01, 0.01, 0.01, -0.01, 0, -0.02, 0.01], pShift: 0.015 },
   { preset: 'last_14d', seed: 14, total: 1100, shareShift: [0.01, -0.01, 0.01, 0, -0.01, 0.01, -0.01, 0], pShift: 0.01 },
   { preset: 'last_30d', seed: 30, total: 1900, shareShift: [0, 0, 0, 0, 0, 0, 0, 0], pShift: 0 },
-  { preset: 'post_ban', seed: 99, total: 950, shareShift: [-0.05, 0.02, 0.01, 0.03, 0.02, -0.01, 0.01, 0.03], pShift: -0.015 },
+  { preset: 'last_60d', seed: 60, total: 3400, shareShift: [-0.02, 0.01, 0, -0.01, 0.02, 0.01, 0, -0.022], pShift: -0.01 },
   { preset: 'large_events_64plus', seed: 64, total: 700, shareShift: [0.01, 0.02, -0.01, 0.01, 0.02, -0.02, -0.02, 0.01], pShift: 0.02 },
 ]
 

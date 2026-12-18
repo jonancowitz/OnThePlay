@@ -1,4 +1,4 @@
-export type PresetId = 'last_14d' | 'last_30d' | 'post_ban' | 'large_events_64plus'
+export type PresetId = 'last_7d' | 'last_14d' | 'last_30d' | 'last_60d' | 'large_events_64plus'
 
 export interface Record3 {
   wins: number
@@ -50,7 +50,7 @@ export interface PresetData {
   archetypes: Archetype[]
 }
 
-export type TimeWindow = 'last_14d' | 'last_30d' | 'post_ban'
+export type TimeWindow = 'last_7d' | 'last_14d' | 'last_30d' | 'last_60d'
 export type EventSize = 'all' | '64plus'
 export type Source = 'all' | 'mtgo' | 'paper'
 
