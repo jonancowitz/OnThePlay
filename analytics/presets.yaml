@@ -1,0 +1,22 @@
+# Analytics presets. Each preset is exported to analytics/out/<preset>.json.
+#
+# Windows are anchored on `as_of`, which defaults to the newest tournament date
+# in the database (override with `ontheplay analyze --as-of YYYY-MM-DD`), so a
+# preset is never empty just because the cache is a few days behind.
+#
+#   days         trailing window of N days ending at as_of (inclusive)
+#   since        explicit start date (ISO); used instead of `days`
+#   min_players  only events with at least this many players
+presets:
+  last_14d:
+    days: 14
+  last_30d:
+    days: 30
+  post_ban:
+    # Seeker of Skybreak (94 mainboard copies Jun 13-29 2026) vanishes from every
+    # list after 2026-06-29 and is banned in Scryfall's Pauper legality, so the
+    # ban took effect for events from 2026-06-30. Edit this when the banlist moves.
+    since: "2026-06-30"
+  large_events_64plus:
+    days: 90
+    min_players: 64

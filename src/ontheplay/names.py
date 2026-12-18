@@ -54,6 +54,10 @@ class CardIndex:
                 return self._faces[key]
         return None
 
+    def known_keys(self) -> set[str]:
+        """Every normalized full name and face name in the index."""
+        return set(self._full) | set(self._faces)
+
     def __len__(self) -> int:
         return len(self._full)
 
