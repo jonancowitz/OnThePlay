@@ -162,8 +162,8 @@ is given):
   decided games count (`--min-matchup-n`).
 - `flex_slots`: per archetype, main and side cards whose most common copy count
   (0-4) covers under 90% of decks, with `n`, win rate and Wilson CI per copy count.
-- `post_ban` starts 2026-06-30 (see the comment in `analytics/presets.yaml`);
-  override with `--ban-date`. Archetypes with fewer than 3 decks in a preset are
+- `post_ban` starts 2026-06-29, when Seeker of Skybreak was banned (see
+  `analytics/presets.yaml`); override with `--ban-date`. Archetypes with fewer than 3 decks in a preset are
   omitted (`--min-decks`).
 
 Output shape (one file per preset; extra fields such as `window`, `deck_count`
