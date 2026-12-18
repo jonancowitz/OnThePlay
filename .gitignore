@@ -1,0 +1,34 @@
+# Local data stores and downloaded dumps
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+data/
+bulk-data/
+*-bulk*.json
+oracle-cards*.json
+default-cards*.json
+all-cards*.json
+
+# Cloned / downloaded decklist cache checkouts (never commit raw cache JSON)
+MTG_decklistcache/
+MTGODecklistCache/
+decklistcache/
+cache-checkout/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.env

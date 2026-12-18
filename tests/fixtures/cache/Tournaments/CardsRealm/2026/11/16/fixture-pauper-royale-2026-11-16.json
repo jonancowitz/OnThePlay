@@ -1,0 +1,45 @@
+{
+ "Tournament": {
+  "Date": "2026-11-16T23:00:00",
+  "Name": "Fixture Pauper Royale",
+  "Uri": "https://mtg.cardsrealm.com/en-us/tournament/fixture",
+  "Formats": "Pauper"
+ },
+ "Decks": [
+  {
+   "Date": null,
+   "Player": "Yan",
+   "Result": "1st Place",
+   "AnchorUri": null,
+   "Mainboard": [
+    {
+     "Count": 4,
+     "CardName": "Lightning Bolt"
+    },
+    {
+     "Count": 4,
+     "CardName": "Monastery Swiftspear"
+    },
+    {
+     "Count": 4,
+     "CardName": "Burning-Tree Emissary"
+    },
+    {
+     "Count": 3,
+     "CardName": "Lava Dart"
+    },
+    {
+     "Count": 1,
+     "CardName": "Fire // Ice"
+    },
+    {
+     "Count": 20,
+     "CardName": "Mountain"
+    }
+   ],
+   "Sideboard": []
+  }
+ ],
+ "Rounds": [],
+ "Standings": []
+}

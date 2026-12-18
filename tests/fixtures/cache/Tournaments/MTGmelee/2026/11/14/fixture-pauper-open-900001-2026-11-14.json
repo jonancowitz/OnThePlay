@@ -1,0 +1,160 @@
+{
+ "tournament": {
+  "date": "2026-11-14T09:30:00+00:00",
+  "name": "Fixture Pauper Open",
+  "uri": "https://melee.gg/Tournament/View/900001",
+  "formats": [
+   "Pauper"
+  ]
+ },
+ "decks": [
+  {
+   "date": null,
+   "player": "Eve",
+   "result": "1st Place",
+   "anchor_uri": "https://melee.gg/Decklist/View/fixture-eve",
+   "mainboard": [
+    {
+     "count": 4,
+     "card_name": "Counterspell"
+    },
+    {
+     "count": 4,
+     "card_name": "Preordain"
+    },
+    {
+     "count": 3,
+     "card_name": "Mulldrifter"
+    },
+    {
+     "count": 4,
+     "card_name": "Delver of Secrets"
+    },
+    {
+     "count": 2,
+     "card_name": "Dandân"
+    },
+    {
+     "count": 18,
+     "card_name": "Island"
+    }
+   ],
+   "sideboard": []
+  },
+  {
+   "date": null,
+   "player": "Farid",
+   "result": "2nd Place",
+   "anchor_uri": null,
+   "mainboard": [
+    {
+     "count": 4,
+     "card_name": "Chainer's Edict"
+    },
+    {
+     "count": 3,
+     "card_name": "Gurmag Angler"
+    },
+    {
+     "count": 4,
+     "card_name": "Kor Skyfisher"
+    },
+    {
+     "count": 2,
+     "card_name": "Ancestral Mask"
+    },
+    {
+     "count": 8,
+     "card_name": "Swamp"
+    },
+    {
+     "count": 6,
+     "card_name": "Plains"
+    },
+    {
+     "count": 4,
+     "card_name": "Forest"
+    }
+   ],
+   "sideboard": []
+  },
+  {
+   "date": null,
+   "player": "Gus",
+   "result": "7-2",
+   "anchor_uri": null,
+   "mainboard": [
+    {
+     "count": 4,
+     "card_name": "Lightning Bolt"
+    },
+    {
+     "count": 4,
+     "card_name": "Monastery Swiftspear"
+    },
+    {
+     "count": 4,
+     "card_name": "Burning-Tree Emissary"
+    },
+    {
+     "count": 3,
+     "card_name": "Lava Dart"
+    },
+    {
+     "count": 1,
+     "card_name": "Fire // Ice"
+    },
+    {
+     "count": 20,
+     "card_name": "Mountain"
+    }
+   ],
+   "sideboard": []
+  }
+ ],
+ "rounds": [
+  {
+   "round_name": "Round 1",
+   "matches": [
+    {
+     "player1": "Eve",
+     "player2": "Farid",
+     "result": "2-0-0"
+    },
+    {
+     "player1": "Gus",
+     "player2": "-",
+     "result": "2-0-0"
+    },
+    {
+     "player1": "Gus",
+     "player2": "Nodeck Player",
+     "result": "2-1-0"
+    }
+   ]
+  },
+  {
+   "round_name": "Round 2",
+   "matches": [
+    {
+     "player1": "Eve",
+     "player2": "Gus",
+     "result": "1-1-1"
+    }
+   ]
+  }
+ ],
+ "standings": [
+  {
+   "rank": 1,
+   "player": "Eve",
+   "points": 9,
+   "wins": 3,
+   "losses": 0,
+   "draws": 0,
+   "omwp": 0.5,
+   "gwp": 0.8,
+   "ogwp": 0.5
+  }
+ ]
+}

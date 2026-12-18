@@ -1,0 +1,484 @@
+[
+ {
+  "object": "card",
+  "oracle_id": "e0a09013-0738-5395-b07f-873115b97fb9",
+  "name": "Lightning Bolt",
+  "mana_cost": "{R}",
+  "cmc": 1,
+  "type_line": "Instant",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "scryfall_uri": "https://scryfall.com/card/fixture/Lightning-Bolt",
+  "image_uris": {
+   "normal": "https://cards.example/Lightning_Bolt.jpg"
+  },
+  "legalities": {
+   "pauper": "legal",
+   "modern": "legal"
+  }
+ },
+ {
+  "object": "card",
+  "oracle_id": "307d6f37-6a19-5e6f-86e2-6e10beb30de7",
+  "name": "Counterspell",
+  "mana_cost": "{U}{U}",
+  "cmc": 2,
+  "type_line": "Instant",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "scryfall_uri": "https://scryfall.com/card/fixture/Counterspell",
+  "image_uris": {
+   "normal": "https://cards.example/Counterspell.jpg"
+  },
+  "legalities": {
+   "pauper": "legal",
+   "modern": "legal"
+  }
+ },
+ {
+  "object": "card",
+  "oracle_id": "56a80aa4-92d5-5e1f-8eb0-fb5bce0eabbe",
+  "name": "Preordain",
+  "mana_cost": "{U}",
+  "cmc": 1,
+  "type_line": "Sorcery",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "scryfall_uri": "https://scryfall.com/card/fixture/Preordain",
+  "image_uris": {
+   "normal": "https://cards.example/Preordain.jpg"
+  },
+  "legalities": {
+   "pauper": "legal",
+   "modern": "legal"
+  }
+ },
+ {
+  "object": "card",
+  "oracle_id": "ed360a7a-9992-5ccf-8522-5a315a7a9590",
+  "name": "Mulldrifter",
+  "mana_cost": "{4}{U}",
+  "cmc": 5,
+  "type_line": "Creature — Elemental",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "scryfall_uri": "https://scryfall.com/card/fixture/Mulldrifter",
+  "image_uris": {
+   "normal": "https://cards.example/Mulldrifter.jpg"
+  },
+  "legalities": {
+   "pauper": "legal",
+   "modern": "legal"
+  }
+ },
+ {
+  "object": "card",
+  "oracle_id": "4b38bdda-3fb7-5cbb-8dfb-c9c035c5d75d",
+  "name": "Monastery Swiftspear",
+  "mana_cost": "{R}",
+  "cmc": 1,
+  "type_line": "Creature — Human Monk",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "scryfall_uri": "https://scryfall.com/card/fixture/Monastery-Swiftspear",
+  "image_uris": {
+   "normal": "https://cards.example/Monastery_Swiftspear.jpg"
+  },
+  "legalities": {
+   "pauper": "legal",
+   "modern": "legal"
+  }
+ },
+ {
+  "object": "card",
+  "oracle_id": "e8c08d28-b3c9-5333-8e8a-7a5f6d668d98",
+  "name": "Burning-Tree Emissary",
+  "mana_cost": "{R/G}{R/G}",
+  "cmc": 2,
+  "type_line": "Creature — Goblin Shaman",
+  "colors": [
+   "R",
+   "G"
+  ],
+  "color_identity": [
+   "R",
+   "G"
+  ],
+  "scryfall_uri": "https://scryfall.com/card/fixture/Burning-Tree-Emissary",
+  "image_uris": {
+   "normal": "https://cards.example/Burning-Tree_Emissary.jpg"
+  },
+  "legalities": {
+   "pauper": "legal",
+   "modern": "legal"
+  }
+ },
+ {
+  "object": "card",
+  "oracle_id": "1d6bd416-d44f-50ed-a0db-3a66e44010d9",
+  "name": "Lava Dart",
+  "mana_cost": "{R}",
+  "cmc": 1,
+  "type_line": "Instant",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ],
+  "scryfall_uri": "https://scryfall.com/card/fixture/Lava-Dart",
+  "image_uris": {
+   "normal": "https://cards.example/Lava_Dart.jpg"
+  },
+  "legalities": {
+   "pauper": "legal",
+   "modern": "legal"
+  }
+ },
+ {
+  "object": "card",
+  "oracle_id": "185a937d-bb7d-53be-860e-74255f4c65e2",
+  "name": "Chainer's Edict",
+  "mana_cost": "{1}{B}",
+  "cmc": 2,
+  "type_line": "Sorcery",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "scryfall_uri": "https://scryfall.com/card/fixture/Chainer's-Edict",
+  "image_uris": {
+   "normal": "https://cards.example/Chainer's_Edict.jpg"
+  },
+  "legalities": {
+   "pauper": "legal",
+   "modern": "legal"
+  }
+ },
+ {
+  "object": "card",
+  "oracle_id": "3533bd40-a115-5c24-bb73-40e13f0b625f",
+  "name": "Gurmag Angler",
+  "mana_cost": "{6}{B}",
+  "cmc": 7,
+  "type_line": "Creature — Fish Horror",
+  "colors": [
+   "B"
+  ],
+  "color_identity": [
+   "B"
+  ],
+  "scryfall_uri": "https://scryfall.com/card/fixture/Gurmag-Angler",
+  "image_uris": {
+   "normal": "https://cards.example/Gurmag_Angler.jpg"
+  },
+  "legalities": {
+   "pauper": "legal",
+   "modern": "legal"
+  }
+ },
+ {
+  "object": "card",
+  "oracle_id": "47a892a6-7bf3-5c6e-8b57-a7e5f6bd8a8e",
+  "name": "Dandân",
+  "mana_cost": "{U}{U}",
+  "cmc": 2,
+  "type_line": "Creature — Fish",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ],
+  "scryfall_uri": "https://scryfall.com/card/fixture/Dandân",
+  "image_uris": {
+   "normal": "https://cards.example/Dandân.jpg"
+  },
+  "legalities": {
+   "pauper": "legal",
+   "modern": "legal"
+  }
+ },
+ {
+  "object": "card",
+  "oracle_id": "1e57941d-bb78-5df0-9519-d24e869ce64a",
+  "name": "Ancestral Mask",
+  "mana_cost": "{2}{G}",
+  "cmc": 3,
+  "type_line": "Enchantment — Aura",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "scryfall_uri": "https://scryfall.com/card/fixture/Ancestral-Mask",
+  "image_uris": {
+   "normal": "https://cards.example/Ancestral_Mask.jpg"
+  },
+  "legalities": {
+   "pauper": "legal",
+   "modern": "legal"
+  }
+ },
+ {
+  "object": "card",
+  "oracle_id": "792a494b-1756-55f9-94ff-02a82bf643cd",
+  "name": "Kor Skyfisher",
+  "mana_cost": "{1}{W}",
+  "cmc": 2,
+  "type_line": "Creature — Kor Soldier",
+  "colors": [
+   "W"
+  ],
+  "color_identity": [
+   "W"
+  ],
+  "scryfall_uri": "https://scryfall.com/card/fixture/Kor-Skyfisher",
+  "image_uris": {
+   "normal": "https://cards.example/Kor_Skyfisher.jpg"
+  },
+  "legalities": {
+   "pauper": "legal",
+   "modern": "legal"
+  }
+ },
+ {
+  "object": "card",
+  "oracle_id": "67f787ac-f415-514a-ae37-7cb0804d1270",
+  "name": "Island",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Basic Land — Island",
+  "colors": [],
+  "color_identity": [
+   "U"
+  ],
+  "scryfall_uri": "https://scryfall.com/card/fixture/Island",
+  "image_uris": {
+   "normal": "https://cards.example/Island.jpg"
+  },
+  "legalities": {
+   "pauper": "legal",
+   "modern": "legal"
+  }
+ },
+ {
+  "object": "card",
+  "oracle_id": "d89117f9-e188-59c2-803b-c5dc801be5b4",
+  "name": "Mountain",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Basic Land — Mountain",
+  "colors": [],
+  "color_identity": [
+   "R"
+  ],
+  "scryfall_uri": "https://scryfall.com/card/fixture/Mountain",
+  "image_uris": {
+   "normal": "https://cards.example/Mountain.jpg"
+  },
+  "legalities": {
+   "pauper": "legal",
+   "modern": "legal"
+  }
+ },
+ {
+  "object": "card",
+  "oracle_id": "2176cc22-6a5b-54ba-9aa1-fdc3152ec1b1",
+  "name": "Swamp",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Basic Land — Swamp",
+  "colors": [],
+  "color_identity": [
+   "B"
+  ],
+  "scryfall_uri": "https://scryfall.com/card/fixture/Swamp",
+  "image_uris": {
+   "normal": "https://cards.example/Swamp.jpg"
+  },
+  "legalities": {
+   "pauper": "legal",
+   "modern": "legal"
+  }
+ },
+ {
+  "object": "card",
+  "oracle_id": "1530a6d8-a95f-53cd-8651-11f1541e453d",
+  "name": "Forest",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Basic Land — Forest",
+  "colors": [],
+  "color_identity": [
+   "G"
+  ],
+  "scryfall_uri": "https://scryfall.com/card/fixture/Forest",
+  "image_uris": {
+   "normal": "https://cards.example/Forest.jpg"
+  },
+  "legalities": {
+   "pauper": "legal",
+   "modern": "legal"
+  }
+ },
+ {
+  "object": "card",
+  "oracle_id": "c8ce5678-c7a2-55ab-8195-57e0f7000c1c",
+  "name": "Plains",
+  "mana_cost": "",
+  "cmc": 0,
+  "type_line": "Basic Land — Plains",
+  "colors": [],
+  "color_identity": [
+   "W"
+  ],
+  "scryfall_uri": "https://scryfall.com/card/fixture/Plains",
+  "image_uris": {
+   "normal": "https://cards.example/Plains.jpg"
+  },
+  "legalities": {
+   "pauper": "legal",
+   "modern": "legal"
+  }
+ },
+ {
+  "object": "card",
+  "oracle_id": "4148d2d1-b85c-5d5a-9479-240eb76a2e8d",
+  "name": "Fire // Ice",
+  "mana_cost": "{1}{R} // {1}{U}",
+  "cmc": 4,
+  "type_line": "Instant // Instant",
+  "colors": [
+   "U",
+   "R"
+  ],
+  "color_identity": [
+   "U",
+   "R"
+  ],
+  "scryfall_uri": "https://scryfall.com/card/fixture/Fire-//-Ice",
+  "image_uris": {
+   "normal": "https://cards.example/Fire_//_Ice.jpg"
+  },
+  "legalities": {
+   "pauper": "legal",
+   "modern": "legal"
+  },
+  "card_faces": [
+   {
+    "name": "Fire",
+    "mana_cost": "{1}{R}",
+    "colors": [
+     "R"
+    ]
+   },
+   {
+    "name": "Ice",
+    "mana_cost": "{1}{U}",
+    "colors": [
+     "U"
+    ]
+   }
+  ]
+ },
+ {
+  "object": "card",
+  "oracle_id": "d68139e4-4a82-53bd-ae17-58b776d23268",
+  "name": "Delver of Secrets // Insectile Aberration",
+  "cmc": 1,
+  "type_line": "Creature — Human Wizard // Creature — Human Insect",
+  "color_identity": [
+   "U"
+  ],
+  "scryfall_uri": "https://scryfall.com/card/fixture/delver",
+  "legalities": {
+   "pauper": "legal"
+  },
+  "card_faces": [
+   {
+    "name": "Delver of Secrets",
+    "mana_cost": "{U}",
+    "colors": [
+     "U"
+    ],
+    "image_uris": {
+     "normal": "https://cards.example/Delver_front.jpg"
+    }
+   },
+   {
+    "name": "Insectile Aberration",
+    "mana_cost": "",
+    "colors": [
+     "U"
+    ],
+    "image_uris": {
+     "normal": "https://cards.example/Delver_back.jpg"
+    }
+   }
+  ]
+ },
+ {
+  "object": "card",
+  "oracle_id": "e01842cb-76a9-5d38-b10a-9949c8cc6ef8",
+  "name": "Black Lotus",
+  "mana_cost": "{0}",
+  "cmc": 0,
+  "type_line": "Artifact",
+  "colors": [],
+  "color_identity": [],
+  "scryfall_uri": "https://scryfall.com/card/fixture/Black-Lotus",
+  "image_uris": {
+   "normal": "https://cards.example/Black_Lotus.jpg"
+  },
+  "legalities": {
+   "pauper": "not_legal",
+   "modern": "legal"
+  }
+ },
+ {
+  "object": "card",
+  "oracle_id": "3a615d6a-a68b-5e3a-ad15-b991078b72e2",
+  "name": "Tarmogoyf",
+  "mana_cost": "{1}{G}",
+  "cmc": 2,
+  "type_line": "Creature — Lhurgoyf",
+  "colors": [
+   "G"
+  ],
+  "color_identity": [
+   "G"
+  ],
+  "scryfall_uri": "https://scryfall.com/card/fixture/Tarmogoyf",
+  "image_uris": {
+   "normal": "https://cards.example/Tarmogoyf.jpg"
+  },
+  "legalities": {
+   "pauper": "not_legal",
+   "modern": "legal"
+  }
+ }
+]
