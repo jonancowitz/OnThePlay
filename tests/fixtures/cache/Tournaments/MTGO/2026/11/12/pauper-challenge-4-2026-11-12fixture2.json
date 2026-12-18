@@ -1,0 +1,228 @@
+{
+ "Tournament": {
+  "Date": "2026-11-12",
+  "Name": "Pauper Challenge 4",
+  "Uri": "https://www.mtgo.com/decklist/pauper-challenge-4-2026-11-12fixture2",
+  "Formats": "Pauper"
+ },
+ "Decks": [
+  {
+   "Date": null,
+   "Player": "Ana",
+   "Result": "1st Place",
+   "AnchorUri": null,
+   "Mainboard": [
+    {
+     "Count": 4,
+     "CardName": "Lightning Bolt"
+    },
+    {
+     "Count": 4,
+     "CardName": "Monastery Swiftspear"
+    },
+    {
+     "Count": 4,
+     "CardName": "Burning-Tree Emissary"
+    },
+    {
+     "Count": 3,
+     "CardName": "Lava Dart"
+    },
+    {
+     "Count": 1,
+     "CardName": "Fire // Ice"
+    },
+    {
+     "Count": 20,
+     "CardName": "Mountain"
+    }
+   ],
+   "Sideboard": [
+    {
+     "Count": 1,
+     "CardName": "Fire/Ice"
+    }
+   ]
+  },
+  {
+   "Date": null,
+   "Player": "Bruno",
+   "Result": "2nd Place",
+   "AnchorUri": null,
+   "Mainboard": [
+    {
+     "Count": 4,
+     "CardName": "Counterspell"
+    },
+    {
+     "Count": 4,
+     "CardName": "Preordain"
+    },
+    {
+     "Count": 3,
+     "CardName": "Mulldrifter"
+    },
+    {
+     "Count": 4,
+     "CardName": "Delver of Secrets"
+    },
+    {
+     "Count": 2,
+     "CardName": "Dandân"
+    },
+    {
+     "Count": 18,
+     "CardName": "Island"
+    },
+    {
+     "Count": 1,
+     "CardName": "Mystery Card Not In Db"
+    }
+   ],
+   "Sideboard": []
+  },
+  {
+   "Date": null,
+   "Player": "Cleo",
+   "Result": "3rd Place",
+   "AnchorUri": null,
+   "Mainboard": [
+    {
+     "Count": 4,
+     "CardName": "Chainer's Edict"
+    },
+    {
+     "Count": 3,
+     "CardName": "Gurmag Angler"
+    },
+    {
+     "Count": 4,
+     "CardName": "Kor Skyfisher"
+    },
+    {
+     "Count": 2,
+     "CardName": "Ancestral Mask"
+    },
+    {
+     "Count": 8,
+     "CardName": "Swamp"
+    },
+    {
+     "Count": 6,
+     "CardName": "Plains"
+    },
+    {
+     "Count": 4,
+     "CardName": "Forest"
+    }
+   ],
+   "Sideboard": []
+  },
+  {
+   "Date": null,
+   "Player": "Dmitri",
+   "Result": "4th Place",
+   "AnchorUri": null,
+   "Mainboard": [
+    {
+     "Count": 4,
+     "CardName": "Lightning Bolt"
+    },
+    {
+     "Count": 4,
+     "CardName": "Monastery Swiftspear"
+    },
+    {
+     "Count": 4,
+     "CardName": "Burning-Tree Emissary"
+    },
+    {
+     "Count": 3,
+     "CardName": "Lava Dart"
+    },
+    {
+     "Count": 1,
+     "CardName": "Fire // Ice"
+    },
+    {
+     "Count": 20,
+     "CardName": "Mountain"
+    }
+   ],
+   "Sideboard": []
+  }
+ ],
+ "Rounds": [
+  {
+   "RoundName": "Semifinals",
+   "Matches": [
+    {
+     "Player1": "Ana",
+     "Player2": "Cleo",
+     "Result": "2-1-0"
+    },
+    {
+     "Player1": "Bruno",
+     "Player2": "Dmitri",
+     "Result": "2-0-0"
+    }
+   ]
+  },
+  {
+   "RoundName": "Finals",
+   "Matches": [
+    {
+     "Player1": "Ana",
+     "Player2": "Bruno",
+     "Result": "2-1-0"
+    }
+   ]
+  }
+ ],
+ "Standings": [
+  {
+   "Rank": 1,
+   "Player": "Ana",
+   "Points": 15,
+   "Wins": 5,
+   "Losses": 1,
+   "Draws": 0,
+   "OMWP": 0.6,
+   "GWP": 0.7,
+   "OGWP": 0.5
+  },
+  {
+   "Rank": 2,
+   "Player": "Bruno",
+   "Points": 12,
+   "Wins": 4,
+   "Losses": 2,
+   "Draws": 0,
+   "OMWP": 0.6,
+   "GWP": 0.7,
+   "OGWP": 0.5
+  },
+  {
+   "Rank": 3,
+   "Player": "Cleo",
+   "Points": 9,
+   "Wins": 3,
+   "Losses": 3,
+   "Draws": 0,
+   "OMWP": 0.5,
+   "GWP": 0.6,
+   "OGWP": 0.5
+  },
+  {
+   "Rank": 4,
+   "Player": "Dmitri",
+   "Points": 9,
+   "Wins": 3,
+   "Losses": 3,
+   "Draws": 0,
+   "OMWP": 0.5,
+   "GWP": 0.6,
+   "OGWP": 0.5
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+# Pinned versions the project was developed and tested with.
+requests==2.34.2
+PyYAML==6.0.1
+pytest==9.2.0

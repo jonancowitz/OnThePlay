@@ -1,0 +1,10 @@
+# Format registry. The pipeline is format-configurable; only Pauper is seeded
+# and ingested in the MVP.
+#
+#   scryfall_legality_key: key in Scryfall's `legalities` object
+#   cache_names:           spellings of the format used in the decklist cache
+formats:
+  pauper:
+    display_name: Pauper
+    scryfall_legality_key: pauper
+    cache_names: [Pauper]

@@ -1,0 +1,125 @@
+{
+ "Tournament": {
+  "Date": "2026-11-10",
+  "Name": "Pauper League",
+  "Uri": "https://www.mtgo.com/decklist/pauper-league-2026-11-10fixture1",
+  "Formats": "Pauper"
+ },
+ "Decks": [
+  {
+   "Date": "2026-11-10T00:00:00+00:00",
+   "Player": "LeagueAlpha",
+   "Result": "5-0",
+   "AnchorUri": null,
+   "Mainboard": [
+    {
+     "Count": 4,
+     "CardName": "Lightning Bolt"
+    },
+    {
+     "Count": 4,
+     "CardName": "Monastery Swiftspear"
+    },
+    {
+     "Count": 4,
+     "CardName": "Burning-Tree Emissary"
+    },
+    {
+     "Count": 3,
+     "CardName": "Lava Dart"
+    },
+    {
+     "Count": 1,
+     "CardName": "Fire // Ice"
+    },
+    {
+     "Count": 20,
+     "CardName": "Mountain"
+    }
+   ],
+   "Sideboard": [
+    {
+     "Count": 2,
+     "CardName": "Lightning Bolt"
+    }
+   ]
+  },
+  {
+   "Date": "2026-11-10T00:00:00+00:00",
+   "Player": "LeagueBeta",
+   "Result": "5-0",
+   "AnchorUri": null,
+   "Mainboard": [
+    {
+     "Count": 4,
+     "CardName": "Counterspell"
+    },
+    {
+     "Count": 4,
+     "CardName": "Preordain"
+    },
+    {
+     "Count": 3,
+     "CardName": "Mulldrifter"
+    },
+    {
+     "Count": 4,
+     "CardName": "Delver of Secrets"
+    },
+    {
+     "Count": 2,
+     "CardName": "Dandân"
+    },
+    {
+     "Count": 18,
+     "CardName": "Island"
+    }
+   ],
+   "Sideboard": [
+    {
+     "Count": 3,
+     "CardName": "Counterspell"
+    }
+   ]
+  },
+  {
+   "Date": null,
+   "Player": "LeagueGamma",
+   "Result": "5-0",
+   "AnchorUri": null,
+   "Mainboard": [
+    {
+     "Count": 4,
+     "CardName": "Chainer's Edict"
+    },
+    {
+     "Count": 3,
+     "CardName": "Gurmag Angler"
+    },
+    {
+     "Count": 4,
+     "CardName": "Kor Skyfisher"
+    },
+    {
+     "Count": 2,
+     "CardName": "Ancestral Mask"
+    },
+    {
+     "Count": 8,
+     "CardName": "Swamp"
+    },
+    {
+     "Count": 6,
+     "CardName": "Plains"
+    },
+    {
+     "Count": 4,
+     "CardName": "Forest"
+    }
+   ],
+   "Sideboard": []
+  }
+ ],
+ "Rounds": [],
+ "Standings": []
+}
