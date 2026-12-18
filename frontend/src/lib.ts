@@ -12,7 +12,7 @@ export const winRateWithCi = (r: { win_rate: number; ci_low: number; ci_high: nu
 export const record = (r: Record3) => `${r.wins}-${r.losses}-${r.draws}`
 
 export function presetFor(f: Filters): PresetId {
-  return f.size === '64plus' ? 'large_events_64plus' : f.window
+  return f.window
 }
 
 export function tierFor(ev: number): 1 | 2 | 3 | 4 {

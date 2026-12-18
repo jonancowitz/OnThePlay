@@ -1,4 +1,4 @@
-export type PresetId = 'last_7d' | 'last_14d' | 'last_30d' | 'last_60d' | 'large_events_64plus'
+export type PresetId = 'last_7d' | 'last_14d' | 'last_30d' | 'last_60d'
 
 export interface Record3 {
   wins: number
@@ -43,10 +43,25 @@ export interface Archetype extends Record3 {
   representative_list: { mainboard: CardEntry[]; sideboard: CardEntry[] }
 }
 
-export interface PresetData {
+export interface DatasetBlock {
+  window?: { since?: string; until?: string; min_players?: number | null }
+  tournaments?: number
+  total_decks?: number
+  unclassified_share?: number
+  archetypes?: Archetype[]
+}
+
+export interface PresetData extends DatasetBlock {
   format: string
   preset: PresetId
   generated_at: string
+  large_events?: DatasetBlock | null
+}
+
+export interface View {
+  preset: PresetId
+  size: EventSize
+  block: DatasetBlock
   archetypes: Archetype[]
 }
 

@@ -3,7 +3,7 @@ import DeckList from '../components/DeckList'
 import MatchupBars, { type BarRow } from '../components/MatchupBars'
 import Panel from '../components/Panel'
 import { BUY_URL, MIN_N, pct, tierFor, winRateWithCi } from '../lib'
-import type { Archetype, CopyStat, PresetData } from '../types'
+import type { Archetype, CopyStat, View } from '../types'
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
@@ -30,7 +30,7 @@ function FlexCell({ s }: { s?: CopyStat }) {
   )
 }
 
-export default function ArchetypeDetail({ data }: { data: PresetData }) {
+export default function ArchetypeDetail({ data }: { data: View }) {
   const { id } = useParams()
   const { search } = useLocation()
   const a: Archetype | undefined = data.archetypes.find((x) => x.id === id)

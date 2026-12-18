@@ -52,12 +52,15 @@ const UPPER = {
   6: [null, null, null, null, null, null, null, 0.55],
 }
 
+const WINDOW_DAYS = { last_7d: 7, last_14d: 14, last_30d: 30, last_60d: 60 }
+const AS_OF = Date.UTC(2026, 11, 17)
+const LARGE_SHARE_SHIFT = [0.01, 0.02, -0.01, 0.01, 0.02, -0.02, -0.02, 0.01]
+
 const PRESETS = [
   { preset: 'last_7d', seed: 7, total: 520, shareShift: [0.02, -0.01, 0.01, 0.01, -0.01, 0, -0.02, 0.01], pShift: 0.015 },
   { preset: 'last_14d', seed: 14, total: 1100, shareShift: [0.01, -0.01, 0.01, 0, -0.01, 0.01, -0.01, 0], pShift: 0.01 },
   { preset: 'last_30d', seed: 30, total: 1900, shareShift: [0, 0, 0, 0, 0, 0, 0, 0], pShift: 0 },
   { preset: 'last_60d', seed: 60, total: 3400, shareShift: [-0.02, 0.01, 0, -0.01, 0.02, 0.01, 0, -0.022], pShift: -0.01 },
-  { preset: 'large_events_64plus', seed: 64, total: 700, shareShift: [0.01, 0.02, -0.01, 0.01, 0.02, -0.02, -0.02, 0.01], pShift: 0.02 },
 ]
 
 const card = (name, quantity) => ({
@@ -306,7 +309,7 @@ function cell(w, l, d) {
   return { wins: w, losses: l, draws: d, n: w + l + d, win_rate: r3(wr), ci_low: r3(lo), ci_high: r3(hi) }
 }
 
-function build({ preset, seed, total, shareShift, pShift }) {
+function buildArchetypes({ seed, total, shareShift, pShift }) {
   const rand = rng(seed * 7919)
   let shares = ARCH.map((a, i) => Math.max(0.02, a.share + shareShift[i]))
   const sum = shares.reduce((s, x) => s + x, 0)
@@ -409,7 +412,38 @@ function build({ preset, seed, total, shareShift, pShift }) {
     }
   })
 
-  return { format: 'pauper', preset, generated_at: GENERATED_AT, archetypes }
+  return archetypes
+}
+
+function isoDate(ms) {
+  return new Date(ms).toISOString().slice(0, 10)
+}
+
+function block({ preset, seed, total, shareShift, pShift }, minPlayers) {
+  const archetypes = buildArchetypes({ seed, total, shareShift, pShift })
+  const decks = Math.round(total / 3.4)
+  return {
+    window: { since: isoDate(AS_OF - (WINDOW_DAYS[preset] - 1) * 86400000), until: isoDate(AS_OF), min_players: minPlayers },
+    tournaments: Math.max(1, Math.round(decks / (minPlayers ? 70 : 24))),
+    total_decks: decks,
+    unclassified_share: r4(minPlayers ? 0.031 : 0.047),
+    archetypes,
+  }
+}
+
+function build(p) {
+  const top = block(p, null)
+  const large = block(
+    {
+      ...p,
+      seed: p.seed * 13,
+      total: Math.round(p.total * 0.3),
+      shareShift: p.shareShift.map((x, i) => x + LARGE_SHARE_SHIFT[i]),
+      pShift: p.pShift + 0.01,
+    },
+    64,
+  )
+  return { format: 'pauper', preset: p.preset, generated_at: GENERATED_AT, ...top, large_events: large }
 }
 
 mkdirSync(OUT, { recursive: true })

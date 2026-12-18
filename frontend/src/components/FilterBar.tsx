@@ -1,10 +1,11 @@
-import type { EventSize, Filters, PresetId, Source, TimeWindow } from '../types'
+import type { DatasetBlock, EventSize, Filters, PresetId, Source, TimeWindow } from '../types'
 
 interface Props {
   filters: Filters
   setFilter: <K extends keyof Filters>(key: K, value: Filters[K]) => void
   preset: PresetId
   generatedAt?: string
+  block?: DatasetBlock
 }
 
 function Segmented<T extends string>({
@@ -40,7 +41,7 @@ function Segmented<T extends string>({
   )
 }
 
-export default function FilterBar({ filters, setFilter, preset, generatedAt }: Props) {
+export default function FilterBar({ filters, setFilter, preset, generatedAt, block }: Props) {
   const is64Plus = filters.size === '64plus'
   return (
     <section aria-label="Filters" className="rounded-xl border border-line bg-panel/60 p-3">
@@ -76,24 +77,26 @@ export default function FilterBar({ filters, setFilter, preset, generatedAt }: P
           ]}
         />
         <div className="ml-auto text-right text-xs text-dim">
-          <div>
+          <div data-testid="dataset-label">
             Dataset: <code className="text-ink">{preset}.json</code>
+            {is64Plus && <span className="text-ink"> · large_events (64+)</span>}
           </div>
+          {block && (block.total_decks !== undefined || block.tournaments !== undefined) && (
+            <div data-testid="dataset-counts">
+              {block.total_decks !== undefined && `${block.total_decks.toLocaleString()} decks`}
+              {block.total_decks !== undefined && block.tournaments !== undefined && ' · '}
+              {block.tournaments !== undefined && `${block.tournaments.toLocaleString()} ${block.tournaments === 1 ? 'event' : 'events'}`}
+              {block.window?.since && block.window.until && ` · ${block.window.since} to ${block.window.until}`}
+            </div>
+          )}
           {generatedAt && <div>Generated {new Date(generatedAt).toLocaleString()}</div>}
         </div>
       </div>
-      {(is64Plus || filters.source !== 'all') && (
+      {filters.source !== 'all' && (
         <ul className="mt-3 space-y-1 text-xs text-dim">
-          {is64Plus && (
-            <li data-testid="size-note">
-              The 64+ dataset is a single pre-computed file, so changing the time window does not change the data yet.
-            </li>
-          )}
-          {filters.source !== 'all' && (
-            <li data-testid="source-note">
-              Source filtering is not available yet: the current data is not split by source, so all sources are shown.
-            </li>
-          )}
+          <li data-testid="source-note">
+            Source filtering is not available yet: the current data is not split by source, so all sources are shown.
+          </li>
         </ul>
       )}
     </section>

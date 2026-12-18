@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { presetFor } from './lib'
-import type { EventSize, Filters, PresetData, PresetId, Source, TimeWindow } from './types'
+import type { EventSize, Filters, PresetData, PresetId, Source, TimeWindow, View } from './types'
 
 const WINDOWS: TimeWindow[] = ['last_7d', 'last_14d', 'last_30d', 'last_60d']
 const SIZES: EventSize[] = ['all', '64plus']
@@ -53,9 +53,13 @@ export function usePresetData(filters: Filters) {
     return () => ctrl.abort()
   }, [preset])
 
+  const size = filters.size
   return useMemo(() => {
     const data = loaded?.preset === preset ? loaded.data : null
     const error = failed?.preset === preset ? failed.message : null
-    return { preset, data, error, loading: !data && !error }
-  }, [loaded, failed, preset])
+    const block = data ? (size === '64plus' ? (data.large_events ?? {}) : data) : null
+    const view: View | null =
+      data && block ? { preset, size, block, archetypes: block.archetypes ?? [] } : null
+    return { preset, data, view, error, loading: !data && !error }
+  }, [loaded, failed, preset, size])
 }
