@@ -1,0 +1,19 @@
+format: pauper
+archetypes:
+  - id: mono-red-burn
+    name: Mono-Red Burn
+    color_identity: R
+    required_cards:
+      - {card: Lightning Bolt, min: 3}
+      - Monastery Swiftspear
+  - name: Mono-Blue Tempo
+    color_identity: U
+    required_cards:
+      - {card: Counterspell, exact: 4}
+    excluded_cards: [Lightning Bolt]
+  - name: Black-Green Rock
+    color_identity: BG
+    required_cards:
+      - Chainer's Edict
+    required_any:
+      - {cards: [Gurmag Angler, Ancestral Mask], min_total: 2}

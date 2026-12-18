@@ -3,8 +3,8 @@
 A $0 Pauper Magic: The Gathering metagame analyzer. Everything runs locally on
 SQLite and free public data.
 
-**Status: Phase 1 (ETL) only.** Archetype classifier, analytics JSON and the
-React UI are later phases and are not in this repo yet.
+**Status: Phases 1 (ETL) and 2 (classifier + analytics JSON).** The React UI is
+a later phase and is not in this repo yet.
 
 ## What Phase 1 does
 
@@ -107,9 +107,85 @@ unresolved card names and matches.
   and unknown players are counted as skipped. `round_number` is the position of
   the round in the file. Draws have `is_draw = 1` and no winner.
 - **Re-ingesting** a tournament replaces it (keyed on source + URI).
-- `archetypes` and `decklists.archetype_id` stay empty until the classifier phase.
+- `archetypes` and `decklists.archetype_id` are filled by `ontheplay classify` (Phase 2).
 - `cards.colors` is card color; `cards.color_identity` is Scryfall color
   identity. Both are stored in WUBRG order.
+
+## Phase 2: classifier and analytics
+
+```bash
+ontheplay lint-rules        # validate archetype_rules.yaml, flag unknown card names
+ontheplay classify          # rules, then centroid similarity; writes decklists.archetype_id
+ontheplay analyze           # exports analytics/out/<preset>.json for every preset
+ontheplay analyze --preset last_30d --as-of 2026-11-29
+```
+
+Run `seed-cards` and `ingest-cache` first. `analytics/out/` holds a small sample
+produced from a 60-day ingest (`ingest-cache --window-days 60`; the cache currently
+ends 2026-11-29); regenerate it with the commands
+above. The dashboard will later read these files from `frontend/public/data`.
+
+**Archetype rules** live in [`archetype_rules.yaml`](archetype_rules.yaml), which
+documents its own format. Each rule has `required_cards` (a minimum or exact
+count, on the main/side/any board), optional `required_any` groups and
+`excluded_cards`. Rules run top to bottom and the first match wins, so list narrow
+archetypes before broad ones. Rules were written from the ingested Pauper data;
+legacy archetypes whose key cards are banned (Kuldotha Red, Broodscale) are kept
+with `active: false` so older events still classify. The rules read cards from each
+decklist's `raw_json`, so banned or unreleased cards still count.
+
+**Hybrid classifier**: (1) the first matching rule names the deck; (2) otherwise the
+deck's mainboard + sideboard card-count vector (basic lands excluded, L2-normalized)
+is compared by cosine similarity to the centroid of each archetype's rule-matched
+decks, and assigned at similarity >= 0.75; (3) anything else stays `Unclassified`
+(`archetype_id` NULL). `analytics/out/unclassified_report.json` lists the most common
+cards and nearest-archetype samples of unclassified decks, i.e. what to write
+rules for next. Centroids need at least 3 rule-matched decks.
+
+**Analytics** (`analytics/presets.yaml`: `last_7d`, `last_14d`, `last_30d`,
+`last_60d`; windows are trailing days ending at the newest tournament date unless
+`--as-of` is given). Time window and event size are separate filters: each window
+file holds all events at the top level and a `large_events` block (same fields:
+`window`, `tournaments`, `total_decks`, `unclassified_share`, `archetypes`) limited
+to events with at least 64 players (`large_event_min_players` in the presets file).
+The UI selects "all" or "64+" within the chosen window file; the block can be empty
+when no big event falls in the window.
+
+- Only events with `has_pairings = 1` feed win rates, matchups, EV and flex-slot
+  win rates. List-only events, including MTGO 5-0 leagues, count toward meta share,
+  deck counts and flex-slot adoption only.
+- `win_rate = wins / (wins + losses)`; draws are reported and included in `n` but
+  not in the win-rate denominator. Every win rate and matchup cell has a Wilson 95%
+  interval (`ci_low`, `ci_high`).
+- Mirrors are excluded from records and the matrix and reported as
+  `mirror_matches`. Games against Unclassified decks count toward an archetype's
+  overall record but not the matrix.
+- `ev` = sum over B != A of meta_share(B) * win_rate(A vs B), with weights
+  renormalized over the top 12 archetypes (opponents with no decided games dropped).
+- `bad_matchups_45` / `_40` count top-10 opponents with a win rate below 45% / 40%,
+  and `matchup_stdev` is the spread of those win rates; only cells with at least 10
+  decided games count (`--min-matchup-n`).
+- `flex_slots`: per archetype, main and side cards whose most common copy count
+  (0-4) covers under 90% of decks, with `n`, win rate and Wilson CI per copy count.
+- Archetypes with fewer than 3 decks in a window (or large-event slice) are omitted
+  (`--min-decks`).
+
+Output shape (one file per window; extra fields such as `window`, `deck_count`,
+`mirror_matches` and the `large_events` block are additive):
+
+```json
+{"format": "pauper", "preset": "last_30d", "generated_at": "...",
+ "archetypes": [{"id": "kuldotha-red", "name": "Kuldotha Red", "color_identity": "R",
+   "meta_share": 0.18, "wins": 120, "losses": 90, "draws": 4, "n": 214,
+   "win_rate": 0.571, "ci_low": 0.51, "ci_high": 0.63, "ev": 0.548,
+   "bad_matchups_45": 2, "bad_matchups_40": 1, "matchup_stdev": 0.06,
+   "matchups": {"affinity": {"wins": 10, "losses": 8, "draws": 1, "n": 19,
+                              "win_rate": 0.556, "ci_low": 0.34, "ci_high": 0.75}},
+   "flex_slots": [{"card": "Lightning Bolt", "board": "main",
+                   "copies": {"0": {"n": 4, "win_rate": 0.4, "ci_low": 0.1, "ci_high": 0.7}}}],
+   "representative_list": {"mainboard": [{"name": "Lightning Bolt", "quantity": 4, "image_uri": ""}],
+                           "sideboard": []}}]}
+```
 
 ## Tests
 
@@ -118,8 +194,9 @@ pytest
 ```
 
 Tests run fully offline against `tests/fixtures/` (schema, mock ingest, pairing
-flag, name normalization, parsing of both casings, seeding, fetch selection and
-CLI).
+flag, name normalization, parsing of both casings, seeding, fetch selection, CLI,
+rule matching, classifier similarity, Wilson bounds, EV weights, league exclusion
+and the JSON contract).
 
 ## Data and licensing
 

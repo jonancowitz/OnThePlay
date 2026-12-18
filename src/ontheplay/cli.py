@@ -13,7 +13,8 @@ from .formats import available_formats, get_format
 from .ingest import IngestStats, ingest_directory
 from .scryfall import DEFAULT_BULK_DIR, seed_from_scryfall
 
-FIXTURE_DIR = Path(__file__).resolve().parents[2] / "tests" / "fixtures"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+FIXTURE_DIR = REPO_ROOT / "tests" / "fixtures"
 
 
 def _print_stats(stats: IngestStats) -> None:
@@ -101,6 +102,79 @@ def cmd_ingest_cache(args: argparse.Namespace) -> int:
     return 0
 
 
+def _resolve(path: str) -> Path:
+    """A path as given, else the same relative path inside the repo checkout."""
+    candidate = Path(path)
+    if candidate.exists() or candidate.is_absolute():
+        return candidate
+    repo_candidate = REPO_ROOT / path
+    return repo_candidate if repo_candidate.exists() else candidate
+
+
+def cmd_lint_rules(args: argparse.Namespace) -> int:
+    from .names import CardIndex
+    from .rules import RulesError, load_rules, unknown_card_names
+
+    try:
+        rules = load_rules(_resolve(args.rules))
+    except (RulesError, OSError) as exc:
+        print(f"invalid rules: {exc}", file=sys.stderr)
+        return 1
+    print(f"{len(rules.archetypes)} archetype rules OK ({rules.format})")
+    conn = db.connect(args.db)
+    index = CardIndex.from_connection(conn)
+    if not len(index):
+        print("cards table is empty; skipping card-name check (run seed-cards)")
+        return 0
+    for rule_id, names in unknown_card_names(rules, index.known_keys()).items():
+        legacy = next(r for r in rules.archetypes if r.id == rule_id)
+        tag = " (legacy)" if not legacy.active else ""
+        print(f"  {rule_id}{tag}: not a Pauper-legal card: {', '.join(names)}")
+    return 0
+
+
+def cmd_classify(args: argparse.Namespace) -> int:
+    from .classifier import build_unclassified_report, classify_database, write_json
+    from .rules import load_rules
+
+    rules = load_rules(_resolve(args.rules))
+    conn = db.connect(args.db)
+    result = classify_database(conn, rules, threshold=args.threshold)
+    counts = result.counts()
+    total = len(result.assignments)
+    print(f"decks classified: {total}")
+    print(f"  by rule:        {counts.get('rule', 0)}")
+    print(f"  by similarity:  {counts.get('similarity', 0)} (threshold {args.threshold})")
+    print(f"  unclassified:   {counts.get('unclassified', 0)}")
+    report = build_unclassified_report(conn, result, rules, threshold=args.threshold)
+    path = write_json(args.report, report)
+    print(f"wrote {path}")
+    conn.close()
+    return 0
+
+
+def cmd_analyze(args: argparse.Namespace) -> int:
+    from .analytics import export_presets, load_presets
+    from .rules import load_rules
+
+    rules = load_rules(_resolve(args.rules))
+    presets = load_presets(_resolve(args.presets))
+    unknown = [p for p in args.preset or [] if p not in presets]
+    if unknown:
+        print(f"unknown preset(s): {', '.join(unknown)}; choose from {', '.join(presets)}", file=sys.stderr)
+        return 2
+    conn = db.connect(args.db)
+    as_of = date.fromisoformat(args.as_of) if args.as_of else None
+    paths = export_presets(
+        conn, rules, presets, args.out, as_of=as_of, only=args.preset,
+        min_matchup_n=args.min_matchup_n, min_archetype_decks=args.min_decks,
+    )
+    for path in paths:
+        print(f"wrote {path}")
+    conn.close()
+    return 0
+
+
 def cmd_stats(args: argparse.Namespace) -> int:
     conn = db.connect(args.db)
     for table, count in db.table_counts(conn).items():
@@ -146,6 +220,28 @@ def build_parser() -> argparse.ArgumentParser:
                    help="do not download; ingest what is already in --cache-dir (e.g. a full clone)")
     p.add_argument("--workers", type=int, default=8)
     p.set_defaults(func=cmd_ingest_cache)
+
+    p = sub.add_parser("lint-rules", help="validate archetype_rules.yaml and flag unknown card names")
+    p.add_argument("--rules", default="archetype_rules.yaml")
+    p.set_defaults(func=cmd_lint_rules)
+
+    p = sub.add_parser("classify", help="classify decklists (rules, then centroid similarity)")
+    p.add_argument("--rules", default="archetype_rules.yaml")
+    p.add_argument("--threshold", type=float, default=0.75, help="minimum cosine similarity (default 0.75)")
+    p.add_argument("--report", default="analytics/out/unclassified_report.json")
+    p.set_defaults(func=cmd_classify)
+
+    p = sub.add_parser("analyze", help="export analytics JSON presets to analytics/out/")
+    p.add_argument("--rules", default="archetype_rules.yaml")
+    p.add_argument("--presets", default="analytics/presets.yaml")
+    p.add_argument("--out", default="analytics/out")
+    p.add_argument("--preset", action="append", help="preset name (repeatable; default: all)")
+    p.add_argument("--as-of", help="anchor date YYYY-MM-DD (default: newest tournament in the DB)")
+    p.add_argument("--min-decks", type=int, default=3,
+                   help="omit archetypes with fewer decks in the preset (default 3)")
+    p.add_argument("--min-matchup-n", type=int, default=10,
+                   help="min decided games for a cell to count in bad-matchup/stdev stats")
+    p.set_defaults(func=cmd_analyze)
 
     p = sub.add_parser("stats", help="print table row counts")
     p.set_defaults(func=cmd_stats)

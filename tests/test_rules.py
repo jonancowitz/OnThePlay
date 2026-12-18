@@ -1,0 +1,101 @@
+from pathlib import Path
+
+import pytest
+
+from ontheplay.rules import RulesError, load_rules, parse_rules, slugify
+from ontheplay.names import normalize_name
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+def deck(**cards):
+    return {normalize_name(k.replace("_", " ")): v for k, v in cards.items()}
+
+
+def rs(*archetypes):
+    return parse_rules({"archetypes": list(archetypes)})
+
+
+def test_min_exact_and_default_counts():
+    rules = rs({"name": "A", "required_cards": [
+        "Lightning Bolt", {"card": "Counterspell", "min": 2}, {"card": "Island", "exact": 4}]})
+    rule = rules.archetypes[0]
+    assert rule.matches(deck(Lightning_Bolt=1, Counterspell=2, Island=4), {})
+    assert not rule.matches(deck(Lightning_Bolt=1, Counterspell=1, Island=4), {})
+    assert not rule.matches(deck(Lightning_Bolt=1, Counterspell=2, Island=5), {})
+    assert not rule.matches(deck(Counterspell=2, Island=4), {})
+
+
+def test_board_selection():
+    rule = rs({"name": "A", "required_cards": [{"card": "Pyroblast", "board": "side"}]}).archetypes[0]
+    assert rule.matches({}, deck(Pyroblast=1))
+    assert not rule.matches(deck(Pyroblast=1), {})
+    anyb = rs({"name": "A", "required_cards": [{"card": "Pyroblast", "min": 3, "board": "any"}]}).archetypes[0]
+    assert anyb.matches(deck(Pyroblast=2), deck(Pyroblast=1))
+
+
+def test_excluded_and_required_any():
+    rule = rs({"name": "A", "required_cards": ["Dandân"],
+               "required_any": [{"cards": ["Island", "Mountain"], "min_total": 3}],
+               "excluded_cards": ["Black Lotus"]}).archetypes[0]
+    assert rule.matches(deck(Dandan=1, Island=2, Mountain=1), {})
+    assert not rule.matches(deck(Dandan=1, Island=2), {})
+    assert not rule.matches(deck(Dandan=1, Island=3, Black_Lotus=1), {})
+    assert rule.matches(deck(Dandan=1, Island=3), deck(Black_Lotus=1))  # exclusion is mainboard by default
+
+
+def test_first_matching_rule_wins():
+    rules = rs({"name": "Specific", "required_cards": ["A", "B"]}, {"name": "Generic", "required_cards": ["A"]})
+    assert rules.classify(deck(A=1, B=1), {}).id == "specific"
+    assert rules.classify(deck(A=1), {}).id == "generic"
+    assert rules.classify(deck(B=1), {}) is None
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {},
+        {"archetypes": [{"required_cards": ["A"]}]},
+        {"archetypes": [{"name": "X"}]},
+        {"archetypes": [{"name": "X", "required_cards": [{"card": "A", "min": 1, "exact": 1}]}]},
+        {"archetypes": [{"name": "X", "required_cards": [{"card": "A", "board": "hand"}]}]},
+        {"archetypes": [{"name": "X", "required_cards": ["A"], "color_identity": "Q"}]},
+        {"archetypes": [{"name": "X", "required_cards": ["A"], "typo_key": 1}]},
+        {"archetypes": [{"name": "X", "required_cards": ["A"]}, {"name": "X", "required_cards": ["B"]}]},
+    ],
+)
+def test_invalid_rules_rejected(bad):
+    with pytest.raises(RulesError):
+        parse_rules(bad)
+
+
+def test_slugify():
+    assert slugify("Mono-Blue Faeries") == "mono-blue-faeries"
+    assert slugify("Caw-Gates") == "caw-gates"
+
+
+def test_shipped_rules_load_and_cover_named_archetypes():
+    rules = load_rules(REPO / "archetype_rules.yaml")
+    ids = {r.id for r in rules.archetypes}
+    assert {"kuldotha-red", "affinity", "grixis-affinity", "broodscale", "mono-blue-faeries",
+            "jund-wildfire", "caw-gates", "bogles"} <= ids
+    assert len(ids) == len(rules.archetypes)
+    assert all(r.color_identity for r in rules.archetypes)
+
+
+def test_shipped_rule_match_and_specificity():
+    rules = load_rules(REPO / "archetype_rules.yaml")
+    grixis = deck(Thoughtcast=4, Refurbished_Familiar=4, Myr_Enforcer=4, Seat_of_the_Synod=4,
+                  Galvanic_Blast=4, Fireblast=2)
+    assert rules.classify(grixis, {}).id == "grixis-affinity"
+    plain = deck(Thoughtcast=4, Myr_Enforcer=4, Utrom_Monitor=4, Frogmite=4, Seat_of_the_Synod=4)
+    assert rules.classify(plain, {}).id == "affinity"
+    gates = deck(Basilisk_Gate=4, Citadel_Gate=4, Sacred_Cat=4, Journey_to_Nowhere=3)
+    assert rules.classify(gates, {}).id == "caw-gates"
+    bogles = deck(Slippery_Bogle=4, Gladecover_Scout=4, Ethereal_Armor=4, Rancor=4, Armadillo_Cloak=4)
+    assert rules.classify(bogles, {}).id == "bogles"
+    faeries = deck(Spellstutter_Sprite=4, Faerie_Miscreant=4, Ninja_of_the_Deep_Hours=4, Counterspell=4)
+    assert rules.classify(faeries, {}).id == "mono-blue-faeries"
+    black_faeries = dict(faeries, **deck(Snuff_Out=3, Cast_Down=3, Baleful_Strix=3))
+    assert rules.classify(black_faeries, {}).id == "dimir-faeries"
+    assert rules.classify(deck(Island=20, Counterspell=4), {}) is None

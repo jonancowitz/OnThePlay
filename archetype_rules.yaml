@@ -1,0 +1,383 @@
+# OnThePlay archetype rules for Pauper.
+#
+# HOW IT WORKS
+#   * Rules are evaluated top to bottom. The FIRST rule whose requirements all
+#     hold (and whose exclusions all fail) names the deck. Put narrow/specific
+#     archetypes ABOVE the broader ones they overlap with.
+#   * Decks no rule matches fall back to cosine similarity against the centroid
+#     of each archetype's rule-matched decks (>= 0.75, see README). Anything
+#     still unmatched is "Unclassified" and listed in
+#     analytics/out/unclassified_report.json -- read that report to find the next
+#     rule to write.
+#
+# RULE FIELDS
+#   id              optional stable slug (default: slugified name); used in JSON.
+#   name            display name.
+#   color_identity  WUBRG letters, e.g. UB.
+#   active          false marks a legacy archetype (cards banned/rotated). It still
+#                   classifies old data; it is just not expected in current events.
+#   notes           why the rule exists / what data it was checked against.
+#   required_cards  every entry must hold. Forms:
+#                     - Card Name                         # at least 1 in the mainboard
+#                     - {card: Card Name, min: 3}         # at least 3
+#                     - {card: Card Name, exact: 4}       # exactly 4
+#                     - {card: Card Name, min: 2, board: any}   # main + side
+#                   board is main (default), side or any.
+#   required_any    groups of which at least min_total copies must be present, e.g.
+#                     - {cards: [A, B, C], min_total: 3}
+#   excluded_cards  deck is rejected if it has any copy (mainboard by default):
+#                     - Card Name
+#                     - {card: Card Name, board: any}
+#
+# Card names are matched case/diacritic-insensitively and "Fire/Ice" == "Fire // Ice".
+# Run `ontheplay lint-rules` to catch typos (names matching no known card).
+#
+# Rules were written from the Pauper decks ingested from fbettega/MTG_decklistcache
+# (MTGO/Melee/TopDeck, Nov 2025 - Nov 2026): each is anchored on cards that appear
+# in nearly every list of a cluster. Legacy rules (active: false) cover archetypes
+# whose key cards are banned in the current card pool.
+
+format: pauper
+
+archetypes:
+  # ------------------------------------------------------------------ legacy
+  - name: Kuldotha Red
+    color_identity: R
+    active: false
+    notes: Legacy. Kuldotha Rebirth is banned; kept for historical data.
+    required_cards:
+      - {card: Kuldotha Rebirth, min: 3}
+      - {card: Goblin Bushwhacker, min: 2}
+
+  - name: Broodscale
+    color_identity: G
+    active: false
+    notes: Legacy. Basking Broodscale is banned; kept for historical data.
+    required_cards:
+      - {card: Basking Broodscale, min: 3}
+
+  # ---------------------------------------------------------------- artifacts
+  - name: Grixis Affinity
+    color_identity: UBR
+    notes: >
+      Thoughtcast + Refurbished Familiar + Seat of the Synod core with black
+      (Vault of Whispers / Blood Fountain) and a red splash (Galvanic Blast,
+      Fireblast, Great Furnace). Must sit above plain Affinity.
+    required_cards:
+      - {card: Thoughtcast, min: 2}
+    required_any:
+      - {cards: [Refurbished Familiar, Blood Fountain, Reckoner's Bargain], min_total: 2}
+      - {cards: [Galvanic Blast, Fireblast, Great Furnace, Drossforge Bridge, Seething Landscape], min_total: 1}
+    excluded_cards: [Mulldrifter]
+
+  - name: Affinity
+    color_identity: UB
+    notes: Thoughtcast/Myr Enforcer/Utrom Monitor artifact shell without the red splash.
+    required_cards:
+      - {card: Thoughtcast, min: 2}
+    required_any:
+      - {cards: [Myr Enforcer, Utrom Monitor, Frogmite, Refurbished Familiar], min_total: 3}
+
+  - name: Orzhov Hawks
+    color_identity: WB
+    notes: Glint Hawk + Kor Skyfisher with Refurbished Familiar and Tithing Blade.
+    required_cards:
+      - {card: Glint Hawk, min: 2}
+      - {card: Refurbished Familiar, min: 2}
+      - {card: Vault of Whispers, min: 1}
+    excluded_cards: [Thoughtcast]
+
+  - name: Boros Synthesizer
+    color_identity: RW
+    notes: Experimental Synthesizer with the Glint Hawk / Skyfisher package.
+    required_cards:
+      - {card: Experimental Synthesizer, min: 2}
+      - {card: Galvanic Blast, min: 2}
+    required_any:
+      - {cards: [Glint Hawk, Kor Skyfisher], min_total: 3}
+
+  # --------------------------------------------------------------------- red
+  - name: Mono-Red Goblins
+    color_identity: R
+    notes: Goblin Tomb Raider / Clockwork Percussionist / Goblin Bushwhacker / Rally at the Hornburg.
+    required_cards:
+      - {card: Goblin Tomb Raider, min: 2}
+      - {card: Clockwork Percussionist, min: 2}
+      - {card: Lightning Bolt, min: 2}
+    excluded_cards: [Counterspell, Sneaky Snacker]
+
+  - name: Mono-Red Snacker
+    color_identity: R
+    notes: Sneaky Snacker + looting + Fiery Temper/Grab the Prize discard shell.
+    required_cards:
+      - {card: Sneaky Snacker, min: 3}
+      - {card: Faithless Looting, min: 2}
+    required_any:
+      - {cards: [Fiery Temper, Grab the Prize, Highway Robbery, Guttersnipe], min_total: 6}
+    excluded_cards: [Kor Skyfisher, Glint Hawk, Pursue the Past]
+
+  - name: Boros Snacker
+    color_identity: RW
+    notes: Sneaky Snacker with Pursue the Past, Kor Skyfisher and Glint Hawk.
+    required_cards:
+      - {card: Sneaky Snacker, min: 3}
+      - {card: Pursue the Past, min: 2}
+    required_any:
+      - {cards: [Kor Skyfisher, Glint Hawk, Ancient Den, Dispatch], min_total: 4}
+
+  - name: Boros Eidolons
+    color_identity: RW
+    notes: Pursue the Past / Thrilling Discovery / Aurora Eidolon / Tireless Tribe discard-fling shell.
+    required_cards:
+      - {card: Thrilling Discovery, min: 2}
+      - {card: Pursue the Past, min: 2}
+    required_any:
+      - {cards: [Aurora Eidolon, Sandstorm Eidolon, Tireless Tribe, Inside Out, Fling], min_total: 4}
+
+  - name: Mono-Red Burn
+    color_identity: R
+    notes: Lava Spike / Skewer the Critics / Chain Lightning / Rift Bolt direct damage.
+    required_cards:
+      - {card: Lightning Bolt, min: 3}
+      - {card: Skewer the Critics, min: 2}
+    required_any:
+      - {cards: [Lava Spike, Chain Lightning, Rift Bolt, Fireblast, Needle Drop], min_total: 6}
+
+  - name: Kiln Fiend
+    color_identity: UR
+    notes: Kiln Fiend / Temur Battle Rage / Mutagenic Growth pump combo.
+    required_cards:
+      - {card: Kiln Fiend, min: 2}
+      - {card: Temur Battle Rage, min: 2}
+
+  - name: Pentad Prism Storm
+    color_identity: BRGU
+    notes: Experimental Augury / Contentious Plan / Pentad Prism with Weather the Storm.
+    required_cards:
+      - {card: Experimental Augury, min: 2}
+      - {card: Contentious Plan, min: 2}
+
+  - name: Gruul Storm
+    color_identity: RG
+    notes: Rituals + Manamorphose + Glimpse the Impossible / Seize the Storm storm shell.
+    required_cards:
+      - {card: Manamorphose, min: 2}
+    required_any:
+      - {cards: [Seething Song, Desperate Ritual, Wrenn's Resolve, Seize the Storm, Glimpse the Impossible, First Day of Class], min_total: 8}
+
+  # ------------------------------------------------------------------- blue
+  - name: Mono-Blue Faeries
+    color_identity: U
+    notes: Spellstutter Sprite / Faerie Miscreant / Moon-Circuit Hacker / Ninja shell with no black removal.
+    required_cards:
+      - {card: Spellstutter Sprite, min: 2}
+      - {card: Faerie Miscreant, min: 2}
+      - {card: Ninja of the Deep Hours, min: 2}
+    excluded_cards: [Snuff Out, Cast Down, Thorn of the Black Rose, Baleful Strix, Cut Down]
+
+  - name: Dimir Faeries
+    color_identity: UB
+    notes: Spellstutter Sprite / Faerie Seer / Ninja with black removal and Baleful Strix.
+    required_cards:
+      - {card: Spellstutter Sprite, min: 2}
+      - {card: Ninja of the Deep Hours, min: 2}
+    required_any:
+      - {cards: [Snuff Out, Cast Down, Thorn of the Black Rose, Baleful Strix, Cut Down], min_total: 3}
+
+  - name: Mono-Blue Terror
+    color_identity: U
+    notes: Tolarian Terror / Cryptic Serpent / Sleep of the Dead cantrip tempo.
+    required_cards:
+      - {card: Tolarian Terror, min: 3}
+    required_any:
+      - {cards: [Cryptic Serpent, Sleep of the Dead, Thought Scour, Mental Note, Deem Inferior], min_total: 6}
+    excluded_cards: [Cast Down, Snuff Out, Lightning Bolt, Skred]
+
+  - name: Izzet Skred
+    color_identity: UR
+    notes: Counterspell control with Skred / Breath Weapon and red burn.
+    required_cards:
+      - {card: Counterspell, min: 2}
+    required_any:
+      - {cards: [Skred, Breath Weapon, Fiery Temper, Lightning Bolt, Galvanic Blast], min_total: 3}
+      - {cards: [Murmuring Mystic, Volatile Fjord, Crimson Fleet Commodore], min_total: 2}
+    excluded_cards: [Cast Down, Snuff Out]
+
+  - name: Izzet Delver
+    color_identity: UR
+    notes: Delver of Secrets / Brainstorm / Ponder with Lightning Bolt and Counterspell.
+    required_cards:
+      - {card: Delver of Secrets // Insectile Aberration, min: 3}
+      - {card: Lightning Bolt, min: 3}
+      - {card: Brainstorm, min: 2}
+
+  - name: Mono-Blue Flicker
+    color_identity: U
+    notes: Mulldrifter / Ephemerate / Archaeomancer value engine.
+    required_cards:
+      - {card: Ephemerate, min: 2}
+      - {card: Archaeomancer, min: 2}
+    excluded_cards: [Cast Down, Snuff Out, Lightning Bolt]
+
+  - name: Dimir Control
+    color_identity: UB
+    notes: Counterspell / Baleful Strix / black removal / Murmuring Mystic.
+    required_cards:
+      - {card: Counterspell, min: 2}
+    required_any:
+      - {cards: [Cast Down, Snuff Out, Cut Down, Thorn of the Black Rose], min_total: 4}
+      - {cards: [Baleful Strix, Murmuring Mystic, Lórien Revealed], min_total: 4}
+    excluded_cards: [Spellstutter Sprite, Faerie Seer]
+
+  - name: Simic Fog
+    color_identity: UG
+    notes: Weather the Storm / Moment's Peace / Fog with Stream of Thought.
+    required_cards:
+      - {card: Weather the Storm, min: 2}
+    required_any:
+      - {cards: [Moment's Peace, Fog, Stream of Thought, Tangle, Arcane Denial], min_total: 4}
+
+  # ------------------------------------------------------------------ green
+  - name: Bogles
+    color_identity: GW
+    notes: Slippery Bogle / Gladecover Scout hexproof creatures with Ethereal Armor / Rancor / Armadillo Cloak auras.
+    required_cards:
+      - {card: Slippery Bogle, min: 2}
+      - {card: Gladecover Scout, min: 2}
+    required_any:
+      - {cards: [Ethereal Armor, Rancor, Armadillo Cloak, Ancestral Mask], min_total: 4}
+
+  - name: Mono-Green Elves
+    color_identity: G
+    notes: Winding Way / Lead the Stampede with Priest of Titania and Quirion Ranger elf ramp.
+    required_cards:
+      - {card: Winding Way, min: 2}
+    required_any:
+      - {cards: [Priest of Titania, Quirion Ranger, Lead the Stampede, Timberwatch Elf, Generous Ent], min_total: 6}
+    excluded_cards: [Lotleth Giant, Dread Return, Cleansing Wildfire, Weather the Storm]
+
+  - name: Mono-Green Infect
+    color_identity: G
+    notes: Ichorclaw Myr / Blight Mamba / Glistener Elf with Mutagenic Growth, Rancor and Vines of Vastwood.
+    required_cards:
+      - {card: Mutagenic Growth, min: 2}
+    required_any:
+      - {cards: [Ichorclaw Myr, Blight Mamba, Glistener Elf, Might of Old Krosa, Vines of Vastwood], min_total: 6}
+    excluded_cards: [Kiln Fiend]
+
+  - name: Simic Petitioners
+    color_identity: UG
+    notes: Persistent Petitioners / Glistener Seer / Pond Prophet / Gnaw to the Bone.
+    required_cards:
+      - {card: Persistent Petitioners, min: 2}
+      - {card: Glistener Seer, min: 2}
+
+  - name: Golgari Dread Return
+    color_identity: BG
+    notes: Dread Return / Lotleth Giant / Balustrade Spy with elf and Land Grant ramp.
+    required_cards:
+      - {card: Dread Return, min: 2}
+      - {card: Lotleth Giant, min: 2}
+
+  - name: Green Tron
+    color_identity: G
+    notes: Urza's Tron lands with Bramble Wurm / Crop Rotation / Ancient Stirrings.
+    required_cards:
+      - {card: Urza's Mine, min: 2}
+      - {card: Urza's Power Plant, min: 2}
+      - {card: Urza's Tower, min: 2}
+    required_any:
+      - {cards: [Bramble Wurm, Crop Rotation, Ancient Stirrings, Generous Ent], min_total: 4}
+
+  - name: Tron
+    color_identity: U
+    notes: Urza's Tron lands with Prophetic Prism / Conduit Pylons / Ghostly Flicker value.
+    required_cards:
+      - {card: Urza's Mine, min: 2}
+      - {card: Urza's Power Plant, min: 2}
+      - {card: Urza's Tower, min: 2}
+
+  - name: Eldrazi Ramp
+    color_identity: G
+    notes: Writhing Chrysalis / Eldrazi Repurposer with Utopia Sprawl and Annoyed Altisaur.
+    required_cards:
+      - {card: Writhing Chrysalis, min: 2}
+      - {card: Eldrazi Repurposer, min: 2}
+    required_any:
+      - {cards: [Utopia Sprawl, Arbor Elf, Wild Growth, Annoyed Altisaur, Avenging Hunter], min_total: 5}
+    excluded_cards: [Cleansing Wildfire]
+
+  # ------------------------------------------------------------ black / mix
+  - name: Jund Wildfire
+    color_identity: BRG
+    notes: Cleansing Wildfire + Krark-Clan Shaman + Ichor Wellspring + Writhing Chrysalis sacrifice-value shell.
+    required_cards:
+      - {card: Cleansing Wildfire, min: 2}
+    required_any:
+      - {cards: [Krark-Clan Shaman, Ichor Wellspring, Writhing Chrysalis, Eviscerator's Insight, Refurbished Familiar], min_total: 6}
+
+  - name: Golgari Lembas
+    color_identity: BG
+    notes: Lembas / Fanatical Offering / Khalni Garden / Crypt Rats with black removal.
+    required_cards:
+      - {card: Lembas, min: 2}
+      - {card: Fanatical Offering, min: 2}
+    excluded_cards: [Cleansing Wildfire]
+
+  - name: Mono-Black Aristocrats
+    color_identity: B
+    notes: Nested Shambler / Carrion Feeder / Mortician Beetle / Bloodthrone Vampire sacrifice aggro.
+    required_cards:
+      - {card: Carrion Feeder, min: 2}
+      - {card: Nested Shambler, min: 2}
+
+  - name: Mono-Black Control
+    color_identity: B
+    notes: Troll of Khazad-dum / Gray Merchant of Asphodel / Defile / Cuombajj Witches.
+    required_cards:
+      - {card: Troll of Khazad-dûm, min: 2}
+      - {card: Gray Merchant of Asphodel, min: 2}
+    excluded_cards: [Lembas, Counterspell]
+
+  - name: Rakdos Aggro
+    color_identity: BR
+    notes: Tyrant's Choice / Bump in the Night / Okiba Reckoner Raid / Sovereign's Bite.
+    required_cards:
+      - {card: Tyrant's Choice, min: 2}
+      - {card: Bump in the Night, min: 2}
+
+  - name: Black Rituals
+    color_identity: B
+    notes: Dark Ritual / Cabal Ritual / Songs of the Damned / Horror of the Broken Lands.
+    required_cards:
+      - {card: Dark Ritual, min: 2}
+      - {card: Cabal Ritual, min: 2}
+
+  # ------------------------------------------------------------------ white
+  - name: Caw-Gates
+    color_identity: W
+    notes: Basilisk Gate / Citadel Gate with Sacred Cat, Journey to Nowhere, Thraben Charm and Prismatic Strands.
+    required_cards:
+      - {card: Basilisk Gate, min: 2}
+      - {card: Citadel Gate, min: 2}
+
+  - name: White Weenie
+    color_identity: W
+    notes: Battle Screech / Lunarch Veteran / Thraben Inspector / Raffine's Informant flyers and tokens.
+    required_cards:
+      - {card: Battle Screech, min: 2}
+      - {card: Thraben Inspector, min: 2}
+
+  - name: Mono-White Auras
+    color_identity: W
+    notes: Benevolent Blessing / Hyena Umbra / Ethereal Armor / Spirit Link aura voltron.
+    required_cards:
+      - {card: Benevolent Blessing, min: 2}
+      - {card: Hyena Umbra, min: 2}
+
+  - name: Mono-White Rally
+    color_identity: W
+    notes: Ramosian Rally / Salt Road Packbeast / Search Party Captain / Leonardo.
+    required_cards:
+      - {card: Ramosian Rally, min: 2}
+      - {card: Salt Road Packbeast, min: 2}
