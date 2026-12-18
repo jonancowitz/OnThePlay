@@ -121,8 +121,8 @@ ontheplay analyze --preset last_30d --as-of 2026-11-29
 ```
 
 Run `seed-cards` and `ingest-cache` first. `analytics/out/` holds a small sample
-produced from the default 30-day ingest (the cache currently ends 2026-11-29, so
-the 14-day, 30-day and post-ban presets overlap); regenerate it with the commands
+produced from a 60-day ingest (`ingest-cache --window-days 60`; the cache currently
+ends 2026-11-29); regenerate it with the commands
 above. The dashboard will later read these files from `frontend/public/data`.
 
 **Archetype rules** live in [`archetype_rules.yaml`](archetype_rules.yaml), which
@@ -142,9 +142,14 @@ decks, and assigned at similarity >= 0.75; (3) anything else stays `Unclassified
 cards and nearest-archetype samples of unclassified decks, i.e. what to write
 rules for next. Centroids need at least 3 rule-matched decks.
 
-**Analytics** (`analytics/presets.yaml`: `last_14d`, `last_30d`, `post_ban`,
-`large_events_64plus`; windows end at the newest tournament date unless `--as-of`
-is given):
+**Analytics** (`analytics/presets.yaml`: `last_7d`, `last_14d`, `last_30d`,
+`last_60d`; windows are trailing days ending at the newest tournament date unless
+`--as-of` is given). Time window and event size are separate filters: each window
+file holds all events at the top level and a `large_events` block (same fields:
+`window`, `tournaments`, `total_decks`, `unclassified_share`, `archetypes`) limited
+to events with at least 64 players (`large_event_min_players` in the presets file).
+The UI selects "all" or "64+" within the chosen window file; the block can be empty
+when no big event falls in the window.
 
 - Only events with `has_pairings = 1` feed win rates, matchups, EV and flex-slot
   win rates. List-only events, including MTGO 5-0 leagues, count toward meta share,
@@ -162,12 +167,11 @@ is given):
   decided games count (`--min-matchup-n`).
 - `flex_slots`: per archetype, main and side cards whose most common copy count
   (0-4) covers under 90% of decks, with `n`, win rate and Wilson CI per copy count.
-- `post_ban` starts 2026-06-29, when Seeker of Skybreak was banned (see
-  `analytics/presets.yaml`); override with `--ban-date`. Archetypes with fewer than 3 decks in a preset are
-  omitted (`--min-decks`).
+- Archetypes with fewer than 3 decks in a window (or large-event slice) are omitted
+  (`--min-decks`).
 
-Output shape (one file per preset; extra fields such as `window`, `deck_count`
-and `mirror_matches` are additive):
+Output shape (one file per window; extra fields such as `window`, `deck_count`,
+`mirror_matches` and the `large_events` block are additive):
 
 ```json
 {"format": "pauper", "preset": "last_30d", "generated_at": "...",

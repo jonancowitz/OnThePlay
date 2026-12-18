@@ -159,10 +159,6 @@ def cmd_analyze(args: argparse.Namespace) -> int:
 
     rules = load_rules(_resolve(args.rules))
     presets = load_presets(_resolve(args.presets))
-    if args.ban_date:
-        from dataclasses import replace
-
-        presets["post_ban"] = replace(presets["post_ban"], since=args.ban_date)
     unknown = [p for p in args.preset or [] if p not in presets]
     if unknown:
         print(f"unknown preset(s): {', '.join(unknown)}; choose from {', '.join(presets)}", file=sys.stderr)
@@ -241,7 +237,6 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", default="analytics/out")
     p.add_argument("--preset", action="append", help="preset name (repeatable; default: all)")
     p.add_argument("--as-of", help="anchor date YYYY-MM-DD (default: newest tournament in the DB)")
-    p.add_argument("--ban-date", help="override post_ban start date YYYY-MM-DD")
     p.add_argument("--min-decks", type=int, default=3,
                    help="omit archetypes with fewer decks in the preset (default 3)")
     p.add_argument("--min-matchup-n", type=int, default=10,

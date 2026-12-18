@@ -162,6 +162,7 @@ def test_date_window_and_min_players(ready):
     assert narrow["tournaments"] == 2 and narrow["total_decks"] == 5
     big = build_preset(conn, rules, Preset("b", days=30, min_players=64), as_of=AS_OF, generated_at="t")
     assert big["total_decks"] == 0 and big["archetypes"] == []
+    assert "large_events" not in big  # an explicit size filter is not sliced again
     since = build_preset(conn, rules, Preset("s", since="2026-11-12"), as_of=AS_OF, generated_at="t")
     assert since["tournaments"] == 3
 
@@ -193,10 +194,35 @@ def test_core_cards_are_not_flex_slots():
 def test_export_writes_one_file_per_preset(ready, tmp_path):
     conn, rules = ready
     presets = load_presets(ROOT / "analytics" / "presets.yaml")
-    assert set(presets) == {"last_14d", "last_30d", "post_ban", "large_events_64plus"}
+    assert set(presets) == {"last_7d", "last_14d", "last_30d", "last_60d"}
+    assert all(p.days and p.min_players is None and p.large_event_min_players == 64
+               for p in presets.values())
+    assert sorted(p.days for p in presets.values()) == [7, 14, 30, 60]
     paths = export_presets(conn, rules, presets, tmp_path, generated_at="2026-11-15T00:00:00+00:00")
     assert sorted(p.name for p in paths) == [
-        "large_events_64plus.json", "last_14d.json", "last_30d.json", "post_ban.json"]
+        "last_14d.json", "last_30d.json", "last_60d.json", "last_7d.json"]
+    assert not (tmp_path / "post_ban.json").exists()
     data = json.loads((tmp_path / "last_14d.json").read_text())
     assert data["preset"] == "last_14d" and data["window"]["until"] == "2026-11-15"  # as_of = newest event
     assert data["archetypes"]
+
+
+def test_large_events_slice_lives_in_each_window_file(ready, tmp_path):
+    conn, rules = ready
+    # fixture events have <= 4 players, so a 4-player threshold selects the one full bracket
+    preset = Preset("last_30d", days=30, large_event_min_players=4)
+    payload = build_preset(conn, rules, preset, as_of=AS_OF, generated_at="t", min_archetype_decks=1)
+    big = payload["large_events"]
+    assert set(big) >= {"window", "tournaments", "total_decks", "unclassified_share", "archetypes"}
+    assert not {"format", "preset", "generated_at"} & set(big)
+    assert big["window"]["min_players"] == 4 and payload["window"]["min_players"] is None
+    assert payload["tournaments"] == 4 and big["tournaments"] == 1  # Pauper Challenge 4
+    assert big["total_decks"] == 4 < payload["total_decks"]
+    ana = arch(big, "mono-red-burn")
+    assert (ana["wins"], ana["losses"], ana["draws"]) == (2, 1, 0)  # only that event's matches
+    assert arch(payload, "mono-red-burn")["draws"] == 2  # all-events block is unaffected
+
+
+def test_default_presets_have_no_ban_preset():
+    presets = load_presets(ROOT / "analytics" / "presets.yaml")
+    assert not any("ban" in name for name in presets)

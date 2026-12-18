@@ -1,22 +1,22 @@
-# Analytics presets. Each preset is exported to analytics/out/<preset>.json.
+# Analytics presets: trailing time windows only. Each is exported to
+# analytics/out/<preset>.json.
 #
 # Windows are anchored on `as_of`, which defaults to the newest tournament date
 # in the database (override with `ontheplay analyze --as-of YYYY-MM-DD`), so a
 # preset is never empty just because the cache is a few days behind.
 #
 #   days         trailing window of N days ending at as_of (inclusive)
-#   since        explicit start date (ISO); used instead of `days`
-#   min_players  only events with at least this many players
 presets:
+  last_7d:
+    days: 7
   last_14d:
     days: 14
   last_30d:
     days: 30
-  post_ban:
-    # Seeker of Skybreak was banned in Pauper effective 2026-06-29 (Wizards Banned
-    # and Restricted Announcement, June 29, 2026); the post-ban window starts that
-    # day. Edit this when the banlist moves.
-    since: "2026-06-29"
-  large_events_64plus:
-    days: 90
-    min_players: 64
+  last_60d:
+    days: 60
+
+# Event size is a separate filter, not a preset. Every window file carries the
+# all-events data at the top level and a `large_events` block with the same
+# archetype data restricted to events with at least this many players.
+large_event_min_players: 64

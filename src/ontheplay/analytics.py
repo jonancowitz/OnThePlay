@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import sqlite3
 from collections import Counter, defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable
@@ -84,6 +84,7 @@ class Preset:
     days: int | None = None
     since: str | None = None
     min_players: int | None = None
+    large_event_min_players: int | None = None
 
     def window(self, as_of: date) -> tuple[str | None, str]:
         if self.since:
@@ -95,15 +96,17 @@ class Preset:
 
 def load_presets(path: str | Path = DEFAULT_PRESETS_PATH) -> dict[str, Preset]:
     with open(path, encoding="utf-8") as fh:
-        raw = yaml.safe_load(fh)["presets"]
+        doc = yaml.safe_load(fh)
+    large = doc.get("large_event_min_players")
     out = {}
-    for name, cfg in raw.items():
+    for name, cfg in doc["presets"].items():
         cfg = cfg or {}
         out[name] = Preset(
             name=name,
             days=cfg.get("days"),
             since=str(cfg["since"]) if cfg.get("since") else None,
             min_players=cfg.get("min_players"),
+            large_event_min_players=large,
         )
     return out
 
@@ -367,6 +370,36 @@ def latest_tournament_date(conn: sqlite3.Connection, format_key: str) -> date | 
 
 
 def build_preset(
+    conn: sqlite3.Connection,
+    rules: RuleSet,
+    preset: Preset,
+    *,
+    as_of: date,
+    generated_at: str | None = None,
+    min_matchup_n: int = MIN_MATCHUP_N,
+    min_archetype_decks: int = MIN_ARCHETYPE_DECKS,
+) -> dict[str, Any]:
+    """One time-window payload, plus a `large_events` slice of the same window.
+
+    The top-level `archetypes` cover all events in the window. When the preset has
+    `large_event_min_players`, `large_events` repeats the archetype block for only
+    events of at least that many players, so the UI can switch between the two.
+    """
+    kwargs = dict(
+        as_of=as_of, generated_at=generated_at,
+        min_matchup_n=min_matchup_n, min_archetype_decks=min_archetype_decks,
+    )
+    payload = _build_payload(conn, rules, preset, **kwargs)
+    threshold = preset.large_event_min_players
+    if threshold and not preset.min_players:
+        sliced = _build_payload(conn, rules, replace(preset, min_players=threshold), **kwargs)
+        for key in ("format", "preset", "generated_at"):
+            sliced.pop(key)
+        payload["large_events"] = sliced
+    return payload
+
+
+def _build_payload(
     conn: sqlite3.Connection,
     rules: RuleSet,
     preset: Preset,
