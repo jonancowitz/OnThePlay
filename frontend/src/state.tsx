@@ -1,0 +1,61 @@
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { presetFor } from './lib'
+import type { EventSize, Filters, PresetData, PresetId, Source, TimeWindow } from './types'
+
+const WINDOWS: TimeWindow[] = ['last_14d', 'last_30d', 'post_ban']
+const SIZES: EventSize[] = ['all', '64plus']
+const SOURCES: Source[] = ['all', 'mtgo', 'paper']
+
+function pick<T extends string>(value: string | null, allowed: T[], fallback: T): T {
+  return allowed.includes(value as T) ? (value as T) : fallback
+}
+
+export function useFilters() {
+  const [params, setParams] = useSearchParams()
+  const filters: Filters = {
+    window: pick(params.get('window'), WINDOWS, 'last_30d'),
+    size: pick(params.get('size'), SIZES, 'all'),
+    source: pick(params.get('source'), SOURCES, 'all'),
+  }
+  const setFilter = <K extends keyof Filters>(key: K, value: Filters[K]) => {
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.set(key, value)
+        return next
+      },
+      { replace: true },
+    )
+  }
+  return { filters, setFilter }
+}
+
+type Loaded = { preset: PresetId; data: PresetData }
+
+export function usePresetData(filters: Filters) {
+  const preset = presetFor(filters)
+  const [loaded, setLoaded] = useState<Loaded | null>(null)
+  const [failed, setFailed] = useState<{ preset: PresetId; message: string } | null>(null)
+
+  useEffect(() => {
+    const ctrl = new AbortController()
+    fetch(`${import.meta.env.BASE_URL}data/${preset}.json`, { signal: ctrl.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`)
+        return r.json() as Promise<PresetData>
+      })
+      .then((data) => setLoaded({ preset, data }))
+      .catch((e: unknown) => {
+        if (ctrl.signal.aborted) return
+        setFailed({ preset, message: e instanceof Error ? e.message : String(e) })
+      })
+    return () => ctrl.abort()
+  }, [preset])
+
+  return useMemo(() => {
+    const data = loaded?.preset === preset ? loaded.data : null
+    const error = failed?.preset === preset ? failed.message : null
+    return { preset, data, error, loading: !data && !error }
+  }, [loaded, failed, preset])
+}

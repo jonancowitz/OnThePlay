@@ -1,0 +1,138 @@
+import { Link, useLocation, useParams } from 'react-router-dom'
+import DeckList from '../components/DeckList'
+import MatchupBars, { type BarRow } from '../components/MatchupBars'
+import Panel from '../components/Panel'
+import { BUY_URL, MIN_N, pct, tierFor, winRateWithCi } from '../lib'
+import type { Archetype, CopyStat, PresetData } from '../types'
+
+function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return (
+    <div className="rounded-lg border border-line bg-panel-2/50 px-4 py-3">
+      <div className="text-[11px] uppercase tracking-wider text-dim">{label}</div>
+      <div className="mt-0.5 text-lg font-semibold tabular-nums">{value}</div>
+      {sub && <div className="text-xs text-dim">{sub}</div>}
+    </div>
+  )
+}
+
+function FlexCell({ s }: { s?: CopyStat }) {
+  if (!s) return <td className="px-3 py-2 text-dim">–</td>
+  const low = s.n < MIN_N
+  return (
+    <td className="px-3 py-1.5" data-kind={low ? 'low' : 'ok'}>
+      <div className={`rounded-md px-2 py-1 ${low ? 'hatch opacity-50' : ''}`} title={low ? `Low sample (n < ${MIN_N})` : undefined}>
+        <div className="font-medium tabular-nums">{pct(s.win_rate)}</div>
+        <div className="text-[11px] tabular-nums text-dim">
+          {pct(s.ci_low, 0)} to {pct(s.ci_high, 0)} · n={s.n}
+        </div>
+      </div>
+    </td>
+  )
+}
+
+export default function ArchetypeDetail({ data }: { data: PresetData }) {
+  const { id } = useParams()
+  const { search } = useLocation()
+  const a: Archetype | undefined = data.archetypes.find((x) => x.id === id)
+
+  if (!a) {
+    return (
+      <div className="rounded-xl border border-line bg-panel p-6">
+        <p className="mb-2">No archetype “{id}” in this dataset.</p>
+        <Link to={{ pathname: '/', search }} className="text-accent hover:underline">
+          Back to overview
+        </Link>
+      </div>
+    )
+  }
+
+  const names = Object.fromEntries(data.archetypes.map((x) => [x.id, x.name]))
+  const rows: BarRow[] = Object.entries(a.matchups)
+    .filter(([oid, m]) => oid !== a.id && m.n >= MIN_N)
+    .map(([oid, m]) => ({ ...m, id: oid, name: names[oid] ?? oid, value: m.win_rate * 100 }))
+  const best = [...rows].sort((x, y) => y.value - x.value).slice(0, 5)
+  const worst = [...rows].sort((x, y) => x.value - y.value).slice(0, 5)
+  const ignored = Object.keys(a.matchups).filter((k) => k !== a.id && a.matchups[k].n < MIN_N).length
+  const mainSlots = a.flex_slots
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <Link to={{ pathname: '/', search }} className="text-xs text-dim hover:text-ink">
+            ← Overview
+          </Link>
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight" data-testid="archetype-title">
+            {a.name} <span className="ml-1 rounded bg-panel-2 px-2 py-0.5 align-middle text-xs font-normal text-dim">{a.color_identity}</span>
+          </h2>
+        </div>
+        <a
+          href={BUY_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="buy-button"
+          className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-bg transition-opacity hover:opacity-90"
+        >
+          Buy this 75
+        </a>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        <Stat label="Meta share" value={pct(a.meta_share)} />
+        <Stat label="Win rate" value={winRateWithCi(a)} sub={`n = ${a.n.toLocaleString()}`} />
+        <Stat label="Field-weighted EV" value={pct(a.ev)} sub={`Tier ${tierFor(a.ev)}`} />
+        <Stat label="Bad matchups" value={`${a.bad_matchups_45} under 45%`} sub={`${a.bad_matchups_40} under 40%`} />
+        <Stat label="Matchup spread" value={`σ ${pct(a.matchup_stdev)}`} sub={a.matchup_stdev > 0.1 ? 'Polarized' : 'Flat'} />
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Panel title="Best matchups" subtitle={`Top ${best.length} by win rate. Matchups with n < ${MIN_N} are left out (${ignored} hidden).`}>
+          <MatchupBars rows={best} tone="good" testId="best-bars" />
+        </Panel>
+        <Panel title="Worst matchups" subtitle="Bottom by win rate; hover a bar for the exact record and interval.">
+          <MatchupBars rows={worst} tone="bad" testId="worst-bars" />
+        </Panel>
+      </div>
+
+      <Panel title="Representative 75" subtitle="Hover a card to preview it (images load from Scryfall).">
+        <DeckList main={a.representative_list.mainboard} side={a.representative_list.sideboard} />
+      </Panel>
+
+      <Panel title="Flex-slot impact" subtitle={`Win rate by number of copies played, with 95% Wilson interval and sample size. Hatched cells have n < ${MIN_N}.`}>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm" data-testid="flex-table">
+            <thead>
+              <tr className="border-b border-line text-left text-xs uppercase tracking-wider text-dim">
+                <th className="px-3 py-2 font-medium">Card</th>
+                <th className="px-3 py-2 font-medium">Board</th>
+                {[0, 1, 2, 3, 4].map((c) => (
+                  <th key={c} className="px-3 py-2 font-medium">
+                    {c} {c === 1 ? 'copy' : 'copies'}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {mainSlots.map((s) => (
+                <tr key={`${s.card}-${s.board}`} className="border-b border-line/60">
+                  <td className="px-3 py-2 font-medium">{s.card}</td>
+                  <td className="px-3 py-2 text-dim">{s.board === 'main' ? 'Main' : 'Side'}</td>
+                  {[0, 1, 2, 3, 4].map((c) => (
+                    <FlexCell key={c} s={s.copies[String(c)]} />
+                  ))}
+                </tr>
+              ))}
+              {mainSlots.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="px-3 py-4 text-dim">
+                    No flex slots for this archetype.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Panel>
+    </div>
+  )
+}

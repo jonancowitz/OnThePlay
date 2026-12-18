@@ -1,0 +1,151 @@
+import { useLocation, useNavigate } from 'react-router-dom'
+import {
+  CartesianGrid,
+  Cell,
+  ErrorBar,
+  LabelList,
+  ReferenceArea,
+  ReferenceLine,
+  ResponsiveContainer,
+  Scatter,
+  ScatterChart,
+  Tooltip,
+  XAxis,
+  YAxis,
+  type TooltipContentProps,
+} from 'recharts'
+import { pct, winRateWithCi } from '../lib'
+import type { Archetype } from '../types'
+
+type Quadrant = 'tier1' | 'under' | 'over' | 'fringe'
+const QUAD_COLOR: Record<Quadrant, string> = {
+  tier1: '#34c38f',
+  under: '#6ea8ff',
+  over: '#ef5b6b',
+  fringe: '#93a0ba',
+}
+
+interface Point {
+  id: string
+  name: string
+  x: number
+  y: number
+  err: [number, number]
+  quad: Quadrant
+  left: boolean
+  src: Archetype
+}
+
+function TooltipBody({ active, payload }: TooltipContentProps) {
+  if (!active || !payload?.length) return null
+  const p = payload[0].payload as Point
+  return (
+    <div className="rounded-lg border border-line bg-bg/95 px-3 py-2 text-xs shadow-xl">
+      <div className="mb-1 text-sm font-semibold">{p.name}</div>
+      <div>Meta share: {pct(p.src.meta_share)}</div>
+      <div>Win rate: {winRateWithCi(p.src)}</div>
+      <div>95% CI: {pct(p.src.ci_low)} to {pct(p.src.ci_high)}</div>
+      <div>n = {p.src.n}</div>
+    </div>
+  )
+}
+
+export default function ScatterPlot({ archetypes }: { archetypes: Archetype[] }) {
+  const navigate = useNavigate()
+  const { search } = useLocation()
+  const avgShare = 1 / archetypes.length
+  const points: Point[] = archetypes.map((a) => {
+    const hi = a.meta_share >= avgShare
+    const strong = a.win_rate >= 0.5
+    return {
+      id: a.id,
+      name: a.name,
+      x: a.meta_share * 100,
+      y: a.win_rate * 100,
+      err: [(a.win_rate - a.ci_low) * 100, (a.ci_high - a.win_rate) * 100],
+      quad: hi ? (strong ? 'tier1' : 'over') : strong ? 'under' : 'fringe',
+      left: false,
+      src: a,
+    }
+  })
+  for (const p of points) {
+    p.left = points.some((q) => q !== p && q.x > p.x && q.x - p.x < 2.5 && Math.abs(q.y - p.y) < 1.5)
+  }
+
+  const yMin = Math.floor(Math.min(...archetypes.map((a) => a.ci_low * 100), 45) / 5) * 5
+  const yMax = Math.ceil(Math.max(...archetypes.map((a) => a.ci_high * 100), 55) / 5) * 5
+  const yTicks = Array.from({ length: (yMax - yMin) / 5 + 1 }, (_, i) => yMin + i * 5)
+  const xMax = Math.ceil(Math.max(...archetypes.map((a) => a.meta_share * 100)) + 3)
+  const xMid = avgShare * 100
+
+  const quadLabel = (text: string, color: string) => ({
+    value: text,
+    fill: color,
+    fontSize: 13,
+    fontWeight: 600,
+    opacity: 0.85,
+  })
+
+  return (
+    <div className="h-[440px] w-full" data-testid="scatter-chart">
+      <ResponsiveContainer width="100%" height="100%">
+        <ScatterChart margin={{ top: 12, right: 24, bottom: 28, left: 8 }}>
+          <CartesianGrid stroke="#263049" strokeDasharray="3 3" />
+          <ReferenceArea x1={xMid} x2={xMax} y1={50} y2={yMax} fill="#34c38f" fillOpacity={0.05} ifOverflow="hidden" label={{ ...quadLabel('Tier 1', '#34c38f'), position: 'insideTopRight' }} />
+          <ReferenceArea x1={0} x2={xMid} y1={50} y2={yMax} fill="#6ea8ff" fillOpacity={0.05} ifOverflow="hidden" label={{ ...quadLabel('Underplayed / Strong', '#6ea8ff'), position: 'insideTopLeft' }} />
+          <ReferenceArea x1={xMid} x2={xMax} y1={yMin} y2={50} fill="#ef5b6b" fillOpacity={0.05} ifOverflow="hidden" label={{ ...quadLabel('Overplayed', '#ef5b6b'), position: 'insideBottomRight' }} />
+          <ReferenceArea x1={0} x2={xMid} y1={yMin} y2={50} fill="#93a0ba" fillOpacity={0.04} ifOverflow="hidden" label={{ ...quadLabel('Fringe', '#93a0ba'), position: 'insideBottomLeft' }} />
+          <ReferenceLine y={50} stroke="#93a0ba" strokeDasharray="4 4" />
+          <ReferenceLine x={xMid} stroke="#93a0ba" strokeDasharray="4 4" />
+          <XAxis
+            type="number"
+            dataKey="x"
+            name="Meta share"
+            domain={[0, xMax]}
+            tickFormatter={(v: number) => `${v}%`}
+            stroke="#93a0ba"
+            label={{ value: 'Meta share', position: 'insideBottom', offset: -14, fill: '#93a0ba', fontSize: 12 }}
+          />
+          <YAxis
+            type="number"
+            dataKey="y"
+            name="Win rate"
+            domain={[yMin, yMax]}
+            ticks={yTicks}
+            tickFormatter={(v: number) => `${v}%`}
+            stroke="#93a0ba"
+            label={{ value: 'Win rate (95% CI)', angle: -90, position: 'insideLeft', offset: 12, fill: '#93a0ba', fontSize: 12, style: { textAnchor: 'middle' } }}
+          />
+          <Tooltip content={TooltipBody} cursor={{ strokeDasharray: '3 3', stroke: '#93a0ba' }} isAnimationActive={false} />
+          <Scatter
+            data={points}
+            isAnimationActive={false}
+            onClick={(p: unknown) => {
+              const hit = p as { id?: string; payload?: { id?: string } }
+              const id = hit.payload?.id ?? hit.id
+              if (id) navigate({ pathname: `/archetype/${id}`, search })
+            }}
+            style={{ cursor: 'pointer' }}
+          >
+            {points.map((p) => (
+              <Cell key={p.id} fill={QUAD_COLOR[p.quad]} />
+            ))}
+            <ErrorBar dataKey="err" direction="y" stroke="#cbd5e8" strokeWidth={1.5} width={6} isAnimationActive={false} />
+            <LabelList
+              dataKey="name"
+              content={(props) => {
+                const { x, y, index } = props as { x: number; y: number; index: number }
+                const pt = points[index]
+                return (
+                  <text x={Number(x) + (pt.left ? -9 : 9)} y={Number(y) + 4} textAnchor={pt.left ? 'end' : 'start'} fill="#e6ebf5" fontSize={11}>
+                    {pt.name}
+                  </text>
+                )
+              }}
+            />
+          </Scatter>
+        </ScatterChart>
+      </ResponsiveContainer>
+    </div>
+  )
+}

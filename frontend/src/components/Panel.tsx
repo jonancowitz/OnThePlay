@@ -1,0 +1,58 @@
+import { useRef, useState, type ReactNode } from 'react'
+import { exportPng } from '../lib'
+
+interface Props {
+  title: string
+  subtitle?: ReactNode
+  exportName?: string
+  children: ReactNode
+  actions?: ReactNode
+}
+
+export default function Panel({ title, subtitle, exportName, children, actions }: Props) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+
+  const onExport = async () => {
+    if (!ref.current) return
+    setBusy(true)
+    setErr(null)
+    try {
+      await exportPng(ref.current, `${exportName}.png`)
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Export failed')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="rounded-xl border border-line bg-panel p-4">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-base font-semibold">{title}</h2>
+          {subtitle && <p className="mt-0.5 max-w-3xl text-xs text-dim">{subtitle}</p>}
+        </div>
+        <div className="flex items-center gap-2">
+          {actions}
+          {exportName && (
+            <button
+              type="button"
+              onClick={onExport}
+              disabled={busy}
+              className="rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent disabled:opacity-50"
+            >
+              {busy ? 'Exporting…' : 'Export PNG'}
+            </button>
+          )}
+        </div>
+      </div>
+      {err && <p role="alert" className="mb-2 text-xs text-bad">{err}</p>}
+      <div ref={ref} className="bg-panel p-1">
+        {exportName && <div className="mb-2 px-1 text-sm font-semibold">{title} <span className="font-normal text-dim">· OnThePlay Pauper</span></div>}
+        {children}
+      </div>
+    </section>
+  )
+}
