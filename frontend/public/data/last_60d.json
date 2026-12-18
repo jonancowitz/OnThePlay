@@ -1,0 +1,2261 @@
+{
+ "format": "pauper",
+ "preset": "last_60d",
+ "generated_at": "2026-12-18T12:00:00Z",
+ "archetypes": [
+  {
+   "id": "kuldotha-red",
+   "name": "Kuldotha Red",
+   "color_identity": "R",
+   "meta_share": 0.1818,
+   "wins": 504,
+   "losses": 491,
+   "draws": 27,
+   "n": 1022,
+   "win_rate": 0.507,
+   "ci_low": 0.476,
+   "ci_high": 0.538,
+   "ev": 0.512,
+   "bad_matchups_45": 2,
+   "bad_matchups_40": 2,
+   "matchup_stdev": 0.101,
+   "matchups": {
+    "kuldotha-red": {
+     "wins": 53,
+     "losses": 53,
+     "draws": 4,
+     "n": 110,
+     "win_rate": 0.5,
+     "ci_low": 0.406,
+     "ci_high": 0.594
+    },
+    "affinity": {
+     "wins": 88,
+     "losses": 135,
+     "draws": 5,
+     "n": 228,
+     "win_rate": 0.395,
+     "ci_low": 0.333,
+     "ci_high": 0.46
+    },
+    "grixis-affinity": {
+     "wins": 59,
+     "losses": 66,
+     "draws": 3,
+     "n": 128,
+     "win_rate": 0.472,
+     "ci_low": 0.387,
+     "ci_high": 0.559
+    },
+    "broodscale": {
+     "wins": 64,
+     "losses": 44,
+     "draws": 1,
+     "n": 109,
+     "win_rate": 0.593,
+     "ci_low": 0.498,
+     "ci_high": 0.681
+    },
+    "mono-blue-faeries": {
+     "wins": 101,
+     "losses": 68,
+     "draws": 4,
+     "n": 173,
+     "win_rate": 0.598,
+     "ci_low": 0.522,
+     "ci_high": 0.669
+    },
+    "jund-wildfire": {
+     "wins": 92,
+     "losses": 58,
+     "draws": 4,
+     "n": 154,
+     "win_rate": 0.613,
+     "ci_low": 0.533,
+     "ci_high": 0.688
+    },
+    "caw-gates": {
+     "wins": 93,
+     "losses": 106,
+     "draws": 8,
+     "n": 207,
+     "win_rate": 0.467,
+     "ci_low": 0.399,
+     "ci_high": 0.537
+    },
+    "bogles": {
+     "wins": 7,
+     "losses": 14,
+     "draws": 2,
+     "n": 23,
+     "win_rate": 0.333,
+     "ci_low": 0.172,
+     "ci_high": 0.546
+    }
+   },
+   "flex_slots": [
+    {
+     "card": "Lightning Bolt",
+     "board": "main",
+     "copies": {
+      "0": {
+       "n": 7,
+       "win_rate": 0.571,
+       "ci_low": 0.25,
+       "ci_high": 0.842
+      },
+      "1": {
+       "n": 9,
+       "win_rate": 0.556,
+       "ci_low": 0.267,
+       "ci_high": 0.811
+      },
+      "2": {
+       "n": 17,
+       "win_rate": 0.471,
+       "ci_low": 0.262,
+       "ci_high": 0.69
+      },
+      "3": {
+       "n": 37,
+       "win_rate": 0.514,
+       "ci_low": 0.359,
+       "ci_high": 0.666
+      },
+      "4": {
+       "n": 111,
+       "win_rate": 0.468,
+       "ci_low": 0.378,
+       "ci_high": 0.561
+      }
+     }
+    },
+    {
+     "card": "Fireblast",
+     "board": "main",
+     "copies": {
+      "0": {
+       "n": 22,
+       "win_rate": 0.5,
+       "ci_low": 0.307,
+       "ci_high": 0.693
+      },
+      "1": {
+       "n": 18,
+       "win_rate": 0.5,
+       "ci_low": 0.29,
+       "ci_high": 0.71
+      },
+      "2": {
+       "n": 31,
+       "win_rate": 0.516,
+       "ci_low": 0.348,
+       "ci_high": 0.68
+      },
+      "3": {
+       "n": 81,
+       "win_rate": 0.506,
+       "ci_low": 0.4,
+       "ci_high": 0.612
+      },
+      "4": {
+       "n": 13,
+       "win_rate": 0.538,
+       "ci_low": 0.291,
+       "ci_high": 0.768
+      }
+     }
+    },
+    {
+     "card": "Pyroblast",
+     "board": "side",
+     "copies": {
+      "0": {
+       "n": 24,
+       "win_rate": 0.5,
+       "ci_low": 0.314,
+       "ci_high": 0.686
+      },
+      "1": {
+       "n": 37,
+       "win_rate": 0.514,
+       "ci_low": 0.359,
+       "ci_high": 0.666
+      },
+      "2": {
+       "n": 50,
+       "win_rate": 0.48,
+       "ci_low": 0.348,
+       "ci_high": 0.615
+      },
+      "3": {
+       "n": 51,
+       "win_rate": 0.51,
+       "ci_low": 0.377,
+       "ci_high": 0.641
+      },
+      "4": {
+       "n": 9,
+       "win_rate": 0.556,
+       "ci_low": 0.267,
+       "ci_high": 0.811
+      }
+     }
+    }
+   ],
+   "representative_list": {
+    "mainboard": [
+     {
+      "name": "Lightning Bolt",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Lightning%20Bolt"
+     },
+     {
+      "name": "Chain Lightning",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Chain%20Lightning"
+     },
+     {
+      "name": "Burst Lightning",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Burst%20Lightning"
+     },
+     {
+      "name": "Kuldotha Rebirth",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Kuldotha%20Rebirth"
+     },
+     {
+      "name": "Goblin Bushwhacker",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Goblin%20Bushwhacker"
+     },
+     {
+      "name": "Goblin Blast-Runner",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Goblin%20Blast-Runner"
+     },
+     {
+      "name": "Fireblast",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Fireblast"
+     },
+     {
+      "name": "Skred",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Skred"
+     },
+     {
+      "name": "Mutagenic Growth",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Mutagenic%20Growth"
+     },
+     {
+      "name": "Goblin Sledder",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Goblin%20Sledder"
+     },
+     {
+      "name": "Experimental Synthesizer",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Experimental%20Synthesizer"
+     },
+     {
+      "name": "Rite of Flame",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Rite%20of%20Flame"
+     },
+     {
+      "name": "Mountain",
+      "quantity": 16,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Mountain"
+     }
+    ],
+    "sideboard": [
+     {
+      "name": "Smash to Smithereens",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Smash%20to%20Smithereens"
+     },
+     {
+      "name": "Pyroblast",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Pyroblast"
+     },
+     {
+      "name": "Electrickery",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Electrickery"
+     },
+     {
+      "name": "Flame Slash",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Flame%20Slash"
+     },
+     {
+      "name": "Dust to Dust",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Dust%20to%20Dust"
+     },
+     {
+      "name": "Dragon's Claw",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Dragon's%20Claw"
+     }
+    ]
+   }
+  },
+  {
+   "id": "affinity",
+   "name": "Affinity",
+   "color_identity": "U",
+   "meta_share": 0.1616,
+   "wins": 506,
+   "losses": 428,
+   "draws": 24,
+   "n": 958,
+   "win_rate": 0.542,
+   "ci_low": 0.51,
+   "ci_high": 0.573,
+   "ev": 0.539,
+   "bad_matchups_45": 1,
+   "bad_matchups_40": 0,
+   "matchup_stdev": 0.069,
+   "matchups": {
+    "kuldotha-red": {
+     "wins": 135,
+     "losses": 88,
+     "draws": 5,
+     "n": 228,
+     "win_rate": 0.605,
+     "ci_low": 0.54,
+     "ci_high": 0.667
+    },
+    "affinity": {
+     "wins": 48,
+     "losses": 49,
+     "draws": 4,
+     "n": 101,
+     "win_rate": 0.495,
+     "ci_low": 0.397,
+     "ci_high": 0.593
+    },
+    "grixis-affinity": {
+     "wins": 57,
+     "losses": 51,
+     "draws": 2,
+     "n": 110,
+     "win_rate": 0.528,
+     "ci_low": 0.434,
+     "ci_high": 0.619
+    },
+    "broodscale": {
+     "wins": 52,
+     "losses": 36,
+     "draws": 1,
+     "n": 89,
+     "win_rate": 0.591,
+     "ci_low": 0.486,
+     "ci_high": 0.688
+    },
+    "mono-blue-faeries": {
+     "wins": 78,
+     "losses": 93,
+     "draws": 5,
+     "n": 176,
+     "win_rate": 0.456,
+     "ci_low": 0.383,
+     "ci_high": 0.531
+    },
+    "jund-wildfire": {
+     "wins": 88,
+     "losses": 65,
+     "draws": 5,
+     "n": 158,
+     "win_rate": 0.575,
+     "ci_low": 0.496,
+     "ci_high": 0.651
+    },
+    "caw-gates": {
+     "wins": 86,
+     "losses": 80,
+     "draws": 6,
+     "n": 172,
+     "win_rate": 0.518,
+     "ci_low": 0.443,
+     "ci_high": 0.593
+    },
+    "bogles": {
+     "wins": 10,
+     "losses": 15,
+     "draws": 0,
+     "n": 25,
+     "win_rate": 0.4,
+     "ci_low": 0.234,
+     "ci_high": 0.593
+    }
+   },
+   "flex_slots": [
+    {
+     "card": "Galvanic Blast",
+     "board": "main",
+     "copies": {
+      "0": {
+       "n": 7,
+       "win_rate": 0.571,
+       "ci_low": 0.25,
+       "ci_high": 0.842
+      },
+      "1": {
+       "n": 9,
+       "win_rate": 0.556,
+       "ci_low": 0.267,
+       "ci_high": 0.811
+      },
+      "2": {
+       "n": 24,
+       "win_rate": 0.542,
+       "ci_low": 0.351,
+       "ci_high": 0.721
+      },
+      "3": {
+       "n": 34,
+       "win_rate": 0.559,
+       "ci_low": 0.395,
+       "ci_high": 0.711
+      },
+      "4": {
+       "n": 77,
+       "win_rate": 0.571,
+       "ci_low": 0.46,
+       "ci_high": 0.676
+      }
+     }
+    },
+    {
+     "card": "Hydroblast",
+     "board": "side",
+     "copies": {
+      "0": {
+       "n": 29,
+       "win_rate": 0.552,
+       "ci_low": 0.375,
+       "ci_high": 0.716
+      },
+      "1": {
+       "n": 24,
+       "win_rate": 0.583,
+       "ci_low": 0.388,
+       "ci_high": 0.755
+      },
+      "2": {
+       "n": 37,
+       "win_rate": 0.541,
+       "ci_low": 0.384,
+       "ci_high": 0.69
+      },
+      "3": {
+       "n": 59,
+       "win_rate": 0.525,
+       "ci_low": 0.4,
+       "ci_high": 0.647
+      },
+      "4": {
+       "n": 8,
+       "win_rate": 0.5,
+       "ci_low": 0.215,
+       "ci_high": 0.785
+      }
+     }
+    }
+   ],
+   "representative_list": {
+    "mainboard": [
+     {
+      "name": "Myr Enforcer",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Myr%20Enforcer"
+     },
+     {
+      "name": "Frenzied Goblin",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Frenzied%20Goblin"
+     },
+     {
+      "name": "Thoughtcast",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Thoughtcast"
+     },
+     {
+      "name": "Fall of the Thran",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Fall%20of%20the%20Thran"
+     },
+     {
+      "name": "Atog",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Atog"
+     },
+     {
+      "name": "Galvanic Blast",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Galvanic%20Blast"
+     },
+     {
+      "name": "Refurbished Familiar",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Refurbished%20Familiar"
+     },
+     {
+      "name": "Bonesplitter",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Bonesplitter"
+     },
+     {
+      "name": "Springleaf Drum",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Springleaf%20Drum"
+     },
+     {
+      "name": "Ichor Wellspring",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Ichor%20Wellspring"
+     },
+     {
+      "name": "Ancient Den",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Ancient%20Den"
+     },
+     {
+      "name": "Island",
+      "quantity": 5,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Island"
+     },
+     {
+      "name": "Seat of the Synod",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Seat%20of%20the%20Synod"
+     },
+     {
+      "name": "Vault of Whispers",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Vault%20of%20Whispers"
+     },
+     {
+      "name": "Great Furnace",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Great%20Furnace"
+     }
+    ],
+    "sideboard": [
+     {
+      "name": "Hydroblast",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Hydroblast"
+     },
+     {
+      "name": "Dispel",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Dispel"
+     },
+     {
+      "name": "Smash to Smithereens",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Smash%20to%20Smithereens"
+     },
+     {
+      "name": "Annul",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Annul"
+     },
+     {
+      "name": "Krark-Clan Shaman",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Krark-Clan%20Shaman"
+     },
+     {
+      "name": "Electrickery",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Electrickery"
+     }
+    ]
+   }
+  },
+  {
+   "id": "grixis-affinity",
+   "name": "Grixis Affinity",
+   "color_identity": "UBR",
+   "meta_share": 0.1111,
+   "wins": 332,
+   "losses": 305,
+   "draws": 17,
+   "n": 654,
+   "win_rate": 0.521,
+   "ci_low": 0.482,
+   "ci_high": 0.56,
+   "ev": 0.521,
+   "bad_matchups_45": 0,
+   "bad_matchups_40": 0,
+   "matchup_stdev": 0.04,
+   "matchups": {
+    "kuldotha-red": {
+     "wins": 66,
+     "losses": 59,
+     "draws": 3,
+     "n": 128,
+     "win_rate": 0.528,
+     "ci_low": 0.441,
+     "ci_high": 0.613
+    },
+    "affinity": {
+     "wins": 51,
+     "losses": 57,
+     "draws": 2,
+     "n": 110,
+     "win_rate": 0.472,
+     "ci_low": 0.381,
+     "ci_high": 0.566
+    },
+    "grixis-affinity": {
+     "wins": 18,
+     "losses": 18,
+     "draws": 0,
+     "n": 36,
+     "win_rate": 0.5,
+     "ci_low": 0.345,
+     "ci_high": 0.655
+    },
+    "broodscale": {
+     "wins": 33,
+     "losses": 25,
+     "draws": 0,
+     "n": 58,
+     "win_rate": 0.569,
+     "ci_low": 0.441,
+     "ci_high": 0.688
+    },
+    "mono-blue-faeries": {
+     "wins": 64,
+     "losses": 66,
+     "draws": 4,
+     "n": 134,
+     "win_rate": 0.492,
+     "ci_low": 0.408,
+     "ci_high": 0.577
+    },
+    "jund-wildfire": {
+     "wins": 52,
+     "losses": 39,
+     "draws": 4,
+     "n": 95,
+     "win_rate": 0.571,
+     "ci_low": 0.469,
+     "ci_high": 0.668
+    },
+    "caw-gates": {
+     "wins": 59,
+     "losses": 51,
+     "draws": 3,
+     "n": 113,
+     "win_rate": 0.536,
+     "ci_low": 0.444,
+     "ci_high": 0.627
+    },
+    "bogles": {
+     "wins": 7,
+     "losses": 8,
+     "draws": 1,
+     "n": 16,
+     "win_rate": 0.467,
+     "ci_low": 0.248,
+     "ci_high": 0.699
+    }
+   },
+   "flex_slots": [
+    {
+     "card": "Gurmag Angler",
+     "board": "main",
+     "copies": {
+      "0": {
+       "n": 8,
+       "win_rate": 0.5,
+       "ci_low": 0.215,
+       "ci_high": 0.785
+      },
+      "1": {
+       "n": 11,
+       "win_rate": 0.455,
+       "ci_low": 0.213,
+       "ci_high": 0.72
+      },
+      "2": {
+       "n": 20,
+       "win_rate": 0.5,
+       "ci_low": 0.299,
+       "ci_high": 0.701
+      },
+      "3": {
+       "n": 47,
+       "win_rate": 0.532,
+       "ci_low": 0.392,
+       "ci_high": 0.667
+      },
+      "4": {
+       "n": 20,
+       "win_rate": 0.55,
+       "ci_low": 0.342,
+       "ci_high": 0.742
+      }
+     }
+    },
+    {
+     "card": "Duress",
+     "board": "side",
+     "copies": {
+      "0": {
+       "n": 24,
+       "win_rate": 0.542,
+       "ci_low": 0.351,
+       "ci_high": 0.721
+      },
+      "1": {
+       "n": 18,
+       "win_rate": 0.556,
+       "ci_low": 0.337,
+       "ci_high": 0.754
+      },
+      "2": {
+       "n": 21,
+       "win_rate": 0.524,
+       "ci_low": 0.324,
+       "ci_high": 0.717
+      },
+      "3": {
+       "n": 42,
+       "win_rate": 0.524,
+       "ci_low": 0.377,
+       "ci_high": 0.666
+      },
+      "4": {
+       "n": 5,
+       "win_rate": 0.4,
+       "ci_low": 0.118,
+       "ci_high": 0.769
+      }
+     }
+    }
+   ],
+   "representative_list": {
+    "mainboard": [
+     {
+      "name": "Myr Enforcer",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Myr%20Enforcer"
+     },
+     {
+      "name": "Thoughtcast",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Thoughtcast"
+     },
+     {
+      "name": "Atog",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Atog"
+     },
+     {
+      "name": "Galvanic Blast",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Galvanic%20Blast"
+     },
+     {
+      "name": "Refurbished Familiar",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Refurbished%20Familiar"
+     },
+     {
+      "name": "Bonesplitter",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Bonesplitter"
+     },
+     {
+      "name": "Springleaf Drum",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Springleaf%20Drum"
+     },
+     {
+      "name": "Cranial Plating",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Cranial%20Plating"
+     },
+     {
+      "name": "Gurmag Angler",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Gurmag%20Angler"
+     },
+     {
+      "name": "Ichor Wellspring",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Ichor%20Wellspring"
+     },
+     {
+      "name": "Vault of Whispers",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Vault%20of%20Whispers"
+     },
+     {
+      "name": "Great Furnace",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Great%20Furnace"
+     },
+     {
+      "name": "Seat of the Synod",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Seat%20of%20the%20Synod"
+     },
+     {
+      "name": "Island",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Island"
+     },
+     {
+      "name": "Swamp",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Swamp"
+     },
+     {
+      "name": "Mountain",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Mountain"
+     },
+     {
+      "name": "Tree of Tales",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Tree%20of%20Tales"
+     }
+    ],
+    "sideboard": [
+     {
+      "name": "Hydroblast",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Hydroblast"
+     },
+     {
+      "name": "Smash to Smithereens",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Smash%20to%20Smithereens"
+     },
+     {
+      "name": "Duress",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Duress"
+     },
+     {
+      "name": "Dispel",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Dispel"
+     },
+     {
+      "name": "Electrickery",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Electrickery"
+     },
+     {
+      "name": "Pestilence",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Pestilence"
+     }
+    ]
+   }
+  },
+  {
+   "id": "broodscale",
+   "name": "Broodscale",
+   "color_identity": "BG",
+   "meta_share": 0.0808,
+   "wins": 219,
+   "losses": 295,
+   "draws": 9,
+   "n": 523,
+   "win_rate": 0.426,
+   "ci_low": 0.384,
+   "ci_high": 0.469,
+   "ev": 0.424,
+   "bad_matchups_45": 5,
+   "bad_matchups_40": 1,
+   "matchup_stdev": 0.039,
+   "matchups": {
+    "kuldotha-red": {
+     "wins": 44,
+     "losses": 64,
+     "draws": 1,
+     "n": 109,
+     "win_rate": 0.407,
+     "ci_low": 0.319,
+     "ci_high": 0.502
+    },
+    "affinity": {
+     "wins": 36,
+     "losses": 52,
+     "draws": 1,
+     "n": 89,
+     "win_rate": 0.409,
+     "ci_low": 0.312,
+     "ci_high": 0.514
+    },
+    "grixis-affinity": {
+     "wins": 25,
+     "losses": 33,
+     "draws": 0,
+     "n": 58,
+     "win_rate": 0.431,
+     "ci_low": 0.312,
+     "ci_high": 0.559
+    },
+    "broodscale": {
+     "wins": 11,
+     "losses": 11,
+     "draws": 2,
+     "n": 24,
+     "win_rate": 0.5,
+     "ci_low": 0.307,
+     "ci_high": 0.693
+    },
+    "mono-blue-faeries": {
+     "wins": 31,
+     "losses": 56,
+     "draws": 2,
+     "n": 89,
+     "win_rate": 0.356,
+     "ci_low": 0.264,
+     "ci_high": 0.461
+    },
+    "jund-wildfire": {
+     "wins": 29,
+     "losses": 40,
+     "draws": 1,
+     "n": 70,
+     "win_rate": 0.42,
+     "ci_low": 0.311,
+     "ci_high": 0.538
+    },
+    "caw-gates": {
+     "wins": 45,
+     "losses": 47,
+     "draws": 4,
+     "n": 96,
+     "win_rate": 0.489,
+     "ci_low": 0.389,
+     "ci_high": 0.59
+    },
+    "bogles": {
+     "wins": 9,
+     "losses": 3,
+     "draws": 0,
+     "n": 12,
+     "win_rate": 0.75,
+     "ci_low": 0.468,
+     "ci_high": 0.911
+    }
+   },
+   "flex_slots": [
+    {
+     "card": "Troll of Khazad-dum",
+     "board": "main",
+     "copies": {
+      "0": {
+       "n": 6,
+       "win_rate": 0.5,
+       "ci_low": 0.188,
+       "ci_high": 0.812
+      },
+      "1": {
+       "n": 9,
+       "win_rate": 0.444,
+       "ci_low": 0.189,
+       "ci_high": 0.733
+      },
+      "2": {
+       "n": 13,
+       "win_rate": 0.385,
+       "ci_low": 0.177,
+       "ci_high": 0.645
+      },
+      "3": {
+       "n": 20,
+       "win_rate": 0.45,
+       "ci_low": 0.258,
+       "ci_high": 0.658
+      },
+      "4": {
+       "n": 40,
+       "win_rate": 0.425,
+       "ci_low": 0.285,
+       "ci_high": 0.578
+      }
+     }
+    },
+    {
+     "card": "Pestilence",
+     "board": "side",
+     "copies": {
+      "0": {
+       "n": 28,
+       "win_rate": 0.393,
+       "ci_low": 0.236,
+       "ci_high": 0.576
+      },
+      "1": {
+       "n": 16,
+       "win_rate": 0.438,
+       "ci_low": 0.231,
+       "ci_high": 0.668
+      },
+      "2": {
+       "n": 19,
+       "win_rate": 0.421,
+       "ci_low": 0.231,
+       "ci_high": 0.637
+      },
+      "3": {
+       "n": 21,
+       "win_rate": 0.476,
+       "ci_low": 0.283,
+       "ci_high": 0.676
+      },
+      "4": {
+       "n": 4,
+       "win_rate": 0.5,
+       "ci_low": 0.15,
+       "ci_high": 0.85
+      }
+     }
+    }
+   ],
+   "representative_list": {
+    "mainboard": [
+     {
+      "name": "Broodscale",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Broodscale"
+     },
+     {
+      "name": "Blood Fountain",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Blood%20Fountain"
+     },
+     {
+      "name": "Ruthless Sniper",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Ruthless%20Sniper"
+     },
+     {
+      "name": "Eldrazi Scion",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Eldrazi%20Scion"
+     },
+     {
+      "name": "Vampire Gourmand",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Vampire%20Gourmand"
+     },
+     {
+      "name": "Sprout Swarm",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Sprout%20Swarm"
+     },
+     {
+      "name": "Deadly Dispute",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Deadly%20Dispute"
+     },
+     {
+      "name": "Lotleth Giant",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Lotleth%20Giant"
+     },
+     {
+      "name": "Rancor",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Rancor"
+     },
+     {
+      "name": "Troll of Khazad-dum",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Troll%20of%20Khazad-dum"
+     },
+     {
+      "name": "Lead the Stampede",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Lead%20the%20Stampede"
+     },
+     {
+      "name": "Swamp",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Swamp"
+     },
+     {
+      "name": "Forest",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Forest"
+     },
+     {
+      "name": "Blossoming Sands",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Blossoming%20Sands"
+     },
+     {
+      "name": "Jungle Hollow",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Jungle%20Hollow"
+     }
+    ],
+    "sideboard": [
+     {
+      "name": "Nature's Claim",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Nature's%20Claim"
+     },
+     {
+      "name": "Gurmag Angler",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Gurmag%20Angler"
+     },
+     {
+      "name": "Pestilence",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Pestilence"
+     },
+     {
+      "name": "Duress",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Duress"
+     },
+     {
+      "name": "Crypt Rats",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Crypt%20Rats"
+     },
+     {
+      "name": "Gleeful Sabotage",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Gleeful%20Sabotage"
+     }
+    ]
+   }
+  },
+  {
+   "id": "mono-blue-faeries",
+   "name": "Mono-Blue Faeries",
+   "color_identity": "U",
+   "meta_share": 0.1616,
+   "wins": 443,
+   "losses": 466,
+   "draws": 20,
+   "n": 929,
+   "win_rate": 0.487,
+   "ci_low": 0.455,
+   "ci_high": 0.52,
+   "ev": 0.486,
+   "bad_matchups_45": 2,
+   "bad_matchups_40": 0,
+   "matchup_stdev": 0.076,
+   "matchups": {
+    "kuldotha-red": {
+     "wins": 68,
+     "losses": 101,
+     "draws": 4,
+     "n": 173,
+     "win_rate": 0.402,
+     "ci_low": 0.331,
+     "ci_high": 0.478
+    },
+    "affinity": {
+     "wins": 93,
+     "losses": 78,
+     "draws": 5,
+     "n": 176,
+     "win_rate": 0.544,
+     "ci_low": 0.469,
+     "ci_high": 0.617
+    },
+    "grixis-affinity": {
+     "wins": 66,
+     "losses": 64,
+     "draws": 4,
+     "n": 134,
+     "win_rate": 0.508,
+     "ci_low": 0.423,
+     "ci_high": 0.592
+    },
+    "broodscale": {
+     "wins": 56,
+     "losses": 31,
+     "draws": 2,
+     "n": 89,
+     "win_rate": 0.644,
+     "ci_low": 0.539,
+     "ci_high": 0.736
+    },
+    "mono-blue-faeries": {
+     "wins": 42,
+     "losses": 43,
+     "draws": 0,
+     "n": 85,
+     "win_rate": 0.494,
+     "ci_low": 0.39,
+     "ci_high": 0.598
+    },
+    "jund-wildfire": {
+     "wins": 75,
+     "losses": 86,
+     "draws": 4,
+     "n": 165,
+     "win_rate": 0.466,
+     "ci_low": 0.39,
+     "ci_high": 0.543
+    },
+    "caw-gates": {
+     "wins": 73,
+     "losses": 96,
+     "draws": 1,
+     "n": 170,
+     "win_rate": 0.432,
+     "ci_low": 0.36,
+     "ci_high": 0.507
+    },
+    "bogles": {
+     "wins": 12,
+     "losses": 10,
+     "draws": 0,
+     "n": 22,
+     "win_rate": 0.545,
+     "ci_low": 0.347,
+     "ci_high": 0.731
+    }
+   },
+   "flex_slots": [
+    {
+     "card": "Counterspell",
+     "board": "main",
+     "copies": {
+      "0": {
+       "n": 4,
+       "win_rate": 0.5,
+       "ci_low": 0.15,
+       "ci_high": 0.85
+      },
+      "1": {
+       "n": 7,
+       "win_rate": 0.429,
+       "ci_low": 0.158,
+       "ci_high": 0.75
+      },
+      "2": {
+       "n": 18,
+       "win_rate": 0.5,
+       "ci_low": 0.29,
+       "ci_high": 0.71
+      },
+      "3": {
+       "n": 30,
+       "win_rate": 0.5,
+       "ci_low": 0.332,
+       "ci_high": 0.668
+      },
+      "4": {
+       "n": 91,
+       "win_rate": 0.484,
+       "ci_low": 0.384,
+       "ci_high": 0.585
+      }
+     }
+    },
+    {
+     "card": "Vapor Snag",
+     "board": "main",
+     "copies": {
+      "0": {
+       "n": 45,
+       "win_rate": 0.511,
+       "ci_low": 0.37,
+       "ci_high": 0.65
+      },
+      "1": {
+       "n": 15,
+       "win_rate": 0.533,
+       "ci_low": 0.301,
+       "ci_high": 0.752
+      },
+      "2": {
+       "n": 60,
+       "win_rate": 0.5,
+       "ci_low": 0.377,
+       "ci_high": 0.623
+      },
+      "3": {
+       "n": 23,
+       "win_rate": 0.435,
+       "ci_low": 0.256,
+       "ci_high": 0.632
+      },
+      "4": {
+       "n": 8,
+       "win_rate": 0.5,
+       "ci_low": 0.215,
+       "ci_high": 0.785
+      }
+     }
+    }
+   ],
+   "representative_list": {
+    "mainboard": [
+     {
+      "name": "Spellstutter Sprite",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Spellstutter%20Sprite"
+     },
+     {
+      "name": "Faerie Seer",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Faerie%20Seer"
+     },
+     {
+      "name": "Ninja of the Deep Hours",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Ninja%20of%20the%20Deep%20Hours"
+     },
+     {
+      "name": "Mulldrifter",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Mulldrifter"
+     },
+     {
+      "name": "Counterspell",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Counterspell"
+     },
+     {
+      "name": "Exclude",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Exclude"
+     },
+     {
+      "name": "Mana Leak",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Mana%20Leak"
+     },
+     {
+      "name": "Brainstorm",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Brainstorm"
+     },
+     {
+      "name": "Ponder",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Ponder"
+     },
+     {
+      "name": "Preordain",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Preordain"
+     },
+     {
+      "name": "Snuff Out",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Snuff%20Out"
+     },
+     {
+      "name": "Vapor Snag",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Vapor%20Snag"
+     },
+     {
+      "name": "Faerie Miscreant",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Faerie%20Miscreant"
+     },
+     {
+      "name": "Faerie Macabre",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Faerie%20Macabre"
+     },
+     {
+      "name": "Peek",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Peek"
+     },
+     {
+      "name": "Island",
+      "quantity": 6,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Island"
+     }
+    ],
+    "sideboard": [
+     {
+      "name": "Hydroblast",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Hydroblast"
+     },
+     {
+      "name": "Annul",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Annul"
+     },
+     {
+      "name": "Deep Analysis",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Deep%20Analysis"
+     },
+     {
+      "name": "Dispel",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Dispel"
+     },
+     {
+      "name": "Echoing Truth",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Echoing%20Truth"
+     },
+     {
+      "name": "Pestilence",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Pestilence"
+     }
+    ]
+   }
+  },
+  {
+   "id": "jund-wildfire",
+   "name": "Jund Wildfire",
+   "color_identity": "BRG",
+   "meta_share": 0.1313,
+   "wins": 351,
+   "losses": 410,
+   "draws": 20,
+   "n": 781,
+   "win_rate": 0.461,
+   "ci_low": 0.426,
+   "ci_high": 0.497,
+   "ev": 0.459,
+   "bad_matchups_45": 3,
+   "bad_matchups_40": 1,
+   "matchup_stdev": 0.062,
+   "matchups": {
+    "kuldotha-red": {
+     "wins": 58,
+     "losses": 92,
+     "draws": 4,
+     "n": 154,
+     "win_rate": 0.387,
+     "ci_low": 0.312,
+     "ci_high": 0.467
+    },
+    "affinity": {
+     "wins": 65,
+     "losses": 88,
+     "draws": 5,
+     "n": 158,
+     "win_rate": 0.425,
+     "ci_low": 0.349,
+     "ci_high": 0.504
+    },
+    "grixis-affinity": {
+     "wins": 39,
+     "losses": 52,
+     "draws": 4,
+     "n": 95,
+     "win_rate": 0.429,
+     "ci_low": 0.332,
+     "ci_high": 0.531
+    },
+    "broodscale": {
+     "wins": 40,
+     "losses": 29,
+     "draws": 1,
+     "n": 70,
+     "win_rate": 0.58,
+     "ci_low": 0.462,
+     "ci_high": 0.689
+    },
+    "mono-blue-faeries": {
+     "wins": 86,
+     "losses": 75,
+     "draws": 4,
+     "n": 165,
+     "win_rate": 0.534,
+     "ci_low": 0.457,
+     "ci_high": 0.61
+    },
+    "jund-wildfire": {
+     "wins": 26,
+     "losses": 27,
+     "draws": 2,
+     "n": 55,
+     "win_rate": 0.491,
+     "ci_low": 0.361,
+     "ci_high": 0.621
+    },
+    "caw-gates": {
+     "wins": 54,
+     "losses": 63,
+     "draws": 2,
+     "n": 119,
+     "win_rate": 0.462,
+     "ci_low": 0.374,
+     "ci_high": 0.552
+    },
+    "bogles": {
+     "wins": 9,
+     "losses": 11,
+     "draws": 0,
+     "n": 20,
+     "win_rate": 0.45,
+     "ci_low": 0.258,
+     "ci_high": 0.658
+    }
+   },
+   "flex_slots": [
+    {
+     "card": "Counterflux",
+     "board": "main",
+     "copies": {
+      "0": {
+       "n": 10,
+       "win_rate": 0.5,
+       "ci_low": 0.237,
+       "ci_high": 0.763
+      },
+      "1": {
+       "n": 14,
+       "win_rate": 0.5,
+       "ci_low": 0.268,
+       "ci_high": 0.732
+      },
+      "2": {
+       "n": 14,
+       "win_rate": 0.429,
+       "ci_low": 0.214,
+       "ci_high": 0.674
+      },
+      "3": {
+       "n": 24,
+       "win_rate": 0.458,
+       "ci_low": 0.279,
+       "ci_high": 0.649
+      },
+      "4": {
+       "n": 61,
+       "win_rate": 0.426,
+       "ci_low": 0.31,
+       "ci_high": 0.551
+      }
+     }
+    },
+    {
+     "card": "Electrickery",
+     "board": "side",
+     "copies": {
+      "0": {
+       "n": 34,
+       "win_rate": 0.412,
+       "ci_low": 0.264,
+       "ci_high": 0.578
+      },
+      "1": {
+       "n": 13,
+       "win_rate": 0.462,
+       "ci_low": 0.232,
+       "ci_high": 0.709
+      },
+      "2": {
+       "n": 41,
+       "win_rate": 0.463,
+       "ci_low": 0.321,
+       "ci_high": 0.613
+      },
+      "3": {
+       "n": 40,
+       "win_rate": 0.475,
+       "ci_low": 0.329,
+       "ci_high": 0.625
+      },
+      "4": {
+       "n": 6,
+       "win_rate": 0.5,
+       "ci_low": 0.188,
+       "ci_high": 0.812
+      }
+     }
+    }
+   ],
+   "representative_list": {
+    "mainboard": [
+     {
+      "name": "Wildfire Eternal",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Wildfire%20Eternal"
+     },
+     {
+      "name": "Lightning Bolt",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Lightning%20Bolt"
+     },
+     {
+      "name": "Chainer's Edict",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Chainer's%20Edict"
+     },
+     {
+      "name": "Gurmag Angler",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Gurmag%20Angler"
+     },
+     {
+      "name": "Roiling Vortex",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Roiling%20Vortex"
+     },
+     {
+      "name": "Kuldotha Phoenix",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Kuldotha%20Phoenix"
+     },
+     {
+      "name": "Cast Down",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Cast%20Down"
+     },
+     {
+      "name": "Counterflux",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Counterflux"
+     },
+     {
+      "name": "Mulldrifter",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Mulldrifter"
+     },
+     {
+      "name": "Rancor",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Rancor"
+     },
+     {
+      "name": "Bone Shards",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Bone%20Shards"
+     },
+     {
+      "name": "Terramorphic Expanse",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Terramorphic%20Expanse"
+     },
+     {
+      "name": "Blood Crypt",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Blood%20Crypt"
+     },
+     {
+      "name": "Stomping Ground",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Stomping%20Ground"
+     },
+     {
+      "name": "Overgrown Tomb",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Overgrown%20Tomb"
+     }
+    ],
+    "sideboard": [
+     {
+      "name": "Nature's Claim",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Nature's%20Claim"
+     },
+     {
+      "name": "Smash to Smithereens",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Smash%20to%20Smithereens"
+     },
+     {
+      "name": "Duress",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Duress"
+     },
+     {
+      "name": "Pestilence",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Pestilence"
+     },
+     {
+      "name": "Crypt Rats",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Crypt%20Rats"
+     },
+     {
+      "name": "Electrickery",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Electrickery"
+     }
+    ]
+   }
+  },
+  {
+   "id": "caw-gates",
+   "name": "Caw-Gates",
+   "color_identity": "WU",
+   "meta_share": 0.1515,
+   "wins": 454,
+   "losses": 418,
+   "draws": 24,
+   "n": 896,
+   "win_rate": 0.521,
+   "ci_low": 0.487,
+   "ci_high": 0.554,
+   "ev": 0.521,
+   "bad_matchups_45": 0,
+   "bad_matchups_40": 0,
+   "matchup_stdev": 0.039,
+   "matchups": {
+    "kuldotha-red": {
+     "wins": 106,
+     "losses": 93,
+     "draws": 8,
+     "n": 207,
+     "win_rate": 0.533,
+     "ci_low": 0.463,
+     "ci_high": 0.601
+    },
+    "affinity": {
+     "wins": 80,
+     "losses": 86,
+     "draws": 6,
+     "n": 172,
+     "win_rate": 0.482,
+     "ci_low": 0.407,
+     "ci_high": 0.557
+    },
+    "grixis-affinity": {
+     "wins": 51,
+     "losses": 59,
+     "draws": 3,
+     "n": 113,
+     "win_rate": 0.464,
+     "ci_low": 0.373,
+     "ci_high": 0.556
+    },
+    "broodscale": {
+     "wins": 47,
+     "losses": 45,
+     "draws": 4,
+     "n": 96,
+     "win_rate": 0.511,
+     "ci_low": 0.41,
+     "ci_high": 0.611
+    },
+    "mono-blue-faeries": {
+     "wins": 96,
+     "losses": 73,
+     "draws": 1,
+     "n": 170,
+     "win_rate": 0.568,
+     "ci_low": 0.493,
+     "ci_high": 0.64
+    },
+    "jund-wildfire": {
+     "wins": 63,
+     "losses": 54,
+     "draws": 2,
+     "n": 119,
+     "win_rate": 0.538,
+     "ci_low": 0.448,
+     "ci_high": 0.626
+    },
+    "caw-gates": {
+     "wins": 39,
+     "losses": 39,
+     "draws": 3,
+     "n": 81,
+     "win_rate": 0.5,
+     "ci_low": 0.392,
+     "ci_high": 0.608
+    },
+    "bogles": {
+     "wins": 11,
+     "losses": 8,
+     "draws": 0,
+     "n": 19,
+     "win_rate": 0.579,
+     "ci_low": 0.363,
+     "ci_high": 0.769
+    }
+   },
+   "flex_slots": [
+    {
+     "card": "Prismatic Strands",
+     "board": "main",
+     "copies": {
+      "0": {
+       "n": 6,
+       "win_rate": 0.5,
+       "ci_low": 0.188,
+       "ci_high": 0.812
+      },
+      "1": {
+       "n": 13,
+       "win_rate": 0.538,
+       "ci_low": 0.291,
+       "ci_high": 0.768
+      },
+      "2": {
+       "n": 19,
+       "win_rate": 0.526,
+       "ci_low": 0.317,
+       "ci_high": 0.727
+      },
+      "3": {
+       "n": 34,
+       "win_rate": 0.529,
+       "ci_low": 0.367,
+       "ci_high": 0.685
+      },
+      "4": {
+       "n": 73,
+       "win_rate": 0.562,
+       "ci_low": 0.448,
+       "ci_high": 0.67
+      }
+     }
+    },
+    {
+     "card": "Rest in Peace",
+     "board": "side",
+     "copies": {
+      "0": {
+       "n": 41,
+       "win_rate": 0.512,
+       "ci_low": 0.365,
+       "ci_high": 0.657
+      },
+      "1": {
+       "n": 14,
+       "win_rate": 0.5,
+       "ci_low": 0.268,
+       "ci_high": 0.732
+      },
+      "2": {
+       "n": 57,
+       "win_rate": 0.509,
+       "ci_low": 0.383,
+       "ci_high": 0.634
+      },
+      "3": {
+       "n": 32,
+       "win_rate": 0.531,
+       "ci_low": 0.364,
+       "ci_high": 0.691
+      },
+      "4": {
+       "n": 7,
+       "win_rate": 0.571,
+       "ci_low": 0.25,
+       "ci_high": 0.842
+      }
+     }
+    }
+   ],
+   "representative_list": {
+    "mainboard": [
+     {
+      "name": "Squadron Hawk",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Squadron%20Hawk"
+     },
+     {
+      "name": "Kor Skyfisher",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Kor%20Skyfisher"
+     },
+     {
+      "name": "Mulldrifter",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Mulldrifter"
+     },
+     {
+      "name": "Guardian of the Guildpact",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Guardian%20of%20the%20Guildpact"
+     },
+     {
+      "name": "Journey to Nowhere",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Journey%20to%20Nowhere"
+     },
+     {
+      "name": "Prismatic Strands",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Prismatic%20Strands"
+     },
+     {
+      "name": "Counterspell",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Counterspell"
+     },
+     {
+      "name": "Brainstorm",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Brainstorm"
+     },
+     {
+      "name": "Ponder",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Ponder"
+     },
+     {
+      "name": "Preordain",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Preordain"
+     },
+     {
+      "name": "Selesnya Guildgate",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Selesnya%20Guildgate"
+     },
+     {
+      "name": "Azorius Guildgate",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Azorius%20Guildgate"
+     },
+     {
+      "name": "Orzhov Guildgate",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Orzhov%20Guildgate"
+     },
+     {
+      "name": "Plains",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Plains"
+     },
+     {
+      "name": "Island",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Island"
+     }
+    ],
+    "sideboard": [
+     {
+      "name": "Hydroblast",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Hydroblast"
+     },
+     {
+      "name": "Dust to Dust",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Dust%20to%20Dust"
+     },
+     {
+      "name": "Rest in Peace",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Rest%20in%20Peace"
+     },
+     {
+      "name": "Pestilence",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Pestilence"
+     },
+     {
+      "name": "Disenchant",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Disenchant"
+     },
+     {
+      "name": "Circle of Protection: Red",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Circle%20of%20Protection%3A%20Red"
+     }
+    ]
+   }
+  },
+  {
+   "id": "bogles",
+   "name": "Bogles",
+   "color_identity": "GW",
+   "meta_share": 0.0202,
+   "wins": 69,
+   "losses": 65,
+   "draws": 3,
+   "n": 137,
+   "win_rate": 0.515,
+   "ci_low": 0.431,
+   "ci_high": 0.598,
+   "ev": 0.518,
+   "bad_matchups_45": 1,
+   "bad_matchups_40": 0,
+   "matchup_stdev": 0.083,
+   "matchups": {
+    "kuldotha-red": {
+     "wins": 14,
+     "losses": 7,
+     "draws": 2,
+     "n": 23,
+     "win_rate": 0.667,
+     "ci_low": 0.454,
+     "ci_high": 0.828
+    },
+    "affinity": {
+     "wins": 15,
+     "losses": 10,
+     "draws": 0,
+     "n": 25,
+     "win_rate": 0.6,
+     "ci_low": 0.407,
+     "ci_high": 0.766
+    },
+    "grixis-affinity": {
+     "wins": 8,
+     "losses": 7,
+     "draws": 1,
+     "n": 16,
+     "win_rate": 0.533,
+     "ci_low": 0.301,
+     "ci_high": 0.752
+    },
+    "broodscale": {
+     "wins": 3,
+     "losses": 9,
+     "draws": 0,
+     "n": 12,
+     "win_rate": 0.25,
+     "ci_low": 0.089,
+     "ci_high": 0.532
+    },
+    "mono-blue-faeries": {
+     "wins": 10,
+     "losses": 12,
+     "draws": 0,
+     "n": 22,
+     "win_rate": 0.455,
+     "ci_low": 0.269,
+     "ci_high": 0.653
+    },
+    "jund-wildfire": {
+     "wins": 11,
+     "losses": 9,
+     "draws": 0,
+     "n": 20,
+     "win_rate": 0.55,
+     "ci_low": 0.342,
+     "ci_high": 0.742
+    },
+    "caw-gates": {
+     "wins": 8,
+     "losses": 11,
+     "draws": 0,
+     "n": 19,
+     "win_rate": 0.421,
+     "ci_low": 0.231,
+     "ci_high": 0.637
+    },
+    "bogles": {
+     "wins": 1,
+     "losses": 1,
+     "draws": 0,
+     "n": 2,
+     "win_rate": 0.5,
+     "ci_low": 0.095,
+     "ci_high": 0.905
+    }
+   },
+   "flex_slots": [
+    {
+     "card": "Utility Knife",
+     "board": "main",
+     "copies": {
+      "0": {
+       "n": 3,
+       "win_rate": 0.667,
+       "ci_low": 0.208,
+       "ci_high": 0.939
+      },
+      "1": {
+       "n": 3,
+       "win_rate": 0.667,
+       "ci_low": 0.208,
+       "ci_high": 0.939
+      },
+      "2": {
+       "n": 6,
+       "win_rate": 0.5,
+       "ci_low": 0.188,
+       "ci_high": 0.812
+      },
+      "3": {
+       "n": 5,
+       "win_rate": 0.6,
+       "ci_low": 0.231,
+       "ci_high": 0.882
+      },
+      "4": {
+       "n": 7,
+       "win_rate": 0.571,
+       "ci_low": 0.25,
+       "ci_high": 0.842
+      }
+     }
+    },
+    {
+     "card": "Dust to Dust",
+     "board": "side",
+     "copies": {
+      "0": {
+       "n": 6,
+       "win_rate": 0.5,
+       "ci_low": 0.188,
+       "ci_high": 0.812
+      },
+      "1": {
+       "n": 3,
+       "win_rate": 0.333,
+       "ci_low": 0.061,
+       "ci_high": 0.792
+      },
+      "2": {
+       "n": 9,
+       "win_rate": 0.556,
+       "ci_low": 0.267,
+       "ci_high": 0.811
+      },
+      "3": {
+       "n": 3,
+       "win_rate": 0.667,
+       "ci_low": 0.208,
+       "ci_high": 0.939
+      },
+      "4": {
+       "n": 3,
+       "win_rate": 0.667,
+       "ci_low": 0.208,
+       "ci_high": 0.939
+      }
+     }
+    }
+   ],
+   "representative_list": {
+    "mainboard": [
+     {
+      "name": "Slippery Bogle",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Slippery%20Bogle"
+     },
+     {
+      "name": "Gladecover Scout",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Gladecover%20Scout"
+     },
+     {
+      "name": "Ethereal Armor",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Ethereal%20Armor"
+     },
+     {
+      "name": "Rancor",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Rancor"
+     },
+     {
+      "name": "Armadillo Cloak",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Armadillo%20Cloak"
+     },
+     {
+      "name": "Sheltering Light",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Sheltering%20Light"
+     },
+     {
+      "name": "Vines of Vastwood",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Vines%20of%20Vastwood"
+     },
+     {
+      "name": "Mutagenic Growth",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Mutagenic%20Growth"
+     },
+     {
+      "name": "Utility Knife",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Utility%20Knife"
+     },
+     {
+      "name": "Daybreak Coronet",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Daybreak%20Coronet"
+     },
+     {
+      "name": "Winged Shepherd",
+      "quantity": 4,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Winged%20Shepherd"
+     },
+     {
+      "name": "Cloudshift",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Cloudshift"
+     },
+     {
+      "name": "Forest",
+      "quantity": 5,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Forest"
+     },
+     {
+      "name": "Plains",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Plains"
+     },
+     {
+      "name": "Sunpetal Grove",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Sunpetal%20Grove"
+     },
+     {
+      "name": "Temple Garden",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Temple%20Garden"
+     }
+    ],
+    "sideboard": [
+     {
+      "name": "Dust to Dust",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Dust%20to%20Dust"
+     },
+     {
+      "name": "Nature's Claim",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Nature's%20Claim"
+     },
+     {
+      "name": "Disenchant",
+      "quantity": 3,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Disenchant"
+     },
+     {
+      "name": "Gods Willing",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Gods%20Willing"
+     },
+     {
+      "name": "Rest in Peace",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Rest%20in%20Peace"
+     },
+     {
+      "name": "Circle of Protection: Red",
+      "quantity": 2,
+      "image_uri": "https://api.scryfall.com/cards/named?format=image&version=normal&exact=Circle%20of%20Protection%3A%20Red"
+     }
+    ]
+   }
+  }
+ ]
+}
