@@ -5,11 +5,6 @@ on:
     # The decklist cache refreshes around 17:00 UTC; run after it.
     - cron: "30 18 * * *"
   workflow_dispatch:
-    inputs:
-      window_days:
-        description: "Trailing days of events to fetch (default 30)"
-        required: false
-        default: "30"
 
 permissions:
   contents: write
@@ -24,7 +19,9 @@ jobs:
     timeout-minutes: 20
     env:
       ONTHEPLAY_DB: /tmp/ontheplay.sqlite
-      WINDOW_DAYS: ${{ inputs.window_days || '30' }}
+      # The widest preset is last_60d, so 60 days is both the minimum needed and the
+      # most this job ever pulls (never --full-history).
+      WINDOW_DAYS: "60"
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
@@ -37,13 +34,13 @@ jobs:
       - name: Seed Pauper-legal cards from Scryfall
         run: ontheplay seed-cards
 
-      - name: Fetch and ingest the bounded cache window
+      - name: Fetch and ingest the 60-day cache window
         run: ontheplay ingest-cache --window-days "$WINDOW_DAYS"
 
       - name: Classify decklists
         run: ontheplay classify
 
-      - name: Export analytics presets
+      - name: Export last_7d, last_14d, last_30d and last_60d
         run: ontheplay analyze
 
       - name: Ignore runs that only changed generated_at
