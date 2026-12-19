@@ -290,7 +290,7 @@ def test_export_writes_one_file_per_preset(ready, tmp_path):
         "last_7d.json", "last_7d_mtgo.json", "last_7d_paper.json"]
     assert not (tmp_path / "post_ban.json").exists()
     data = json.loads((tmp_path / "last_14d.json").read_text())
-    assert data["preset"] == "last_14d" and data["window"]["until"] == "2026-11-15"  # as_of = newest event
+    assert data["preset"] == "last_14d" and data["window"]["until"] == "2026-11-16"  # as_of = newest event
     assert data["archetypes"]
     assert list(data["min_players_blocks"]) == ["16", "32", "64", "128", "256"]
     assert data["large_events"] == data["min_players_blocks"]["64"]

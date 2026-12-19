@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS tournaments (
     external_id  TEXT NOT NULL,
     name         TEXT NOT NULL,
     format       TEXT NOT NULL,
-    source       TEXT NOT NULL CHECK (source IN ('MTGO', 'MELEE', 'TOPDECK')),
+    source       TEXT NOT NULL CHECK (source IN ('MTGO', 'MELEE', 'TOPDECK', 'CARDSREALM')),
     date         TEXT NOT NULL,                -- ISO date, YYYY-MM-DD
     player_count INTEGER NOT NULL DEFAULT 0,
     has_pairings INTEGER NOT NULL DEFAULT 0 CHECK (has_pairings IN (0, 1)),

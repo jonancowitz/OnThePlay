@@ -96,7 +96,7 @@ export default function FilterBar({ filters, setFilter, file, generatedAt, block
       </div>
       {filters.source === 'paper' && (
         <p className="mt-3 text-xs text-dim" data-testid="source-note">
-          Paper includes Melee and TopDeck events.
+          Paper includes Melee, TopDeck, and CardsRealm events.
         </p>
       )}
       {filters.source === 'mtgo' && (

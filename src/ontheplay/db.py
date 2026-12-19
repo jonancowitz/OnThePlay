@@ -41,7 +41,41 @@ def init_schema(conn: sqlite3.Connection) -> None:
     for name, decl in (("price_usd", "REAL"), ("price_tix", "REAL")):
         if name not in cols:
             conn.execute(f"ALTER TABLE cards ADD COLUMN {name} {decl}")
+    _ensure_cardsrealm_source(conn)
     conn.commit()
+
+
+def _ensure_cardsrealm_source(conn: sqlite3.Connection) -> None:
+    """Widen the tournaments.source CHECK so existing DBs accept CardsRealm."""
+    row = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'tournaments'"
+    ).fetchone()
+    if not row or not row[0] or "CARDSREALM" in row[0]:
+        return
+    conn.execute("PRAGMA foreign_keys = OFF")
+    conn.executescript(
+        """
+        CREATE TABLE tournaments_new (
+            id           INTEGER PRIMARY KEY AUTOINCREMENT,
+            external_id  TEXT NOT NULL,
+            name         TEXT NOT NULL,
+            format       TEXT NOT NULL,
+            source       TEXT NOT NULL CHECK (source IN ('MTGO', 'MELEE', 'TOPDECK', 'CARDSREALM')),
+            date         TEXT NOT NULL,
+            player_count INTEGER NOT NULL DEFAULT 0,
+            has_pairings INTEGER NOT NULL DEFAULT 0 CHECK (has_pairings IN (0, 1)),
+            UNIQUE (source, external_id)
+        );
+        INSERT INTO tournaments_new
+            (id, external_id, name, format, source, date, player_count, has_pairings)
+        SELECT id, external_id, name, format, source, date, player_count, has_pairings
+        FROM tournaments;
+        DROP TABLE tournaments;
+        ALTER TABLE tournaments_new RENAME TO tournaments;
+        CREATE INDEX IF NOT EXISTS idx_tournaments_format_date ON tournaments(format, date);
+        """
+    )
+    conn.execute("PRAGMA foreign_keys = ON")
 
 
 def table_counts(conn: sqlite3.Connection) -> dict[str, int]:

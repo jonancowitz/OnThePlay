@@ -67,10 +67,14 @@ def test_foreign_keys_are_enforced(conn):
 
 
 def test_source_check_constraint(conn):
+    conn.execute(
+        "INSERT INTO tournaments (external_id, name, format, source, date) "
+        "VALUES ('1', 'n', 'pauper', 'CARDSREALM', '2026-01-01')"
+    )
     with pytest.raises(sqlite3.IntegrityError):
         conn.execute(
             "INSERT INTO tournaments (external_id, name, format, source, date) "
-            "VALUES ('1', 'n', 'pauper', 'CARDSREALM', '2026-01-01')"
+            "VALUES ('2', 'n', 'pauper', 'MANATRADERS', '2026-01-01')"
         )
 
 

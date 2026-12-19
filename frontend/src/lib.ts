@@ -94,6 +94,7 @@ export function paperOrMtgo(source: string): Source {
 export function sourceLabel(source: string): string {
   if (source === 'MELEE') return 'Melee'
   if (source === 'TOPDECK') return 'TopDeck'
+  if (source === 'CARDSREALM') return 'CardsRealm'
   return source
 }
 
@@ -101,7 +102,7 @@ export function sourceMatch(eventSource: string | null | undefined, filter: Sour
   if (filter === 'all') return true
   if (!eventSource) return false
   if (filter === 'mtgo') return eventSource === 'MTGO'
-  return eventSource === 'MELEE' || eventSource === 'TOPDECK'
+  return eventSource === 'MELEE' || eventSource === 'TOPDECK' || eventSource === 'CARDSREALM'
 }
 
 export function trendLabel(delta: number | null | undefined): string {

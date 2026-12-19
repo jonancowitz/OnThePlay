@@ -69,9 +69,16 @@ def test_missing_decks_is_unparseable():
         parse_tournament_data(data)
 
 
-def test_unknown_source_is_unsupported():
+def test_cardsrealm_source_is_supported():
     data = json.loads(json.dumps(PASCAL))
     data["Tournament"]["Uri"] = "https://mtg.cardsrealm.com/x"
+    parsed = parse_tournament_data(data)
+    assert parsed.source == "CARDSREALM"
+
+
+def test_unknown_source_is_unsupported():
+    data = json.loads(json.dumps(PASCAL))
+    data["Tournament"]["Uri"] = "https://manatraders.com/x"
     with pytest.raises(UnsupportedSource):
         parse_tournament_data(data)
 

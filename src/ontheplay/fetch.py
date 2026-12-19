@@ -5,8 +5,10 @@ lists every path; we keep the Pauper-looking files inside the date window and
 download only those into a git-ignored directory. Nothing here is committed.
 
 Candidate selection is by path (`.../YYYY/MM/DD/<slug>.json` with the format in
-the slug). The parser still checks the format declared inside each file. Pass
-`--cache-dir` pointing at a full local clone to scan by in-file format instead.
+the slug). CardsRealm files are kept even when the slug omits the format name,
+because some Pauper events use names such as `ritual-de-ter-a-...`. The parser
+still checks the format declared inside each file. Pass `--cache-dir` pointing
+at a full local clone to scan by in-file format instead.
 """
 
 from __future__ import annotations
@@ -29,7 +31,11 @@ RAW_URL = f"https://raw.githubusercontent.com/{REPO}/{BRANCH}/"
 DEFAULT_CACHE_DIR = Path("data/decklist-cache")
 DEFAULT_WINDOW_DAYS = 30
 USER_AGENT = "OnThePlay/0.1 (decklist cache fetcher)"
-SUPPORTED_SOURCE_DIRS = ("MTGO", "MTGmelee", "Topdeck")
+SUPPORTED_SOURCE_DIRS = ("MTGO", "MTGmelee", "Topdeck", "CardsRealm")
+# CardsRealm slugs sometimes omit the format name (`ritual-de-ter-a-...`).
+# Keep every CardsRealm JSON in the date window; ingest still checks the
+# format declared inside each file.
+CONTENT_FORMAT_SOURCE_DIRS = frozenset({"CardsRealm"})
 
 
 @dataclass
@@ -56,7 +62,9 @@ def select_candidate_paths(
             continue
         if not path.endswith(".json"):
             continue
-        if not any(n in parts[-1].casefold() for n in needles):
+        if parts[1] not in CONTENT_FORMAT_SOURCE_DIRS and not any(
+            n in parts[-1].casefold() for n in needles
+        ):
             continue
         d = path_date(Path(path))
         if d is None:

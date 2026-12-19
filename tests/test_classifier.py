@@ -91,7 +91,7 @@ def test_database_classification_writes_archetype_ids(classified):
     assert by_player["Ana"] == by_player["LeagueAlpha"] == "Mono-Red Burn"
     assert by_player["Bruno"] == by_player["Eve"] == "Mono-Blue Tempo"
     assert by_player["Cleo"] == by_player["Farid"] == "Black-Green Rock"
-    assert result.counts()["rule"] == 12
+    assert result.counts()["rule"] == 13
     names = {r["name"]: r["is_active"] for r in conn.execute("SELECT name, is_active FROM archetypes")}
     assert set(names) == {"Mono-Red Burn", "Mono-Blue Tempo", "Black-Green Rock"}
 
@@ -117,8 +117,8 @@ def test_unclassified_report(seeded, pauper, tmp_path):
         {"name": "Burn", "required_cards": [{"card": "Lightning Bolt", "min": 4}]}]})
     result = classify_database(seeded, partial)
     report = build_unclassified_report(seeded, result, partial, generated_at="2026-01-01T00:00:00+00:00")
-    assert report["total_decks"] == 12
-    assert report["classified_by_rule"] + report["classified_by_similarity"] + report["unclassified"] == 12
+    assert report["total_decks"] == 13
+    assert report["classified_by_rule"] + report["classified_by_similarity"] + report["unclassified"] == 13
     assert report["unclassified"] > 0
     assert {"top_cards", "samples", "unclassified_share", "similarity_threshold"} <= set(report)
     assert report["top_cards"][0]["decks"] >= report["top_cards"][-1]["decks"]
