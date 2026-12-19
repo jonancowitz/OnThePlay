@@ -11,7 +11,7 @@ interface Hover {
   cell?: Record3
 }
 
-export default function MatchupMatrix({ archetypes }: { archetypes: Archetype[] }) {
+export default function MatchupMatrix({ archetypes, minN = MIN_N }: { archetypes: Archetype[]; minN?: number }) {
   const { search } = useLocation()
   const [hover, setHover] = useState<Hover | null>(null)
   const ordered = [...archetypes].sort((a, b) => b.meta_share - a.meta_share)
@@ -46,7 +46,7 @@ export default function MatchupMatrix({ archetypes }: { archetypes: Archetype[] 
                 {ordered.map((c) => {
                   const mirror = r.id === c.id
                   const cell = r.matchups[c.id]
-                  const low = !mirror && (!cell || cell.n < MIN_N || cell.win_rate === null)
+                  const low = !mirror && (!cell || cell.n < minN || cell.win_rate === null)
                   const base = `flex ${compact ? 'h-[44px] w-[58px] text-[12px]' : 'h-[56px] w-[76px] text-[13px]'} flex-col items-center justify-center rounded-md font-semibold tabular-nums`
                   const handlers = {
                     onMouseEnter: (e: React.MouseEvent) => setHover({ x: e.clientX, y: e.clientY, row: r, col: c, cell }),
@@ -95,10 +95,12 @@ export default function MatchupMatrix({ archetypes }: { archetypes: Archetype[] 
           <span className="h-3 w-40 rounded" style={{ background: `linear-gradient(90deg, ${cellColor(0.3)}, ${cellColor(0.5)}, ${cellColor(0.7)})` }} />
           <span>30% → 50% → 70%</span>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="hatch inline-block h-4 w-6 rounded opacity-60" style={{ backgroundColor: cellColor(0.5) }} />
-          <span>n &lt; {MIN_N}: low sample, do not trust</span>
-        </div>
+        {minN > 1 && (
+          <div className="flex items-center gap-2">
+            <span className="hatch inline-block h-4 w-6 rounded opacity-60" style={{ backgroundColor: cellColor(0.5) }} />
+            <span>n &lt; {minN}: low sample, do not trust</span>
+          </div>
+        )}
         <div className="flex items-center gap-2">
           <span className="mirror-cell inline-block h-4 w-6 rounded border border-dashed border-line" />
           <span>Mirror: excluded from all aggregates</span>
@@ -128,8 +130,8 @@ export default function MatchupMatrix({ archetypes }: { archetypes: Archetype[] 
               <dd className="tabular-nums">{pct(hover.cell.win_rate)}</dd>
               <dt className="text-dim">95% Wilson CI</dt>
               <dd className="tabular-nums">{pct(hover.cell.ci_low)} to {pct(hover.cell.ci_high)}</dd>
-              {hover.cell.n < MIN_N && (
-                <dd className="col-span-2 mt-1 font-medium text-amber-300">Low sample (n &lt; {MIN_N}). Interval is very wide.</dd>
+              {hover.cell.n < minN && (
+                <dd className="col-span-2 mt-1 font-medium text-amber-300">Low sample (n &lt; {minN}). Interval is very wide.</dd>
               )}
             </dl>
           ) : (

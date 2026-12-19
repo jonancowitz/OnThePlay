@@ -19,6 +19,7 @@ import requests
 from .formats import FormatConfig
 
 BULK_INDEX_URL = "https://api.scryfall.com/bulk-data/oracle-cards"
+DEFAULT_CARDS_INDEX_URL = "https://api.scryfall.com/bulk-data/default-cards"
 DEFAULT_BULK_DIR = Path("data/scryfall")
 BULK_MAX_AGE_SECONDS = 24 * 3600
 USER_AGENT = "OnThePlay/0.1 (+https://github.com/OnThePlay)"
@@ -40,6 +41,63 @@ def order_colors(colors: Iterable[str] | None) -> str:
 
 def _face_values(card: dict, key: str) -> list[str]:
     return [f[key] for f in card.get("card_faces") or [] if f.get(key)]
+
+
+def _price(card: dict, key: str) -> float | None:
+    raw = (card.get("prices") or {}).get(key)
+    if raw in (None, ""):
+        return None
+    try:
+        return float(raw)
+    except (TypeError, ValueError):
+        return None
+
+
+def cheapest_printing_prices(cards: Iterable[dict]) -> dict[str, tuple[float | None, float | None]]:
+    """Lowest paper USD and MTGO tix for each oracle id across printings.
+
+    Oracle-cards bulk often leaves basics and some staples unpriced because the
+    preferred printing has no listing. default-cards has one row per printing.
+    """
+    cheapest: dict[str, list[float | None]] = {}
+    for card in cards:
+        oracle_id = card.get("oracle_id")
+        if not oracle_id:
+            continue
+        usd, tix = _price(card, "usd"), _price(card, "tix")
+        slot = cheapest.setdefault(oracle_id, [None, None])
+        if usd is not None and (slot[0] is None or usd < slot[0]):
+            slot[0] = usd
+        if tix is not None and (slot[1] is None or tix < slot[1]):
+            slot[1] = tix
+    return {oid: (vals[0], vals[1]) for oid, vals in cheapest.items()}
+
+
+def apply_printing_prices(conn: sqlite3.Connection, prices: dict[str, tuple[float | None, float | None]]) -> int:
+    """Fill missing card prices from cheaper printings. Returns rows updated."""
+    updated = 0
+    with conn:
+        for oracle_id, (usd, tix) in prices.items():
+            row = conn.execute(
+                "SELECT price_usd, price_tix FROM cards WHERE oracle_id = ?", (oracle_id,)
+            ).fetchone()
+            if row is None:
+                continue
+            new_usd = row["price_usd"] if row["price_usd"] is not None else usd
+            new_tix = row["price_tix"] if row["price_tix"] is not None else tix
+            # Prefer the cheaper printing when both exist: a 75 estimate should not
+            # jump because the oracle bulk picked an expensive default printing.
+            if usd is not None and (new_usd is None or usd < new_usd):
+                new_usd = usd
+            if tix is not None and (new_tix is None or tix < new_tix):
+                new_tix = tix
+            if new_usd != row["price_usd"] or new_tix != row["price_tix"]:
+                conn.execute(
+                    "UPDATE cards SET price_usd = ?, price_tix = ? WHERE oracle_id = ?",
+                    (new_usd, new_tix, oracle_id),
+                )
+                updated += 1
+    return updated
 
 
 def _image_uri(card: dict) -> str | None:
@@ -74,6 +132,8 @@ def card_to_row(card: dict) -> dict:
         "color_identity": order_colors(card.get("color_identity")),
         "image_uri": _image_uri(card),
         "scryfall_uri": card.get("scryfall_uri"),
+        "price_usd": _price(card, "usd"),
+        "price_tix": _price(card, "tix"),
     }
 
 
@@ -105,9 +165,10 @@ def seed_cards(
         conn.executemany(
             """
             INSERT INTO cards (oracle_id, name, mana_cost, cmc, type_line, colors,
-                               color_identity, image_uri, scryfall_uri, pauper_legal)
+                               color_identity, image_uri, scryfall_uri, price_usd, price_tix,
+                               pauper_legal)
             VALUES (:oracle_id, :name, :mana_cost, :cmc, :type_line, :colors,
-                    :color_identity, :image_uri, :scryfall_uri, 1)
+                    :color_identity, :image_uri, :scryfall_uri, :price_usd, :price_tix, 1)
             ON CONFLICT(oracle_id) DO UPDATE SET
                 name = excluded.name,
                 mana_cost = excluded.mana_cost,
@@ -117,6 +178,8 @@ def seed_cards(
                 color_identity = excluded.color_identity,
                 image_uri = excluded.image_uri,
                 scryfall_uri = excluded.scryfall_uri,
+                price_usd = excluded.price_usd,
+                price_tix = excluded.price_tix,
                 pauper_legal = 1
             """,
             rows,
@@ -162,22 +225,24 @@ def download_bulk(
     *,
     refresh: bool = False,
     session: requests.Session | None = None,
+    index_url: str = BULK_INDEX_URL,
+    stem: str = "oracle-cards",
 ) -> Path:
-    """Download the Scryfall oracle-cards bulk dump (reusing a <24h-old copy).
+    """Download a Scryfall bulk dump (reusing a <24h-old copy).
 
     Uses the plain JSON array when the bulk-data index offers one, otherwise the
     gzipped JSONL file.
     """
     dest_dir = Path(dest_dir)
     dest_dir.mkdir(parents=True, exist_ok=True)
-    known = [dest_dir / "oracle-cards.json", dest_dir / "oracle-cards.jsonl.gz"]
+    known = [dest_dir / f"{stem}.json", dest_dir / f"{stem}.jsonl.gz"]
     if not refresh:
         for path in known:
             if _fresh(path):
                 return path
 
     http = session or requests.Session()
-    meta = http.get(BULK_INDEX_URL, headers=HEADERS, timeout=30)
+    meta = http.get(index_url, headers=HEADERS, timeout=30)
     meta.raise_for_status()
     info = meta.json()
     if info.get("download_uri"):
@@ -206,4 +271,13 @@ def seed_from_scryfall(
     refresh: bool = False,
 ) -> SeedStats:
     path = Path(bulk_file) if bulk_file else download_bulk(bulk_dir, refresh=refresh)
-    return seed_cards(conn, iter_bulk_file(path), fmt)
+    stats = seed_cards(conn, iter_bulk_file(path), fmt)
+    # Local fixture files stay self-contained. Live seeds also read default-cards
+    # so basics and other oracle rows with no preferred-printing price can still
+    # be estimated from the cheapest listed printing.
+    if bulk_file is None:
+        printings = download_bulk(
+            bulk_dir, refresh=refresh, index_url=DEFAULT_CARDS_INDEX_URL, stem="default-cards"
+        )
+        apply_printing_prices(conn, cheapest_printing_prices(iter_bulk_file(printings)))
+    return stats

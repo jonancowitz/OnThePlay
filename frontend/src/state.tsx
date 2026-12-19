@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useDisplayNames } from './displayNames'
-import { blockFor, presetFor } from './lib'
+import { blockFor, dataFileFor, presetFor } from './lib'
 import { MIN_PLAYER_STEPS, type EventSize, type Filters, type PresetData, type PresetId, type Source, type TimeWindow, type View } from './types'
 
 const WINDOWS: TimeWindow[] = ['last_7d', 'last_14d', 'last_30d', 'last_60d']
@@ -36,35 +36,37 @@ type Loaded = { preset: PresetId; data: PresetData }
 
 export function usePresetData(filters: Filters) {
   const preset = presetFor(filters)
-  const [loaded, setLoaded] = useState<Loaded | null>(null)
-  const [failed, setFailed] = useState<{ preset: PresetId; message: string } | null>(null)
+  const file = dataFileFor(filters)
+  const [loaded, setLoaded] = useState<(Loaded & { file: string }) | null>(null)
+  const [failed, setFailed] = useState<{ file: string; message: string } | null>(null)
 
   useEffect(() => {
     const ctrl = new AbortController()
-    fetch(`${import.meta.env.BASE_URL}data/${preset}.json`, { signal: ctrl.signal })
+    fetch(`${import.meta.env.BASE_URL}data/${file}.json`, { signal: ctrl.signal })
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`)
         return r.json() as Promise<PresetData>
       })
-      .then((data) => setLoaded({ preset, data }))
+      .then((data) => setLoaded({ preset, file, data }))
       .catch((e: unknown) => {
         if (ctrl.signal.aborted) return
-        setFailed({ preset, message: e instanceof Error ? e.message : String(e) })
+        setFailed({ file, message: e instanceof Error ? e.message : String(e) })
       })
     return () => ctrl.abort()
-  }, [preset])
+  }, [file, preset])
 
   const size = filters.size
+  const source = filters.source
   const { labels, ready: namesReady } = useDisplayNames()
   return useMemo(() => {
-    const data = loaded?.preset === preset ? loaded.data : null
-    const error = failed?.preset === preset ? failed.message : null
+    const data = loaded?.file === file ? loaded.data : null
+    const error = failed?.file === file ? failed.message : null
     const block = data ? blockFor(data, size) : null
     const archetypes = (block?.archetypes ?? []).map((a) => {
       const named = labels[a.id]
       return named && named.label !== a.name ? { ...a, name: named.label, rule_name: a.name } : a
     })
-    const view: View | null = data && block && namesReady ? { preset, size, block, archetypes } : null
-    return { preset, data, view, error, loading: (!data && !error) || (!!data && !namesReady) }
-  }, [loaded, failed, preset, size, labels, namesReady])
+    const view: View | null = data && block && namesReady ? { preset, size, source, file, block, archetypes } : null
+    return { preset, file, data, view, error, loading: (!data && !error) || (!!data && !namesReady) }
+  }, [loaded, failed, preset, file, size, source, labels, namesReady])
 }

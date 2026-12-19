@@ -1,10 +1,10 @@
 import { minPlayersOf } from '../lib'
-import { MIN_PLAYER_STEPS, type DatasetBlock, type EventSize, type Filters, type PresetId, type Source, type TimeWindow } from '../types'
+import { MIN_PLAYER_STEPS, type DatasetBlock, type EventSize, type Filters, type Source, type TimeWindow } from '../types'
 
 interface Props {
   filters: Filters
   setFilter: <K extends keyof Filters>(key: K, value: Filters[K]) => void
-  preset: PresetId
+  file: string
   generatedAt?: string
   block?: DatasetBlock
 }
@@ -42,7 +42,7 @@ function Segmented<T extends string>({
   )
 }
 
-export default function FilterBar({ filters, setFilter, preset, generatedAt, block }: Props) {
+export default function FilterBar({ filters, setFilter, file, generatedAt, block }: Props) {
   const minPlayers = minPlayersOf(filters.size)
   return (
     <section aria-label="Filters" className="rounded-xl border border-line bg-panel/60 p-3">
@@ -79,7 +79,7 @@ export default function FilterBar({ filters, setFilter, preset, generatedAt, blo
         />
         <div className="ml-auto text-right text-xs text-dim">
           <div data-testid="dataset-label">
-            Dataset: <code className="text-ink">{preset}.json</code>
+            Dataset: <code className="text-ink">{file}.json</code>
             {minPlayers && <span className="text-ink"> · {minPlayers}+ players</span>}
           </div>
           {block && (block.total_decks !== undefined || block.tournaments !== undefined) && (
@@ -93,12 +93,15 @@ export default function FilterBar({ filters, setFilter, preset, generatedAt, blo
           {generatedAt && <div>Generated {new Date(generatedAt).toLocaleString()}</div>}
         </div>
       </div>
-      {filters.source !== 'all' && (
-        <ul className="mt-3 space-y-1 text-xs text-dim">
-          <li data-testid="source-note">
-            Source filtering is not available yet: the current data is not split by source, so all sources are shown.
-          </li>
-        </ul>
+      {filters.source === 'paper' && (
+        <p className="mt-3 text-xs text-dim" data-testid="source-note">
+          Paper includes Melee and TopDeck events.
+        </p>
+      )}
+      {filters.source === 'mtgo' && (
+        <p className="mt-3 text-xs text-dim" data-testid="source-note">
+          MTGO 5-0 leagues count toward meta share and deck counts, and stay out of win rates and matchups.
+        </p>
       )}
     </section>
   )

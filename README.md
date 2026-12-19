@@ -157,6 +157,13 @@ file). Every block has the same fields as the top level (`window`, `tournaments`
 with at least that many players. `large_events` stays as an alias of the `"64"` block
 for existing consumers. A block with no qualifying events has empty `archetypes`.
 The UI selects "all" or a minimum size within the chosen window file.
+Source is a third filter. `ontheplay analyze` writes the all-source file plus
+`last_<N>d_mtgo.json` and `last_<N>d_paper.json`. Paper is Melee + TopDeck. Each
+source file has the same `min_players_blocks`, so time window, player floor and
+source apply together. Separate files keep the default All download the same size
+as before instead of nesting every source × size slice in one JSON blob.
+MTGO 5-0 leagues still count toward that source's meta share and stay out of win
+rates and matchups.
 
 - Only events with `has_pairings = 1` feed win rates, matchups, EV and flex-slot
   win rates. List-only events, including MTGO 5-0 leagues, count toward meta share,
@@ -176,6 +183,15 @@ The UI selects "all" or a minimum size within the chosen window file.
   (0-4) covers under 90% of decks, with `n`, win rate and Wilson CI per copy count.
 - Archetypes with fewer than 3 decks in a window (or size block) are omitted
   (`--min-decks`).
+- `meta_share_delta` is current meta share minus the same archetype's share in the
+  prior window of equal length (and the same source / player floor). Blank when
+  that prior window has no decks.
+- `conversion_rate` is the share of the archetype's decks that finished in the
+  event top 8 (`standing <= 8`). Decks with no stored standing, including events
+  that published no standings, are left out of `conversion_n`.
+- `price_usd` / `price_tix` estimate the representative 75 from Scryfall bulk
+  prices (oracle-cards, then the cheapest default-cards printing when the oracle
+  row has no listing). The value is null when any card in that 75 still has no price.
 
 Output shape (one file per window; extra fields such as `window`, `deck_count`,
 `mirror_matches` and the `min_players_blocks` and `large_events` blocks are additive):
@@ -204,6 +220,13 @@ preferring complete 75s (at least 60 main and exactly 15 sideboard cards); an
 incomplete list is used only if the group has no complete one. Ties go to the lowest
 decklist id. `name` / `quantity` / `image_uri` keep their shape; `player`, `event`,
 `decklist_id` and the card counts say which list it is.
+
+**Tournament pages**: `analyze` also writes `analytics/out/events.json` and
+`analytics/out/events/<id>.json` for every event in the 60-day window. Each event
+file has every player's real mainboard and sideboard, standing or record when
+stored, and a matchup matrix built only from that event's pairings. List-only
+events set `has_pairings` false, leave `archetypes` empty, and include a
+`pairing_note`. Pairings are never invented.
 
 ## Phase 4: daily meta update
 

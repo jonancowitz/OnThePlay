@@ -19,6 +19,12 @@
   "legalities": {
    "pauper": "legal",
    "modern": "legal"
+  },
+  "prices": {
+   "usd": "0.83",
+   "tix": "0.02",
+   "usd_foil": null,
+   "eur": null
   }
  },
  {
@@ -41,6 +47,12 @@
   "legalities": {
    "pauper": "legal",
    "modern": "legal"
+  },
+  "prices": {
+   "usd": "0.50",
+   "tix": "0.03",
+   "usd_foil": null,
+   "eur": null
   }
  },
  {
@@ -63,6 +75,12 @@
   "legalities": {
    "pauper": "legal",
    "modern": "legal"
+  },
+  "prices": {
+   "usd": "0.40",
+   "tix": "0.02",
+   "usd_foil": null,
+   "eur": null
   }
  },
  {
@@ -71,7 +89,7 @@
   "name": "Mulldrifter",
   "mana_cost": "{4}{U}",
   "cmc": 5,
-  "type_line": "Creature — Elemental",
+  "type_line": "Creature \u2014 Elemental",
   "colors": [
    "U"
   ],
@@ -85,6 +103,12 @@
   "legalities": {
    "pauper": "legal",
    "modern": "legal"
+  },
+  "prices": {
+   "usd": "0.25",
+   "tix": "0.02",
+   "usd_foil": null,
+   "eur": null
   }
  },
  {
@@ -93,7 +117,7 @@
   "name": "Monastery Swiftspear",
   "mana_cost": "{R}",
   "cmc": 1,
-  "type_line": "Creature — Human Monk",
+  "type_line": "Creature \u2014 Human Monk",
   "colors": [
    "R"
   ],
@@ -107,6 +131,12 @@
   "legalities": {
    "pauper": "legal",
    "modern": "legal"
+  },
+  "prices": {
+   "usd": "0.30",
+   "tix": "0.03",
+   "usd_foil": null,
+   "eur": null
   }
  },
  {
@@ -115,7 +145,7 @@
   "name": "Burning-Tree Emissary",
   "mana_cost": "{R/G}{R/G}",
   "cmc": 2,
-  "type_line": "Creature — Goblin Shaman",
+  "type_line": "Creature \u2014 Goblin Shaman",
   "colors": [
    "R",
    "G"
@@ -131,6 +161,12 @@
   "legalities": {
    "pauper": "legal",
    "modern": "legal"
+  },
+  "prices": {
+   "usd": "0.20",
+   "tix": "0.02",
+   "usd_foil": null,
+   "eur": null
   }
  },
  {
@@ -153,6 +189,12 @@
   "legalities": {
    "pauper": "legal",
    "modern": "legal"
+  },
+  "prices": {
+   "usd": "0.15",
+   "tix": "0.02",
+   "usd_foil": null,
+   "eur": null
   }
  },
  {
@@ -175,6 +217,12 @@
   "legalities": {
    "pauper": "legal",
    "modern": "legal"
+  },
+  "prices": {
+   "usd": "0.35",
+   "tix": "0.03",
+   "usd_foil": null,
+   "eur": null
   }
  },
  {
@@ -183,7 +231,7 @@
   "name": "Gurmag Angler",
   "mana_cost": "{6}{B}",
   "cmc": 7,
-  "type_line": "Creature — Fish Horror",
+  "type_line": "Creature \u2014 Fish Horror",
   "colors": [
    "B"
   ],
@@ -197,28 +245,40 @@
   "legalities": {
    "pauper": "legal",
    "modern": "legal"
+  },
+  "prices": {
+   "usd": "0.25",
+   "tix": "0.02",
+   "usd_foil": null,
+   "eur": null
   }
  },
  {
   "object": "card",
   "oracle_id": "47a892a6-7bf3-5c6e-8b57-a7e5f6bd8a8e",
-  "name": "Dandân",
+  "name": "Dand\u00e2n",
   "mana_cost": "{U}{U}",
   "cmc": 2,
-  "type_line": "Creature — Fish",
+  "type_line": "Creature \u2014 Fish",
   "colors": [
    "U"
   ],
   "color_identity": [
    "U"
   ],
-  "scryfall_uri": "https://scryfall.com/card/fixture/Dandân",
+  "scryfall_uri": "https://scryfall.com/card/fixture/Dand\u00e2n",
   "image_uris": {
-   "normal": "https://cards.example/Dandân.jpg"
+   "normal": "https://cards.example/Dand\u00e2n.jpg"
   },
   "legalities": {
    "pauper": "legal",
    "modern": "legal"
+  },
+  "prices": {
+   "usd": null,
+   "tix": null,
+   "usd_foil": null,
+   "eur": null
   }
  },
  {
@@ -227,7 +287,7 @@
   "name": "Ancestral Mask",
   "mana_cost": "{2}{G}",
   "cmc": 3,
-  "type_line": "Enchantment — Aura",
+  "type_line": "Enchantment \u2014 Aura",
   "colors": [
    "G"
   ],
@@ -241,6 +301,12 @@
   "legalities": {
    "pauper": "legal",
    "modern": "legal"
+  },
+  "prices": {
+   "usd": "0.20",
+   "tix": "0.02",
+   "usd_foil": null,
+   "eur": null
   }
  },
  {
@@ -249,7 +315,7 @@
   "name": "Kor Skyfisher",
   "mana_cost": "{1}{W}",
   "cmc": 2,
-  "type_line": "Creature — Kor Soldier",
+  "type_line": "Creature \u2014 Kor Soldier",
   "colors": [
    "W"
   ],
@@ -263,6 +329,12 @@
   "legalities": {
    "pauper": "legal",
    "modern": "legal"
+  },
+  "prices": {
+   "usd": "0.20",
+   "tix": "0.02",
+   "usd_foil": null,
+   "eur": null
   }
  },
  {
@@ -271,7 +343,7 @@
   "name": "Island",
   "mana_cost": "",
   "cmc": 0,
-  "type_line": "Basic Land — Island",
+  "type_line": "Basic Land \u2014 Island",
   "colors": [],
   "color_identity": [
    "U"
@@ -283,6 +355,12 @@
   "legalities": {
    "pauper": "legal",
    "modern": "legal"
+  },
+  "prices": {
+   "usd": "0.10",
+   "tix": "0.01",
+   "usd_foil": null,
+   "eur": null
   }
  },
  {
@@ -291,7 +369,7 @@
   "name": "Mountain",
   "mana_cost": "",
   "cmc": 0,
-  "type_line": "Basic Land — Mountain",
+  "type_line": "Basic Land \u2014 Mountain",
   "colors": [],
   "color_identity": [
    "R"
@@ -303,6 +381,12 @@
   "legalities": {
    "pauper": "legal",
    "modern": "legal"
+  },
+  "prices": {
+   "usd": "0.10",
+   "tix": "0.01",
+   "usd_foil": null,
+   "eur": null
   }
  },
  {
@@ -311,7 +395,7 @@
   "name": "Swamp",
   "mana_cost": "",
   "cmc": 0,
-  "type_line": "Basic Land — Swamp",
+  "type_line": "Basic Land \u2014 Swamp",
   "colors": [],
   "color_identity": [
    "B"
@@ -323,6 +407,12 @@
   "legalities": {
    "pauper": "legal",
    "modern": "legal"
+  },
+  "prices": {
+   "usd": "0.10",
+   "tix": "0.01",
+   "usd_foil": null,
+   "eur": null
   }
  },
  {
@@ -331,7 +421,7 @@
   "name": "Forest",
   "mana_cost": "",
   "cmc": 0,
-  "type_line": "Basic Land — Forest",
+  "type_line": "Basic Land \u2014 Forest",
   "colors": [],
   "color_identity": [
    "G"
@@ -343,6 +433,12 @@
   "legalities": {
    "pauper": "legal",
    "modern": "legal"
+  },
+  "prices": {
+   "usd": "0.10",
+   "tix": "0.01",
+   "usd_foil": null,
+   "eur": null
   }
  },
  {
@@ -351,7 +447,7 @@
   "name": "Plains",
   "mana_cost": "",
   "cmc": 0,
-  "type_line": "Basic Land — Plains",
+  "type_line": "Basic Land \u2014 Plains",
   "colors": [],
   "color_identity": [
    "W"
@@ -363,6 +459,12 @@
   "legalities": {
    "pauper": "legal",
    "modern": "legal"
+  },
+  "prices": {
+   "usd": "0.10",
+   "tix": "0.01",
+   "usd_foil": null,
+   "eur": null
   }
  },
  {
@@ -403,14 +505,20 @@
      "U"
     ]
    }
-  ]
+  ],
+  "prices": {
+   "usd": "0.25",
+   "tix": "0.02",
+   "usd_foil": null,
+   "eur": null
+  }
  },
  {
   "object": "card",
   "oracle_id": "d68139e4-4a82-53bd-ae17-58b776d23268",
   "name": "Delver of Secrets // Insectile Aberration",
   "cmc": 1,
-  "type_line": "Creature — Human Wizard // Creature — Human Insect",
+  "type_line": "Creature \u2014 Human Wizard // Creature \u2014 Human Insect",
   "color_identity": [
    "U"
   ],
@@ -439,7 +547,13 @@
      "normal": "https://cards.example/Delver_back.jpg"
     }
    }
-  ]
+  ],
+  "prices": {
+   "usd": "0.30",
+   "tix": "0.03",
+   "usd_foil": null,
+   "eur": null
+  }
  },
  {
   "object": "card",
@@ -457,6 +571,12 @@
   "legalities": {
    "pauper": "not_legal",
    "modern": "legal"
+  },
+  "prices": {
+   "usd": null,
+   "tix": null,
+   "usd_foil": null,
+   "eur": null
   }
  },
  {
@@ -465,7 +585,7 @@
   "name": "Tarmogoyf",
   "mana_cost": "{1}{G}",
   "cmc": 2,
-  "type_line": "Creature — Lhurgoyf",
+  "type_line": "Creature \u2014 Lhurgoyf",
   "colors": [
    "G"
   ],
@@ -479,6 +599,12 @@
   "legalities": {
    "pauper": "not_legal",
    "modern": "legal"
+  },
+  "prices": {
+   "usd": null,
+   "tix": null,
+   "usd_foil": null,
+   "eur": null
   }
  }
 ]

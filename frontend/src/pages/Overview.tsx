@@ -47,7 +47,7 @@ export default function Overview({ data }: { data: View }) {
         <ScatterPlot archetypes={shown} />
       </Panel>
       <Panel title="Tier and EV table" subtitle={`Click a column header to sort. Showing ${shown.length} of ${data.archetypes.length} archetypes (same small-sample filter as the chart).`}>
-        <TierTable archetypes={shown} />
+        <TierTable archetypes={shown} source={data.source} />
       </Panel>
     </div>
   )

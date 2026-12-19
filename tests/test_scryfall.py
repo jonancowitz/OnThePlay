@@ -16,6 +16,7 @@ def test_row_fields(seeded):
     assert row["colors"] == "R" and row["color_identity"] == "R"
     assert row["image_uri"].endswith("Lightning_Bolt.jpg")
     assert row["scryfall_uri"].startswith("https://scryfall.com/")
+    assert row["price_usd"] == 0.83 and row["price_tix"] == 0.02
 
 
 def test_multiface_card_falls_back_to_face_data():
@@ -24,6 +25,18 @@ def test_multiface_card_falls_back_to_face_data():
     assert row["colors"] == "U"
     assert row["mana_cost"] == "{U}"
     assert row["image_uri"].endswith("Delver_front.jpg")
+
+
+def test_cheapest_printing_fills_missing_oracle_prices(seeded):
+    from ontheplay.scryfall import apply_printing_prices, cheapest_printing_prices
+
+    printings = [
+        {"oracle_id": "e0a09013-0738-5395-b07f-873115b97fb9", "prices": {"usd": "1.50", "tix": "0.10"}},
+        {"oracle_id": "e0a09013-0738-5395-b07f-873115b97fb9", "prices": {"usd": "0.40", "tix": "0.01"}},
+    ]
+    apply_printing_prices(seeded, cheapest_printing_prices(printings))
+    row = seeded.execute("SELECT price_usd, price_tix FROM cards WHERE name = 'Lightning Bolt'").fetchone()
+    assert row["price_usd"] == 0.40 and row["price_tix"] == 0.01
 
 
 def test_colors_are_in_wubrg_order():
