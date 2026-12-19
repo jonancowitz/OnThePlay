@@ -46,8 +46,11 @@ jobs:
 
       - name: Scrape events newer than the cache (MTGO, Melee; TopDeck needs a key)
         # A site that blocks the runner is reported and skipped; the daily job still
-        # publishes from the cache either way.
+        # publishes from the cache either way. A missing TOPDECK_API_KEY skips TopDeck
+        # the same way; the secret is never printed.
         continue-on-error: true
+        env:
+          TOPDECK_API_KEY: ${{ secrets.TOPDECK_API_KEY }}
         run: ontheplay scrape
 
       - name: Classify decklists
