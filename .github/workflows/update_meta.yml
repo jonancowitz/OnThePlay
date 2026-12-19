@@ -40,8 +40,21 @@ jobs:
       - name: Classify decklists
         run: ontheplay classify
 
-      - name: Export last_7d, last_14d, last_30d and last_60d
+      - name: Export last_7d, last_14d, last_30d and last_60d (with min_players_blocks)
         run: ontheplay analyze
+
+      - name: Check every window file has the min_players blocks
+        run: |
+          python3 - <<'PY'
+          import json
+          expected = ["16", "32", "64", "128", "256"]
+          for days in (7, 14, 30, 60):
+              doc = json.load(open(f"analytics/out/last_{days}d.json"))
+              blocks = doc.get("min_players_blocks")
+              assert list(blocks or {}) == expected, f"last_{days}d: bad min_players_blocks"
+              assert doc.get("large_events") == blocks["64"], f"last_{days}d: large_events alias drifted"
+          print("min_players_blocks OK in all four windows")
+          PY
 
       - name: Ignore runs that only changed generated_at
         run: |

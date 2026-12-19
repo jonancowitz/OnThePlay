@@ -196,6 +196,7 @@ def test_export_writes_one_file_per_preset(ready, tmp_path):
     presets = load_presets(ROOT / "analytics" / "presets.yaml")
     assert set(presets) == {"last_7d", "last_14d", "last_30d", "last_60d"}
     assert all(p.days and p.min_players is None and p.large_event_min_players == 64
+               and p.min_players_thresholds == (16, 32, 64, 128, 256)
                for p in presets.values())
     assert sorted(p.days for p in presets.values()) == [7, 14, 30, 60]
     paths = export_presets(conn, rules, presets, tmp_path, generated_at="2026-11-15T00:00:00+00:00")
@@ -205,6 +206,8 @@ def test_export_writes_one_file_per_preset(ready, tmp_path):
     data = json.loads((tmp_path / "last_14d.json").read_text())
     assert data["preset"] == "last_14d" and data["window"]["until"] == "2026-11-15"  # as_of = newest event
     assert data["archetypes"]
+    assert list(data["min_players_blocks"]) == ["16", "32", "64", "128", "256"]
+    assert data["large_events"] == data["min_players_blocks"]["64"]
 
 
 def test_large_events_slice_lives_in_each_window_file(ready, tmp_path):
@@ -226,3 +229,37 @@ def test_large_events_slice_lives_in_each_window_file(ready, tmp_path):
 def test_default_presets_have_no_ban_preset():
     presets = load_presets(ROOT / "analytics" / "presets.yaml")
     assert not any("ban" in name for name in presets)
+
+
+BLOCK_FIELDS = {"window", "tournaments", "total_decks", "unclassified_share", "archetypes"}
+
+
+def test_min_players_blocks_filter_by_event_size(ready):
+    conn, rules = ready
+    # fixture events have 3, 4, 3 and 2 players
+    preset = Preset("last_30d", days=30, large_event_min_players=4, min_players_thresholds=(2, 3, 4, 5))
+    payload = build_preset(conn, rules, preset, as_of=AS_OF, generated_at="t", min_archetype_decks=1)
+    blocks = payload["min_players_blocks"]
+    assert list(blocks) == ["2", "3", "4", "5"]
+    for key, block in blocks.items():
+        assert set(block) >= BLOCK_FIELDS
+        assert not {"format", "preset", "generated_at"} & set(block)
+        assert block["window"]["min_players"] == int(key)
+        assert block["window"]["since"] == payload["window"]["since"]
+    assert [blocks[k]["tournaments"] for k in blocks] == [4, 3, 1, 0]
+    assert [blocks[k]["total_decks"] for k in blocks] == [12, 10, 4, 0]
+    assert blocks["5"]["archetypes"] == [] and blocks["5"]["unclassified_share"] == 0.0
+    # a block with every event matches the all-events top level
+    assert blocks["2"]["archetypes"] == payload["archetypes"]
+    assert blocks["2"]["total_decks"] == payload["total_decks"]
+    # large_events is the alias of the configured threshold's block
+    assert payload["large_events"] == blocks["4"]
+    ana = arch(blocks["4"], "mono-red-burn")
+    assert (ana["wins"], ana["losses"], ana["draws"]) == (2, 1, 0)
+
+
+def test_blocks_absent_without_thresholds_and_alias_still_works(ready):
+    conn, rules = ready
+    payload = build_preset(conn, rules, Preset("p", days=30, large_event_min_players=4),
+                           as_of=AS_OF, generated_at="t")
+    assert "min_players_blocks" not in payload and "large_events" in payload

@@ -17,6 +17,11 @@ presets:
     days: 60
 
 # Event size is a separate filter, not a preset. Every window file carries the
-# all-events data at the top level and a `large_events` block with the same
-# archetype data restricted to events with at least this many players.
+# all-events data at the top level and a `min_players_blocks` object keyed by each
+# threshold below ("16", "32", ...). Each block has the same fields as the top level
+# (window, tournaments, total_decks, unclassified_share, archetypes) for only the
+# events in that window with at least that many players.
+min_players_thresholds: [16, 32, 64, 128, 256]
+
+# `large_events` is kept as an alias of this threshold's block for older consumers.
 large_event_min_players: 64
