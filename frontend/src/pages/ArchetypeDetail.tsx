@@ -20,11 +20,15 @@ function FlexCell({ s }: { s?: CopyStat }) {
   const low = s.n < MIN_N || s.win_rate === null
   return (
     <td className="px-3 py-1.5" data-kind={low ? 'low' : 'ok'}>
-      <div className={`rounded-md px-2 py-1 ${low ? 'hatch opacity-50' : ''}`} title={low ? `Low sample (n < ${MIN_N})` : undefined}>
-        <div className="font-medium tabular-nums">{pct(s.win_rate)}</div>
-        <div className="text-[11px] tabular-nums text-dim">
-          {s.win_rate === null ? 'no decisive games' : `${pct(s.ci_low, 0)} to ${pct(s.ci_high, 0)}`} · n={s.n}
+      <div
+        className={`rounded-md px-2 py-1 ${low ? 'hatch-readable' : ''}`}
+        title={low ? `Low sample (n < ${MIN_N})` : undefined}
+      >
+        <div className="font-medium tabular-nums text-ink">{pct(s.win_rate)}</div>
+        <div className="whitespace-nowrap text-[11px] tabular-nums text-dim">
+          {s.win_rate === null ? 'no decisive games' : `${pct(s.ci_low, 0)} to ${pct(s.ci_high, 0)}`}
         </div>
+        <div className="whitespace-nowrap text-[11px] tabular-nums text-dim">n={s.n}</div>
       </div>
     </td>
   )
@@ -38,7 +42,7 @@ function FlexTable({ slots, testId }: { slots: Archetype['flex_slots']; testId: 
           <tr className="border-b border-line text-left text-xs uppercase tracking-wider text-dim">
             <th className="px-3 py-2 font-medium">Card</th>
             {[0, 1, 2, 3, 4].map((c) => (
-              <th key={c} className="px-3 py-2 font-medium">
+              <th key={c} className="whitespace-nowrap px-3 py-2 font-medium">
                 {c} {c === 1 ? 'copy' : 'copies'}
               </th>
             ))}
