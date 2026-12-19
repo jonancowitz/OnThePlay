@@ -17,7 +17,7 @@ export default function App() {
   const { search } = useLocation()
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-7xl flex-col gap-5 px-4 py-5">
+    <div className="mx-auto flex min-h-screen max-w-[1760px] flex-col gap-5 px-4 py-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-baseline gap-3">
           <h1 className="text-xl font-semibold tracking-tight">

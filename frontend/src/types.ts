@@ -28,6 +28,7 @@ export interface CardEntry {
   name: string
   quantity: number
   image_uri?: string
+  type_line?: string
 }
 
 export interface RepresentativeEvent {

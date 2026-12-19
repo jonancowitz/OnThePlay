@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
   CartesianGrid,
@@ -52,10 +53,27 @@ function TooltipBody({ active, payload }: TooltipContentProps) {
 }
 
 const LABELED = 14
+const HOVER_COLOR = '#ff8a1f'
+
+type DotProps = { cx?: number; cy?: number; fill?: string }
+
+function Dot({ cx = 0, cy = 0, fill }: DotProps) {
+  return (
+    <g>
+      <circle cx={cx} cy={cy} r={11} fill="transparent" />
+      <circle cx={cx} cy={cy} r={4.5} fill={fill} />
+    </g>
+  )
+}
+
+function HoverDot({ cx = 0, cy = 0 }: DotProps) {
+  return <circle cx={cx} cy={cy} r={7} fill={HOVER_COLOR} stroke="#fff" strokeWidth={1.5} style={{ pointerEvents: 'none' }} />
+}
 
 export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype[] }) {
   const navigate = useNavigate()
   const { search } = useLocation()
+  const [hoverId, setHoverId] = useState<string | null>(null)
   const archetypes = all.filter(hasRate)
   const avgShare = 1 / all.length
   const labelShare = [...archetypes].sort((x, y) => y.meta_share - x.meta_share)[Math.min(LABELED, archetypes.length) - 1]?.meta_share ?? 0
@@ -82,6 +100,7 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
   })
 
   const byName = new Map(points.map((p) => [p.name, p]))
+  const hovered = points.find((p) => p.id === hoverId)
   const ys = points.map((p) => p.y)
   const yMin = Math.floor(Math.min(...ys, 45) / 5) * 5 - 5
   const yMax = Math.ceil(Math.max(...ys, 55) / 5) * 5 + 5
@@ -98,7 +117,7 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
   })
 
   return (
-    <div className="h-[520px] w-full" data-testid="scatter-chart">
+    <div className="h-[max(540px,calc(100vh-330px))] w-full" data-testid="scatter-chart">
       <ResponsiveContainer width="100%" height="100%">
         <ScatterChart margin={{ top: 12, right: 24, bottom: 28, left: 8 }}>
           <CartesianGrid stroke="#263049" strokeDasharray="3 3" />
@@ -138,6 +157,12 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
               if (id) navigate({ pathname: `/archetype/${id}`, search })
             }}
             style={{ cursor: 'pointer' }}
+            shape={(props: unknown) => <Dot {...(props as DotProps)} />}
+            onMouseEnter={(p: unknown) => {
+              const hit = p as { id?: string; payload?: { id?: string } }
+              setHoverId(hit.payload?.id ?? hit.id ?? null)
+            }}
+            onMouseLeave={() => setHoverId(null)}
           >
             {points.map((p) => (
               <Cell key={p.id} fill={QUAD_COLOR[p.quad]} />
@@ -157,6 +182,32 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
               }}
             />
           </Scatter>
+          {hovered && (
+            <Scatter
+              key={`hover-${hovered.id}`}
+              data={[hovered]}
+              isAnimationActive={false}
+              tooltipType="none"
+              legendType="none"
+              shape={(props: unknown) => <HoverDot {...(props as DotProps)} />}
+              style={{ pointerEvents: 'none' }}
+            >
+              <ErrorBar dataKey="err" direction="y" stroke={HOVER_COLOR} strokeWidth={2.5} width={9} isAnimationActive={false} />
+              {!hovered.labeled && (
+                <LabelList
+                  dataKey="name"
+                  content={(props) => {
+                    const { x, y } = props as { x: number; y: number }
+                    return (
+                      <text x={Number(x) + 11} y={Number(y) + 4} fill={HOVER_COLOR} fontSize={12} fontWeight={600} style={{ pointerEvents: 'none' }}>
+                        {hovered.name}
+                      </text>
+                    )
+                  }}
+                />
+              )}
+            </Scatter>
+          )}
         </ScatterChart>
       </ResponsiveContainer>
     </div>
