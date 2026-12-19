@@ -115,7 +115,11 @@ export default function ArchetypeDetail({ data }: { data: View }) {
         <Stat label="Meta share" value={pct(a.meta_share)} />
         <Stat label="Win rate" value={winRateWithCi(a)} sub={`n = ${a.n.toLocaleString()}`} />
         <Stat label="Field-weighted EV" value={pct(a.ev)} sub={`Tier ${tierFor(a.ev)}`} />
-        <Stat label="Bad matchups" value={`${a.bad_matchups_45} under 45%`} sub={`${a.bad_matchups_40} under 40%`} />
+        <Stat
+          label="Bad matchups vs top 10"
+          value={`${a.bad_matchups_45} under 45%`}
+          sub={`${a.bad_matchups_40} under 40% · top 10 decks only`}
+        />
         <Stat label="Matchup spread" value={`σ ${pct(a.matchup_stdev)}`} sub={a.matchup_stdev === null ? 'Too few matchups' : a.matchup_stdev > 0.1 ? 'Polarized' : 'Flat'} />
       </div>
 
@@ -123,7 +127,10 @@ export default function ArchetypeDetail({ data }: { data: View }) {
         <Panel title="Best matchups" subtitle={`Top ${best.length} by win rate. Matchups with n < ${MIN_N} are left out (${ignored} hidden).`}>
           <MatchupBars rows={best} tone="good" testId="best-bars" />
         </Panel>
-        <Panel title="Worst matchups" subtitle="Bottom by win rate; hover a bar for the exact record and interval.">
+        <Panel
+          title="Worst matchups"
+          subtitle={`Bottom ${worst.length} by win rate. Matchups with n < ${MIN_N} are left out (${ignored} hidden). Includes decks outside the top 10, which the bad-matchup card does not count. Hover a bar for the exact record and interval.`}
+        >
           <MatchupBars rows={worst} tone="bad" testId="worst-bars" />
         </Panel>
       </div>
