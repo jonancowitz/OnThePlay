@@ -1,4 +1,5 @@
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import EmptyState from './components/EmptyState'
 import FilterBar from './components/FilterBar'
 import Matchups from './pages/Matchups'
 import Overview from './pages/Overview'
@@ -12,7 +13,7 @@ const navCls = ({ isActive }: { isActive: boolean }) =>
 
 export default function App() {
   const { filters, setFilter } = useFilters()
-  const { data, error, loading, preset } = usePresetData(filters)
+  const { data, view, error, loading, preset } = usePresetData(filters)
   const { search } = useLocation()
 
   return (
@@ -34,7 +35,7 @@ export default function App() {
         </nav>
       </header>
 
-      <FilterBar filters={filters} setFilter={setFilter} preset={preset} generatedAt={data?.generated_at} />
+      <FilterBar filters={filters} setFilter={setFilter} preset={preset} generatedAt={data?.generated_at} block={view?.block} />
 
       {error && (
         <div role="alert" className="rounded-lg border border-bad/50 bg-bad/10 p-4 text-sm">
@@ -43,11 +44,13 @@ export default function App() {
       )}
       {loading && <div className="p-8 text-center text-dim">Loading {preset}…</div>}
 
-      {data && (
+      {view && view.archetypes.length === 0 && <EmptyState size={view.size} preset={preset} />}
+
+      {view && view.archetypes.length > 0 && (
         <Routes>
-          <Route path="/" element={<Overview data={data} />} />
-          <Route path="/matchups" element={<Matchups data={data} />} />
-          <Route path="/archetype/:id" element={<ArchetypeDetail data={data} />} />
+          <Route path="/" element={<Overview data={view} />} />
+          <Route path="/matchups" element={<Matchups data={view} />} />
+          <Route path="/archetype/:id" element={<ArchetypeDetail data={view} />} />
           <Route path="*" element={<div className="p-8 text-dim">Page not found.</div>} />
         </Routes>
       )}

@@ -52,12 +52,15 @@ const UPPER = {
   6: [null, null, null, null, null, null, null, 0.55],
 }
 
+const WINDOW_DAYS = { last_7d: 7, last_14d: 14, last_30d: 30, last_60d: 60 }
+const AS_OF = Date.UTC(2026, 11, 17)
+const LARGE_SHARE_SHIFT = [0.01, 0.02, -0.01, 0.01, 0.02, -0.02, -0.02, 0.01]
+
 const PRESETS = [
   { preset: 'last_7d', seed: 7, total: 520, shareShift: [0.02, -0.01, 0.01, 0.01, -0.01, 0, -0.02, 0.01], pShift: 0.015 },
   { preset: 'last_14d', seed: 14, total: 1100, shareShift: [0.01, -0.01, 0.01, 0, -0.01, 0.01, -0.01, 0], pShift: 0.01 },
   { preset: 'last_30d', seed: 30, total: 1900, shareShift: [0, 0, 0, 0, 0, 0, 0, 0], pShift: 0 },
   { preset: 'last_60d', seed: 60, total: 3400, shareShift: [-0.02, 0.01, 0, -0.01, 0.02, 0.01, 0, -0.022], pShift: -0.01 },
-  { preset: 'large_events_64plus', seed: 64, total: 700, shareShift: [0.01, 0.02, -0.01, 0.01, 0.02, -0.02, -0.02, 0.01], pShift: 0.02 },
 ]
 
 const card = (name, quantity) => ({
@@ -306,7 +309,7 @@ function cell(w, l, d) {
   return { wins: w, losses: l, draws: d, n: w + l + d, win_rate: r3(wr), ci_low: r3(lo), ci_high: r3(hi) }
 }
 
-function build({ preset, seed, total, shareShift, pShift }) {
+function buildArchetypes({ seed, total, shareShift, pShift }) {
   const rand = rng(seed * 7919)
   let shares = ARCH.map((a, i) => Math.max(0.02, a.share + shareShift[i]))
   const sum = shares.reduce((s, x) => s + x, 0)
@@ -409,7 +412,52 @@ function build({ preset, seed, total, shareShift, pShift }) {
     }
   })
 
-  return { format: 'pauper', preset, generated_at: GENERATED_AT, archetypes }
+  return archetypes
+}
+
+function isoDate(ms) {
+  return new Date(ms).toISOString().slice(0, 10)
+}
+
+function block({ preset, seed, total, shareShift, pShift }, minPlayers, empty = false) {
+  const archetypes = empty ? [] : buildArchetypes({ seed, total, shareShift, pShift })
+  const decks = empty ? 0 : Math.round(total / 3.4)
+  return {
+    window: { since: isoDate(AS_OF - (WINDOW_DAYS[preset] - 1) * 86400000), until: isoDate(AS_OF), min_players: minPlayers },
+    tournaments: empty ? 0 : Math.max(1, Math.round(decks / (minPlayers ? Math.min(minPlayers, 70) : 24))),
+    total_decks: decks,
+    unclassified_share: empty ? 0 : r4(minPlayers ? 0.031 : 0.047),
+    archetypes,
+  }
+}
+
+// Share of a window's matches played at events with at least N players, and how
+// strongly the field skews toward the large-event meta.
+const MIN_PLAYER_STEPS = { 16: [0.8, 0.3], 32: [0.55, 0.6], 64: [0.3, 1], 128: [0.14, 1.4], 256: [0.06, 1.8] }
+const MIN_BLOCK_MATCHES = 60
+
+function sizeBlock(p, minPlayers) {
+  const [fraction, skew] = MIN_PLAYER_STEPS[minPlayers]
+  const total = Math.round(p.total * fraction)
+  if (total < MIN_BLOCK_MATCHES) return block({ ...p, total: 0 }, minPlayers, true)
+  return block(
+    {
+      ...p,
+      seed: p.seed * (minPlayers === 64 ? 13 : minPlayers),
+      total,
+      shareShift: p.shareShift.map((x, i) => x + LARGE_SHARE_SHIFT[i] * skew),
+      pShift: p.pShift + 0.01 * skew,
+    },
+    minPlayers,
+  )
+}
+
+function build(p) {
+  const top = block(p, null)
+  const blocks = {}
+  for (const n of [16, 32, 64, 128, 256]) blocks[String(n)] = sizeBlock(p, n)
+  const out = { format: 'pauper', preset: p.preset, generated_at: GENERATED_AT, ...top, large_events: blocks['64'], min_players_blocks: blocks }
+  return out
 }
 
 mkdirSync(OUT, { recursive: true })

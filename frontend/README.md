@@ -11,7 +11,7 @@ npm run fixtures # regenerate the placeholder JSON in public/data/
 
 ## Data contract
 
-The app reads `public/data/<preset>.json` at runtime (`last_7d`, `last_14d`, `last_30d`, `last_60d`, `large_events_64plus`). Each file has `format`, `preset`, `generated_at` and an `archetypes[]` array (shape in `src/types.ts`).
+The app reads `public/data/<preset>.json` at runtime (`last_7d`, `last_14d`, `last_30d`, `last_60d`). Each file has `format`, `preset`, `generated_at`, and a block of `window`, `tournaments`, `total_decks`, `unclassified_share`, `archetypes[]` (all events, top level) plus a sibling `large_events` object with the same fields limited to events with at least 64 players, and a `min_players_blocks` object keyed by `"16"`, `"32"`, `"64"`, `"128"`, `"256"`, each with the same fields (shape in `src/types.ts`). `large_events` is an alias of the `"64"` block.
 
 **The JSON checked in here is fixture data** produced by `scripts/generate-fixtures.mjs` (seeded, deterministic). It stands in until the analytics pipeline writes real files to the same paths; replacing the files requires no frontend change.
 
@@ -24,7 +24,7 @@ Conventions the UI relies on:
 
 ## Filters
 
-- Time window (Last 7 / 14 / 30 / 60 Days) chooses the preset file. Event size is its own control: `All` uses the window file, `64+` uses `large_events_64plus.json`. The window buttons stay enabled with 64+, but until the pipeline emits per-window 64+ files (extend `presetFor()` in `src/lib.ts`) that dataset is a single file, so the window does not change it and the bar says so. Unknown values in the URL (for example the old `window=post_ban`) fall back to Last 30 Days.
+- Time window (Last 7 / 14 / 30 / 60 Days) chooses the file. Event Size is its own control, a minimum-players threshold in powers of two: `All`, `16+`, `32+`, `64+`, `128+`, `256+`. `All` renders the file's top-level `archetypes`; `N+` renders the block for that threshold from the same file, so changing the window changes the N+ data too. Blocks are looked up in `min_players_blocks["<N>"]`; for 64, `large_events` is used as a fallback if `min_players_blocks["64"]` is absent. A missing block, or one with no archetypes, shows an empty state. Unknown values in the URL (for example the old `window=post_ban`) fall back to Last 30 Days; `size=64plus` still works.
 - **Source (All / MTGO / Paper) is a client-side no-op for now**: the JSON is not split by source, so every selection shows the same data and the bar says so. When the pipeline emits per-source files, extend `presetFor()` in `src/lib.ts`.
 - Filters live in the URL hash query (`#/?window=last_60d&size=all&source=all`), so views are shareable.
 
