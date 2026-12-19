@@ -139,8 +139,9 @@ TOPDECK_API_KEY=... ontheplay scrape --sources topdeck
 - **TopDeck** (`topdeck.py`): TopDeck's event, bracket and deck pages sit behind a Cloudflare
   challenge and answer a plain client with 403, so there is no public page to read. The adapter
   uses TopDeck's free documented API when `TOPDECK_API_KEY` is set (key from its developer portal)
-  and is skipped otherwise, so it can be run locally. It is untested against live data. TopDeck
-  data must be credited ("Data provided by TopDeck.gg").
+  and is skipped otherwise, so it can be run locally. The daily job reads the `TOPDECK_API_KEY`
+  repository secret. If that secret is missing, TopDeck is skipped and the job still publishes.
+  It is untested against live data. TopDeck data must be credited ("Data provided by TopDeck.gg").
 
 Each event is written as cache-shaped JSON under `data/direct-cache/` (git-ignored; no HTML is
 ever stored) and ingested with `skip_existing`: an event the database already has (same source
@@ -276,8 +277,9 @@ Only `analytics/out/` is committed to the default branch. The SQLite file, Scryf
 dump and cache JSON stay on the runner, and a check fails the job if anything outside
 `analytics/out/` changed. Runs that change only `generated_at` are discarded, and the
 commit is pushed with the default `GITHUB_TOKEN` and `[skip ci]`, so it does not
-retrigger workflows. No secrets or paid services are used. If the default branch is
-protected, allow `github-actions[bot]` to push to it.
+retrigger workflows. The scrape step reads the `TOPDECK_API_KEY` repository secret;
+if it is missing, TopDeck is skipped and the job still publishes. No paid services
+are used. If the default branch is protected, allow `github-actions[bot]` to push to it.
 
 ## Weekly display names (Melee deck titles)
 
