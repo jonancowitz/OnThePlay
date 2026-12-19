@@ -354,6 +354,22 @@ How a title becomes a label:
 dictionary and fails when a hand-written rule name's color words disagree with its
 `color_identity` or its family word has no anchor card among the rule's cards.
 
+## GitHub Pages
+
+`.github/workflows/pages.yml` builds the React dashboard and deploys it to
+`https://jonancowitz.github.io/OnThePlay/`. The job copies committed analytics
+into `frontend/public/data`, builds with Vite base `/OnThePlay/`, and publishes
+the static `frontend/dist` output. It does not scrape MTGO, Melee, or TopDeck.
+
+The workflow runs on pushes to `main`, on pull requests (build only), on manual
+dispatch, and after the daily meta, TopDeck, and display-name jobs finish. Those
+jobs commit with `[skip ci]`, so Pages listens for their completion instead of
+waiting for a second push.
+
+One-time repo setting, if Pages is not already on: open
+**Settings → Pages**, set **Source** to **GitHub Actions**, then merge this
+workflow to `main` (or run **Deploy GitHub Pages** from the Actions tab).
+
 ## Tests
 
 ```bash
