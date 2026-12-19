@@ -40,7 +40,7 @@ export default function Overview({ data }: { data: View }) {
     <div className="flex flex-col gap-5">
       <Panel
         title="Meta share vs win rate"
-        subtitle="Vertical bars are 95% Wilson intervals (clipped to the plot for very small samples). Quadrants split at average meta share and 50% win rate. Only the most-played decks are labeled; hover any point. Click a point to open the archetype."
+        subtitle="Vertical bars are 95% Wilson intervals. Quadrants split at average meta share and 50% win rate. Only the most-played decks are labeled; hover any point. Click a point to open the archetype."
         exportName={`onetheplay-scatter-${data.preset}-${data.size}`}
         actions={toggle}
       >
