@@ -281,6 +281,28 @@ retrigger workflows. The scrape step reads the `TOPDECK_API_KEY` repository secr
 if it is missing, TopDeck is skipped and the job still publishes. No paid services
 are used. If the default branch is protected, allow `github-actions[bot]` to push to it.
 
+## TopDeck-only refresh
+
+`.github/workflows/update_topdeck.yml` is a manual run that scrapes only TopDeck
+and then rebuilds analytics. It does not scrape MTGO or Melee. Use it when you
+want newer TopDeck events without waiting on the MTGO scrape.
+
+It still seeds cards, ingests the same 120-day cache window as the daily job,
+restores previously scraped events from the Actions cache, classifies, analyzes,
+and commits `analytics/out/` the same way. `ontheplay scrape --sources topdeck`
+loads those restored files as well as any new TopDeck events. The scrape step
+reads the `TOPDECK_API_KEY` repository secret. If that secret is missing, or the
+TopDeck scrape is skipped or blocked, the job fails and does not publish.
+
+To start it from the Actions page:
+
+1. Open [https://github.com/jonancowitz/OnThePlay](https://github.com/jonancowitz/OnThePlay).
+2. Click **Actions**.
+3. In the left sidebar, click **Update TopDeck**.
+4. Click **Run workflow**.
+5. Leave the branch set to `main`.
+6. Click the green **Run workflow** button.
+
 ## Weekly display names (Melee deck titles)
 
 `.github/workflows/update_display_names.yml` runs weekly (Sunday 20:00 UTC) and on

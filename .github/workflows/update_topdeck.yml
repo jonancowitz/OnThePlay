@@ -1,0 +1,131 @@
+name: Update TopDeck
+
+# Manual TopDeck-only refresh. The daily job still scrapes MTGO and Melee; this
+# workflow pulls only TopDeck, then rebuilds analytics from the cache window and
+# any events already stored in the Actions scrape cache.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-meta
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ONTHEPLAY_DB: /tmp/ontheplay.sqlite
+      # Same cache window as the daily job: last_60d needs a prior 60-day window.
+      WINDOW_DAYS: "120"
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+
+      - name: Require TOPDECK_API_KEY
+        # Fail before scrape/analyze so a missing secret cannot publish a rebuild
+        # that looks like a TopDeck refresh. The secret value is never printed.
+        env:
+          TOPDECK_API_KEY: ${{ secrets.TOPDECK_API_KEY }}
+        run: |
+          if [ -z "${TOPDECK_API_KEY}" ]; then
+            echo "TOPDECK_API_KEY is missing. Set the repository secret and re-run. Analytics were not published."
+            exit 1
+          fi
+          echo "TOPDECK_API_KEY is set."
+
+      - name: Seed Pauper-legal cards from Scryfall
+        run: ontheplay seed-cards
+
+      - name: Fetch and ingest the 120-day cache window
+        run: ontheplay ingest-cache --window-days "$WINDOW_DAYS"
+
+      - name: Restore scraped events from earlier runs
+        uses: actions/cache@v4
+        with:
+          path: data/direct-cache
+          key: direct-cache-${{ github.run_id }}
+          restore-keys: direct-cache-
+
+      - name: Scrape TopDeck events and ingest already-scraped cache files
+        # Only TopDeck is fetched. `scrape` still loads every restored file in
+        # data/direct-cache (MTGO, Melee, TopDeck) so the rebuild stays complete.
+        # A skip or block fails the job; analytics are not published.
+        env:
+          TOPDECK_API_KEY: ${{ secrets.TOPDECK_API_KEY }}
+        run: |
+          set -euo pipefail
+          since=$(python3 -c "from datetime import date, timedelta; import os; print((date.today() - timedelta(days=int(os.environ['WINDOW_DAYS']))).isoformat())")
+          log="$RUNNER_TEMP/topdeck-scrape.log"
+          ontheplay scrape --sources topdeck --since "$since" | tee "$log"
+          if ! grep -q 'topdeck: ok;' "$log"; then
+            echo "TopDeck scrape did not complete. Analytics were not published."
+            exit 1
+          fi
+
+      - name: Classify decklists
+        run: ontheplay classify
+
+      - name: Export last_7d, last_14d, last_30d and last_60d (with min_players_blocks)
+        run: ontheplay analyze
+
+      - name: Check every window file has the min_players blocks
+        run: |
+          python3 - <<'PY'
+          import json
+          expected = ["16", "32", "64", "128", "256"]
+          for days in (7, 14, 30, 60):
+              doc = json.load(open(f"analytics/out/last_{days}d.json"))
+              blocks = doc.get("min_players_blocks")
+              assert list(blocks or {}) == expected, f"last_{days}d: bad min_players_blocks"
+              assert doc.get("large_events") == blocks["64"], f"last_{days}d: large_events alias drifted"
+          print("min_players_blocks OK in all four windows")
+          PY
+
+      - name: Ignore runs that only changed generated_at
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          changed = subprocess.check_output(
+              ["git", "diff", "--name-only", "--", "analytics/out"], text=True).split()
+          for path in changed:
+              old = json.loads(subprocess.check_output(["git", "show", f"HEAD:{path}"], text=True))
+              new = json.load(open(path))
+              for doc in (old, new):
+                  doc.pop("generated_at", None)
+              if old == new:
+                  subprocess.check_call(["git", "checkout", "--", path])
+                  print(f"{path}: only generated_at changed, reverted")
+          PY
+
+      - name: Check nothing outside analytics/out changed
+        run: |
+          stray=$(git status --porcelain --untracked-files=all | grep -v ' analytics/out/' || true)
+          if [ -n "$stray" ]; then
+            echo "Unexpected changes outside analytics/out:"; echo "$stray"; exit 1
+          fi
+
+      - name: Commit analytics/out
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        run: |
+          git add analytics/out
+          if git diff --cached --quiet; then
+            echo "No analytics changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update meta analytics [skip ci]"
+          git push
+
+      - name: Show changes (non-default branches are not pushed)
+        if: github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+        run: git diff --stat -- analytics/out
