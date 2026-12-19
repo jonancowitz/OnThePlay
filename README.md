@@ -144,12 +144,14 @@ rules for next. Centroids need at least 3 rule-matched decks.
 
 **Analytics** (`analytics/presets.yaml`: `last_7d`, `last_14d`, `last_30d`,
 `last_60d`; windows are trailing days ending at the newest tournament date unless
-`--as-of` is given). Time window and event size are separate filters: each window
-file holds all events at the top level and a `large_events` block (same fields:
-`window`, `tournaments`, `total_decks`, `unclassified_share`, `archetypes`) limited
-to events with at least 64 players (`large_event_min_players` in the presets file).
-The UI selects "all" or "64+" within the chosen window file; the block can be empty
-when no big event falls in the window.
+`--as-of` is given). Time window and event size are separate filters. Each window
+file holds all events at the top level and a `min_players_blocks` object keyed by
+`"16"`, `"32"`, `"64"`, `"128"` and `"256"` (`min_players_thresholds` in the presets
+file). Every block has the same fields as the top level (`window`, `tournaments`,
+`total_decks`, `unclassified_share`, `archetypes`) for only the events in that window
+with at least that many players. `large_events` stays as an alias of the `"64"` block
+for existing consumers. A block with no qualifying events has empty `archetypes`.
+The UI selects "all" or a minimum size within the chosen window file.
 
 - Only events with `has_pairings = 1` feed win rates, matchups, EV and flex-slot
   win rates. List-only events, including MTGO 5-0 leagues, count toward meta share,
@@ -167,11 +169,11 @@ when no big event falls in the window.
   decided games count (`--min-matchup-n`).
 - `flex_slots`: per archetype, main and side cards whose most common copy count
   (0-4) covers under 90% of decks, with `n`, win rate and Wilson CI per copy count.
-- Archetypes with fewer than 3 decks in a window (or large-event slice) are omitted
+- Archetypes with fewer than 3 decks in a window (or size block) are omitted
   (`--min-decks`).
 
 Output shape (one file per window; extra fields such as `window`, `deck_count`,
-`mirror_matches` and the `large_events` block are additive):
+`mirror_matches` and the `min_players_blocks` and `large_events` blocks are additive):
 
 ```json
 {"format": "pauper", "preset": "last_30d", "generated_at": "...",
@@ -193,7 +195,7 @@ Output shape (one file per window; extra fields such as `window`, `deck_count`,
 UTC refresh) and on manual `workflow_dispatch`. It seeds cards, ingests the trailing
 60-day window (the widest daily pull; never `--full-history`), runs `classify` and
 `analyze`, and refreshes `last_7d.json`, `last_14d.json`, `last_30d.json` and
-`last_60d.json` (each with its `large_events` block) plus `unclassified_report.json`.
+`last_60d.json` (each with its `min_players_blocks`) plus `unclassified_report.json`.
 Only `analytics/out/` is committed to the default branch. The SQLite file, Scryfall
 dump and cache JSON stay on the runner, and a check fails the job if anything outside
 `analytics/out/` changed. Runs that change only `generated_at` are discarded, and the
