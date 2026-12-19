@@ -6,21 +6,24 @@ Vite + React + TypeScript + Tailwind (v4), Recharts, TanStack Table. Static only
 npm install
 npm run dev      # http://localhost:5173
 npm run build    # type-check + production build into dist/
-npm run fixtures # regenerate the placeholder JSON in public/data/
+npm run sync-data # copy ../analytics/out/last_*.json into public/data/
 ```
 
 ## Data contract
 
 The app reads `public/data/<preset>.json` at runtime (`last_7d`, `last_14d`, `last_30d`, `last_60d`). Each file has `format`, `preset`, `generated_at`, and a block of `window`, `tournaments`, `total_decks`, `unclassified_share`, `archetypes[]` (all events, top level) plus a sibling `large_events` object with the same fields limited to events with at least 64 players, and a `min_players_blocks` object keyed by `"16"`, `"32"`, `"64"`, `"128"`, `"256"`, each with the same fields (shape in `src/types.ts`). `large_events` is an alias of the `"64"` block.
 
-**The JSON checked in here is fixture data** produced by `scripts/generate-fixtures.mjs` (seeded, deterministic). It stands in until the analytics pipeline writes real files to the same paths; replacing the files requires no frontend change.
+**`public/data/` is the analytics pipeline's output**, copied from `analytics/out/` (`npm run sync-data`). There are no placeholder or generated fixtures any more; the frontend never writes served data. Re-run `sync-data` (and commit) after the pipeline refreshes `analytics/out/`.
 
 Conventions the UI relies on:
 
 - `win_rate` excludes draws (`wins / (wins + losses)`); `n` includes draws. CIs are 95% Wilson.
 - `matchups` is keyed by opponent archetype id. A self-keyed entry (mirror) is rendered as a marked, excluded cell and may be omitted.
 - Matchup and flex-slot cells with `n < 15` are hatched/muted (`MIN_N` in `src/lib.ts`).
-- `image_uri` is used as a plain `<img src>` for hover previews. Fixtures use Scryfall's free `cards/named?format=image` redirect; real data can use `cards.scryfall.io` URLs.
+- Rates can be `null` when a cell has no decisive games (`win_rate`, `ci_low`, `ci_high`, and `ev` / `matchup_stdev` on thin archetypes). The UI shows an en dash, treats the cell as low-sample, and leaves such archetypes off the scatter.
+- `matchups` may reference archetype ids that are not in the current block; those columns are simply not drawn.
+- `representative_list` is a real played 75 (`mainboard`, `sideboard`) with provenance: `player` and `event` (`name`, `date`, `source`, `uri`). The drill-down shows who played it and links the event. `image_uri` is used as a plain `<img src>` for hover previews (`cards.scryfall.io`).
+- Extra pipeline fields (`deck_count`, `mirror_matches`, `decks` on flex copies, `tournaments_with_pairings`, ...) are accepted and ignored.
 
 ## Filters
 
@@ -30,8 +33,8 @@ Conventions the UI relies on:
 
 ## Routes (hash router, so it works on static hosting)
 
-- `#/` overview: meta share vs win rate scatter (95% CI bars, quadrants) and the sortable tier/EV table.
-- `#/matchups` matchup matrix heatmap.
+- `#/` overview: meta share vs win rate scatter (95% CI bars, quadrants; top 14 decks labeled) and the sortable tier/EV table. Archetypes with n < 100 are hidden by default (checkbox), which keeps thin samples out of the EV ranking.
+- `#/matchups` matchup matrix heatmap; shows the top 16 decks by meta share by default (selector for 8 / 12 / 24 / all).
 - `#/archetype/:id` drill-down: best/worst matchups, representative 75 with card hover, flex-slot table, "Buy this 75" placeholder (`BUY_URL` in `src/lib.ts`).
 
 Scatter and matrix have an "Export PNG" button (html-to-image, rendered client-side).

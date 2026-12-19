@@ -45,11 +45,18 @@ export default function TierTable({ archetypes }: { archetypes: Archetype[] }) {
         ),
       }),
       col.accessor('meta_share', { header: 'Meta Share %', cell: (c) => pct(c.getValue()) }),
-      col.accessor('win_rate', {
+      col.accessor((r) => r.win_rate ?? undefined, {
+        id: 'win_rate',
+        sortUndefined: 'last',
         header: 'Win Rate',
         cell: (c) => <span className="tabular-nums">{winRateWithCi(c.row.original)}</span>,
       }),
-      col.accessor('ev', { header: 'Field-Weighted EV', cell: (c) => pct(c.getValue()) }),
+      col.accessor((r) => r.ev ?? undefined, {
+        id: 'ev',
+        sortUndefined: 'last',
+        header: 'Field-Weighted EV',
+        cell: (c) => pct(c.getValue()),
+      }),
       col.accessor('bad_matchups_45', {
         header: 'Bad Matchups (<45%)',
         cell: (c) => (

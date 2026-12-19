@@ -5,16 +5,17 @@ export interface Record3 {
   losses: number
   draws: number
   n: number
-  win_rate: number
-  ci_low: number
-  ci_high: number
+  win_rate: number | null
+  ci_low: number | null
+  ci_high: number | null
 }
 
 export interface CopyStat {
   n: number
-  win_rate: number
-  ci_low: number
-  ci_high: number
+  decks?: number
+  win_rate: number | null
+  ci_low: number | null
+  ci_high: number | null
 }
 
 export interface FlexSlot {
@@ -29,18 +30,37 @@ export interface CardEntry {
   image_uri?: string
 }
 
+export interface RepresentativeEvent {
+  name?: string
+  date?: string
+  source?: string
+  uri?: string | null
+}
+
+export interface RepresentativeList {
+  mainboard: CardEntry[]
+  sideboard: CardEntry[]
+  decklist_id?: number
+  player?: string | null
+  event?: RepresentativeEvent | null
+  mainboard_count?: number
+  sideboard_count?: number
+}
+
 export interface Archetype extends Record3 {
   id: string
   name: string
   color_identity: string
   meta_share: number
-  ev: number
+  deck_count?: number
+  ev: number | null
   bad_matchups_45: number
   bad_matchups_40: number
-  matchup_stdev: number
+  matchup_stdev: number | null
+  mirror_matches?: number
   matchups: Record<string, Record3>
   flex_slots: FlexSlot[]
-  representative_list: { mainboard: CardEntry[]; sideboard: CardEntry[] }
+  representative_list: RepresentativeList
 }
 
 export interface DatasetBlock {
