@@ -14,9 +14,8 @@ a later phase and is not in this repo yet.
   Pauper-legal rows.
 - Ingests Pauper tournaments from
   [fbettega/MTG_decklistcache](https://github.com/fbettega/MTG_decklistcache)
-  (GPL-3.0; fetched at runtime, never vendored or committed). MTGO, Melee and
-  TopDeck rows already present in that cache are used; there are no custom
-  scrapers.
+  (GPL-3.0; fetched at runtime, never vendored or committed). MTGO, Melee,
+  TopDeck and CardsRealm rows already present in that cache are used.
 - Parses both JSON casings (`Tournament/Decks/Mainboard/CardName` and
   `tournament/decks/mainboard/card_name`) into one typed shape
   (`src/ontheplay/models.py`).
@@ -78,10 +77,12 @@ ontheplay stats
 ```
 
 The cache repo is ~175 MB, so it is not cloned. `ingest-cache` makes one GitHub
-trees API call, selects the `Tournaments/{MTGO,MTGmelee,Topdeck}/YYYY/MM/DD/*.json`
-files whose names contain "pauper" inside the date window, downloads just those
-into `data/decklist-cache/` (git-ignored), then ingests them. Each file's
-declared format is still checked by the parser. The default window is the
+trees API call, selects the `Tournaments/{MTGO,MTGmelee,Topdeck,CardsRealm}/YYYY/MM/DD/*.json`
+files inside the date window, downloads just those into `data/decklist-cache/`
+(git-ignored), then ingests them. MTGO, Melee and TopDeck files are kept when
+the slug contains "pauper". CardsRealm files are kept even when the slug omits
+the format name, because some Pauper events use names such as
+`ritual-de-ter-a-...`. Each file's declared format is still checked by the parser. The default window is the
 trailing **30 days**, which is about 50 Pauper tournaments and ~1,100 decklists
 (a few MB), enough to exercise every code path. `--full-history` removes the
 bound. Set `GITHUB_TOKEN` to avoid unauthenticated API rate limits on repeated
@@ -95,7 +96,7 @@ unresolved card names and matches.
 ## Behavior notes
 
 - **Sources**: derived from the tournament URI host (`mtgo.com`, `melee.gg`,
-  `topdeck.gg`). Other sources in the cache (CardsRealm, Manatraders) are
+  `topdeck.gg`, `cardsrealm.com`). Other sources in the cache (Manatraders) are
   counted as "unsupported source" and skipped.
 - **Card names** are matched through `normalize_name` (case, diacritics,
   apostrophes, whitespace, `Fire/Ice` vs `Fire // Ice`, and single faces of
@@ -194,7 +195,8 @@ with at least that many players. `large_events` stays as an alias of the `"64"` 
 for existing consumers. A block with no qualifying events has empty `archetypes`.
 The UI selects "all" or a minimum size within the chosen window file.
 Source is a third filter. `ontheplay analyze` writes the all-source file plus
-`last_<N>d_mtgo.json` and `last_<N>d_paper.json`. Paper is Melee + TopDeck. Each
+`last_<N>d_mtgo.json` and `last_<N>d_paper.json`. Paper is Melee + TopDeck +
+CardsRealm. Each
 source file has the same `min_players_blocks`, so time window, player floor and
 source apply together. Separate files keep the default All download the same size
 as before instead of nesting every source × size slice in one JSON blob.
@@ -285,7 +287,9 @@ dump and cache JSON stay on the runner, and a check fails the job if anything ou
 commit is pushed with the default `GITHUB_TOKEN` and `[skip ci]`, so it does not
 retrigger workflows. After `analyze`, `ontheplay check-freshness` fails the job
 when the rebuilt newest event date is older than the committed analytics, so a
-missing scrape cache cannot publish a rebuild that drops later events. The scrape
+missing scrape cache cannot publish a rebuild that drops later events. If the
+stored newest event is older than the committed analytics, the job reloads those
+later events from the committed tournament pages before classify. The scrape
 step reads the `TOPDECK_API_KEY` repository secret; if it is missing, TopDeck is
 skipped and the job still publishes. No paid services are used. If the default
 branch is protected, allow `github-actions[bot]` to push to it.

@@ -34,8 +34,15 @@ _SOURCE_BY_HOST = (
     ("mtgo.com", "MTGO"),
     ("melee.gg", "MELEE"),
     ("topdeck.gg", "TOPDECK"),
+    ("cardsrealm.com", "CARDSREALM"),
 )
-_SOURCE_BY_DIR = {"mtgo": "MTGO", "mtgmelee": "MELEE", "melee": "MELEE", "topdeck": "TOPDECK"}
+_SOURCE_BY_DIR = {
+    "mtgo": "MTGO",
+    "mtgmelee": "MELEE",
+    "melee": "MELEE",
+    "topdeck": "TOPDECK",
+    "cardsrealm": "CARDSREALM",
+}
 
 
 class UnparseableFile(Exception):
@@ -43,7 +50,7 @@ class UnparseableFile(Exception):
 
 
 class UnsupportedSource(Exception):
-    """A valid cache item from a source outside MTGO/Melee/TopDeck."""
+    """A valid cache item from a source outside MTGO/Melee/TopDeck/CardsRealm."""
 
 
 def to_snake(key: str) -> str:

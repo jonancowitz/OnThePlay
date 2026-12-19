@@ -7,7 +7,7 @@ import type { EventIndexRow, EventsIndex, Filters } from '../types'
 function sourceMatch(eventSource: string, filter: Filters['source']) {
   if (filter === 'all') return true
   if (filter === 'mtgo') return eventSource === 'MTGO'
-  return eventSource === 'MELEE' || eventSource === 'TOPDECK'
+  return eventSource === 'MELEE' || eventSource === 'TOPDECK' || eventSource === 'CARDSREALM'
 }
 
 export default function Events({ filters, since, until }: { filters: Filters; since?: string; until?: string }) {

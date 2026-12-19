@@ -30,7 +30,7 @@ Conventions the UI relies on:
 ## Filters
 
 - Time window (Last 7 / 14 / 30 / 60 Days) chooses the file. Event Size is its own control, a minimum-players threshold in powers of two: `All`, `16+`, `32+`, `64+`, `128+`, `256+`. `All` renders the file's top-level `archetypes`; `N+` renders the block for that threshold from the same file, so changing the window changes the N+ data too. Blocks are looked up in `min_players_blocks["<N>"]`; for 64, `large_events` is used as a fallback if `min_players_blocks["64"]` is absent. A missing block, or one with no archetypes, shows an empty state. Unknown values in the URL (for example the old `window=post_ban`) fall back to Last 30 Days; `size=64plus` still works.
-- Source (All / MTGO / Paper) chooses the matching file (`dataFileFor()` in `src/lib.ts`). Paper is Melee + TopDeck. Time window, event size and source combine.
+- Source (All / MTGO / Paper) chooses the matching file (`dataFileFor()` in `src/lib.ts`). Paper is Melee + TopDeck + CardsRealm. Time window, event size and source combine.
 - Filters live in the URL hash query (`#/?window=last_60d&size=all&source=all`), so views are shareable.
 
 ## Routes (hash router, so it works on static hosting)

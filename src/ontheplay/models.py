@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-SOURCES = ("MTGO", "MELEE", "TOPDECK")
+SOURCES = ("MTGO", "MELEE", "TOPDECK", "CARDSREALM")
 
 
 @dataclass(frozen=True)

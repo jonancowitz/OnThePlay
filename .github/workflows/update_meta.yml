@@ -53,6 +53,21 @@ jobs:
           TOPDECK_API_KEY: ${{ secrets.TOPDECK_API_KEY }}
         run: ontheplay scrape
 
+      - name: Restore published events newer than the cache if the scrape cache is missing
+        run: |
+          python3 - <<'PY'
+          import json, sqlite3, os
+          committed = json.load(open("analytics/out/events.json"))
+          committed_until = (committed.get("window") or {}).get("until")
+          db = os.environ["ONTHEPLAY_DB"]
+          newest = sqlite3.connect(db).execute("SELECT MAX(date) FROM tournaments").fetchone()[0]
+          print(f"committed newest {committed_until}; stored newest {newest}")
+          open("/tmp/need_restore", "w").write("1" if committed_until and (not newest or newest < committed_until) else "0")
+          PY
+          if [ "$(cat /tmp/need_restore)" = "1" ]; then
+            ontheplay restore-published --since "$(python3 -c "import json; print(json.load(open('analytics/out/events.json'))['window']['since'])")"
+          fi
+
       - name: Classify decklists
         run: ontheplay classify
 

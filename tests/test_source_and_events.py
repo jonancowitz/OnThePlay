@@ -36,7 +36,7 @@ def arch(payload, slug):
     return next(a for a in payload["archetypes"] if a["id"] == slug)
 
 
-def test_paper_is_melee_plus_topdeck_and_mtgo_is_separate(ready):
+def test_paper_is_melee_plus_topdeck_and_cardsrealm_and_mtgo_is_separate(ready):
     conn, rules = ready
     all_src = build_preset(conn, rules, Preset("p", days=30), as_of=AS_OF, generated_at="t")
     mtgo = build_preset(
@@ -54,7 +54,7 @@ def test_paper_is_melee_plus_topdeck_and_mtgo_is_separate(ready):
     assert mtgo["total_decks"] != paper["total_decks"]
     # Paper representative lists come from Melee or TopDeck, never MTGO.
     for a in paper["archetypes"]:
-        assert a["representative_list"]["event"]["source"] in {"MELEE", "TOPDECK"}
+        assert a["representative_list"]["event"]["source"] in {"MELEE", "TOPDECK", "CARDSREALM"}
     for a in mtgo["archetypes"]:
         assert a["representative_list"]["event"]["source"] == "MTGO"
 
@@ -173,6 +173,8 @@ def test_event_export_keeps_full_75s_and_does_not_invent_pairings(ready, tmp_pat
 
     assert paired["has_pairings"] is True and paired["match_count"] > 0
     assert paired["pairing_note"] is None
+    assert paired["pairings"] and paired["pairings"][0]["player_a"]
+    assert len(paired["pairings"]) == paired["match_count"]
     assert paired["archetypes"]
     ana = next(p for p in paired["players"] if p["player"] == "Ana")
     assert ana["standing"] == 1

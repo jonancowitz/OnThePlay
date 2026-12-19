@@ -237,16 +237,25 @@ def export_events(
         )
 
         matches: list[MatchRow] = []
+        pairing_rows: list[dict[str, Any]] = []
         pairing_note = None
+        id_to_player = {p["decklist_id"]: p["player"] for p in players}
         if t["has_pairings"]:
-            matches = [
-                MatchRow(r[0], r[1], r[2], bool(r[3]))
-                for r in conn.execute(
-                    "SELECT player_a_deck_id, player_b_deck_id, winner_deck_id, is_draw "
-                    "FROM matches WHERE tournament_id = ?",
-                    (t["id"],),
+            for row in conn.execute(
+                "SELECT round_number, player_a_deck_id, player_b_deck_id, winner_deck_id, is_draw "
+                "FROM matches WHERE tournament_id = ? ORDER BY id",
+                (t["id"],),
+            ):
+                matches.append(MatchRow(row[1], row[2], row[3], bool(row[4])))
+                pairing_rows.append(
+                    {
+                        "round": row[0],
+                        "player_a": id_to_player.get(row[1]),
+                        "player_b": id_to_player.get(row[2]),
+                        "winner": id_to_player.get(row[3]) if row[3] else None,
+                        "is_draw": bool(row[4]),
+                    }
                 )
-            ]
         else:
             pairing_note = (
                 "This event published decklists without round pairings, "
@@ -275,6 +284,7 @@ def export_events(
             "uri": t["external_id"],
             "pairing_note": pairing_note,
             "match_count": len(matches),
+            "pairings": pairing_rows,
             "players": players,
             "archetypes": payload["archetypes"] if t["has_pairings"] else [],
         }

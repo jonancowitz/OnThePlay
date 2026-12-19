@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from datetime import date
 from pathlib import Path
@@ -259,6 +260,38 @@ def cmd_scrape(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_restore_published(args: argparse.Namespace) -> int:
+    from .published import restore_published_events
+
+    fmt = get_format(args.format)
+    since = date.fromisoformat(args.since) if args.since else None
+    until = date.fromisoformat(args.until) if args.until else None
+    written = restore_published_events(args.out, args.cache_dir, since=since, until=until)
+    print(f"wrote {written} published event files into {args.cache_dir}")
+    cache_dir = Path(args.cache_dir)
+    if not cache_dir.exists():
+        print(f"Restore directory {cache_dir} does not exist", file=sys.stderr)
+        return 2
+    conn = db.connect(args.db)
+    stats = ingest_directory(conn, cache_dir, fmt, since=since, until=until, skip_existing=True)
+    _print_stats(stats)
+    index = json.loads((Path(args.out) / "events.json").read_text(encoding="utf-8"))
+    updated = 0
+    for meta in index.get("events") or []:
+        uri = meta.get("uri")
+        if not uri:
+            continue
+        cur = conn.execute(
+            "UPDATE tournaments SET player_count = ? WHERE external_id = ? AND player_count < ?",
+            (meta.get("player_count") or 0, uri, meta.get("player_count") or 0),
+        )
+        updated += cur.rowcount
+    conn.commit()
+    print(f"restored player_count on {updated} tournaments")
+    conn.close()
+    return 0
+
+
 def cmd_check_freshness(args: argparse.Namespace) -> int:
     from .freshness import (
         newest_committed_event_date,
@@ -363,6 +396,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--since", help="earliest event date YYYY-MM-DD (default: newest stored event minus 3 days)")
     p.add_argument("--out-dir", default="data/direct-cache", help="where scraped JSON is written (git-ignored)")
     p.set_defaults(func=cmd_scrape)
+
+    p = sub.add_parser(
+        "restore-published",
+        help="reload published analytics events newer than the cache when the scrape cache is missing",
+    )
+    p.add_argument("--out", default="analytics/out", help="committed analytics directory")
+    p.add_argument("--cache-dir", default="data/published-restore", help="where restored JSON is written")
+    p.add_argument("--since", help="earliest event date YYYY-MM-DD")
+    p.add_argument("--until", help="latest event date YYYY-MM-DD")
+    p.set_defaults(func=cmd_restore_published)
 
     p = sub.add_parser(
         "check-freshness",

@@ -23,8 +23,8 @@ def test_file_accounting(ingested):
     assert stats.files_seen == 8
     assert stats.files_unparseable == 2  # truncated JSON + missing Decks
     assert stats.files_other_format == 1  # Modern
-    assert stats.files_unsupported_source == 1  # CardsRealm
-    assert stats.tournaments_ingested == 4
+    assert stats.files_unsupported_source == 0
+    assert stats.tournaments_ingested == 5
     assert {p.rsplit("/", 1)[-1] for p, _ in stats.errors} == {
         "truncated-pauper-challenge-2026-11-11.json",
         "no-decks-pauper-2026-11-11.json",
@@ -39,6 +39,7 @@ def test_tournaments_loaded_for_each_source(ingested):
         ("MTGO", "2026-11-12"),
         ("MELEE", "2026-11-14"),
         ("TOPDECK", "2026-11-15"),
+        ("CARDSREALM", "2026-11-16"),
     ]
     assert {r["format"] for r in rows} == {"pauper"}
 
@@ -63,8 +64,9 @@ def test_tournaments_with_rounds_have_pairings(ingested):
         "Pauper Challenge 4": 1,
         "Fixture Pauper Open": 1,
         "Fixture Pauper League Night": 1,
+        "Fixture Pauper Royale": 0,
     }
-    assert one(conn, "SELECT COUNT(*) FROM tournaments WHERE has_pairings = 0") == 1
+    assert one(conn, "SELECT COUNT(*) FROM tournaments WHERE has_pairings = 0") == 2
 
 
 def test_matches_resolve_decks_and_winners(ingested):

@@ -57,11 +57,11 @@ for _display, _names in FLEX_CARD_GROUPS:
     for _member in _member_keys:
         _FLEX_ALIAS_TO_GROUP[_member] = _group_key
 
-# UI source filter. Paper is Melee + TopDeck. `all` keeps every ingested source.
+# UI source filter. Paper is Melee + TopDeck + CardsRealm. `all` keeps every ingested source.
 SOURCE_FILTERS: dict[str, tuple[str, ...] | None] = {
     "all": None,
     "mtgo": ("MTGO",),
-    "paper": ("MELEE", "TOPDECK"),
+    "paper": ("MELEE", "TOPDECK", "CARDSREALM"),
 }
 SOURCE_FILE_SUFFIX = {"all": "", "mtgo": "_mtgo", "paper": "_paper"}
 
