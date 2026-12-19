@@ -19,9 +19,9 @@ jobs:
     timeout-minutes: 40
     env:
       ONTHEPLAY_DB: /tmp/ontheplay.sqlite
-      # The widest preset is last_60d, so 60 days is both the minimum needed and the
-      # most this job ever pulls (never --full-history).
-      WINDOW_DAYS: "60"
+      # last_60d needs a prior 60-day window for the trend, so this job pulls 120 days
+      # (never --full-history).
+      WINDOW_DAYS: "120"
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
@@ -34,7 +34,7 @@ jobs:
       - name: Seed Pauper-legal cards from Scryfall
         run: ontheplay seed-cards
 
-      - name: Fetch and ingest the 60-day cache window
+      - name: Fetch and ingest the 120-day cache window
         run: ontheplay ingest-cache --window-days "$WINDOW_DAYS"
 
       - name: Restore scraped events from earlier runs

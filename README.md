@@ -267,9 +267,11 @@ events set `has_pairings` false, leave `archetypes` empty, and include a
 
 `.github/workflows/update_meta.yml` runs daily (18:30 UTC, after the cache's ~17:00
 UTC refresh) and on manual `workflow_dispatch`. It seeds cards, ingests the trailing
-60-day window (the widest daily pull; never `--full-history`), runs `classify` and
+120-day window (so `last_60d` has a prior window for the trend; never `--full-history`),
+scrapes events newer than the cache, runs `classify` and
 `analyze`, and refreshes `last_7d.json`, `last_14d.json`, `last_30d.json` and
-`last_60d.json` (each with its `min_players_blocks`) plus `unclassified_report.json`.
+`last_60d.json` (each with its `min_players_blocks` and source splits) plus
+`unclassified_report.json` and tournament pages.
 Only `analytics/out/` is committed to the default branch. The SQLite file, Scryfall
 dump and cache JSON stay on the runner, and a check fails the job if anything outside
 `analytics/out/` changed. Runs that change only `generated_at` are discarded, and the
