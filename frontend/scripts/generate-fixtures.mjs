@@ -419,31 +419,45 @@ function isoDate(ms) {
   return new Date(ms).toISOString().slice(0, 10)
 }
 
-function block({ preset, seed, total, shareShift, pShift }, minPlayers) {
-  const archetypes = buildArchetypes({ seed, total, shareShift, pShift })
-  const decks = Math.round(total / 3.4)
+function block({ preset, seed, total, shareShift, pShift }, minPlayers, empty = false) {
+  const archetypes = empty ? [] : buildArchetypes({ seed, total, shareShift, pShift })
+  const decks = empty ? 0 : Math.round(total / 3.4)
   return {
     window: { since: isoDate(AS_OF - (WINDOW_DAYS[preset] - 1) * 86400000), until: isoDate(AS_OF), min_players: minPlayers },
-    tournaments: Math.max(1, Math.round(decks / (minPlayers ? 70 : 24))),
+    tournaments: empty ? 0 : Math.max(1, Math.round(decks / (minPlayers ? Math.min(minPlayers, 70) : 24))),
     total_decks: decks,
-    unclassified_share: r4(minPlayers ? 0.031 : 0.047),
+    unclassified_share: empty ? 0 : r4(minPlayers ? 0.031 : 0.047),
     archetypes,
   }
 }
 
-function build(p) {
-  const top = block(p, null)
-  const large = block(
+// Share of a window's matches played at events with at least N players, and how
+// strongly the field skews toward the large-event meta.
+const MIN_PLAYER_STEPS = { 16: [0.8, 0.3], 32: [0.55, 0.6], 64: [0.3, 1], 128: [0.14, 1.4], 256: [0.06, 1.8] }
+const MIN_BLOCK_MATCHES = 60
+
+function sizeBlock(p, minPlayers) {
+  const [fraction, skew] = MIN_PLAYER_STEPS[minPlayers]
+  const total = Math.round(p.total * fraction)
+  if (total < MIN_BLOCK_MATCHES) return block({ ...p, total: 0 }, minPlayers, true)
+  return block(
     {
       ...p,
-      seed: p.seed * 13,
-      total: Math.round(p.total * 0.3),
-      shareShift: p.shareShift.map((x, i) => x + LARGE_SHARE_SHIFT[i]),
-      pShift: p.pShift + 0.01,
+      seed: p.seed * (minPlayers === 64 ? 13 : minPlayers),
+      total,
+      shareShift: p.shareShift.map((x, i) => x + LARGE_SHARE_SHIFT[i] * skew),
+      pShift: p.pShift + 0.01 * skew,
     },
-    64,
+    minPlayers,
   )
-  return { format: 'pauper', preset: p.preset, generated_at: GENERATED_AT, ...top, large_events: large }
+}
+
+function build(p) {
+  const top = block(p, null)
+  const blocks = {}
+  for (const n of [16, 32, 64, 128, 256]) blocks[String(n)] = sizeBlock(p, n)
+  const out = { format: 'pauper', preset: p.preset, generated_at: GENERATED_AT, ...top, large_events: blocks['64'], min_players_blocks: blocks }
+  return out
 }
 
 mkdirSync(OUT, { recursive: true })

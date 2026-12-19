@@ -1,4 +1,5 @@
-import type { DatasetBlock, EventSize, Filters, PresetId, Source, TimeWindow } from '../types'
+import { minPlayersOf } from '../lib'
+import { MIN_PLAYER_STEPS, type DatasetBlock, type EventSize, type Filters, type PresetId, type Source, type TimeWindow } from '../types'
 
 interface Props {
   filters: Filters
@@ -42,7 +43,7 @@ function Segmented<T extends string>({
 }
 
 export default function FilterBar({ filters, setFilter, preset, generatedAt, block }: Props) {
-  const is64Plus = filters.size === '64plus'
+  const minPlayers = minPlayersOf(filters.size)
   return (
     <section aria-label="Filters" className="rounded-xl border border-line bg-panel/60 p-3">
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
@@ -58,12 +59,12 @@ export default function FilterBar({ filters, setFilter, preset, generatedAt, blo
           ]}
         />
         <Segmented<EventSize>
-          label="Event size"
+          label="Event size (min players)"
           value={filters.size}
           onChange={(v) => setFilter('size', v)}
           options={[
             { value: 'all', label: 'All' },
-            { value: '64plus', label: '64+' },
+            ...MIN_PLAYER_STEPS.map((n) => ({ value: `${n}plus` as EventSize, label: `${n}+` })),
           ]}
         />
         <Segmented<Source>
@@ -79,7 +80,7 @@ export default function FilterBar({ filters, setFilter, preset, generatedAt, blo
         <div className="ml-auto text-right text-xs text-dim">
           <div data-testid="dataset-label">
             Dataset: <code className="text-ink">{preset}.json</code>
-            {is64Plus && <span className="text-ink"> · large_events (64+)</span>}
+            {minPlayers && <span className="text-ink"> · {minPlayers}+ players</span>}
           </div>
           {block && (block.total_decks !== undefined || block.tournaments !== undefined) && (
             <div data-testid="dataset-counts">

@@ -1,5 +1,5 @@
 import { toPng } from 'html-to-image'
-import type { Filters, PresetId, Record3 } from './types'
+import type { DatasetBlock, EventSize, Filters, MinPlayers, PresetData, PresetId, Record3 } from './types'
 
 export const MIN_N = 15
 export const BUY_URL = 'https://example.com/buy-this-75'
@@ -10,6 +10,16 @@ export const winRateWithCi = (r: { win_rate: number; ci_low: number; ci_high: nu
   `${pct(r.win_rate)} ± ${pct((r.ci_high - r.ci_low) / 2)}`
 
 export const record = (r: Record3) => `${r.wins}-${r.losses}-${r.draws}`
+
+export function minPlayersOf(size: EventSize): MinPlayers | null {
+  return size === 'all' ? null : (Number(size.replace('plus', '')) as MinPlayers)
+}
+
+export function blockFor(data: PresetData, size: EventSize): DatasetBlock {
+  const min = minPlayersOf(size)
+  if (min === null) return data
+  return data.min_players_blocks?.[String(min)] ?? (min === 64 ? data.large_events : null) ?? {}
+}
 
 export function presetFor(f: Filters): PresetId {
   return f.window

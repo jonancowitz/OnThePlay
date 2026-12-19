@@ -56,6 +56,7 @@ export interface PresetData extends DatasetBlock {
   preset: PresetId
   generated_at: string
   large_events?: DatasetBlock | null
+  min_players_blocks?: Partial<Record<string, DatasetBlock | null>>
 }
 
 export interface View {
@@ -66,7 +67,9 @@ export interface View {
 }
 
 export type TimeWindow = 'last_7d' | 'last_14d' | 'last_30d' | 'last_60d'
-export type EventSize = 'all' | '64plus'
+export const MIN_PLAYER_STEPS = [16, 32, 64, 128, 256] as const
+export type MinPlayers = (typeof MIN_PLAYER_STEPS)[number]
+export type EventSize = 'all' | `${MinPlayers}plus`
 export type Source = 'all' | 'mtgo' | 'paper'
 
 export interface Filters {
