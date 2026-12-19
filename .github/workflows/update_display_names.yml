@@ -36,6 +36,19 @@ jobs:
       - name: Fetch and ingest the 60-day cache window
         run: ontheplay ingest-cache --window-days 60
 
+      - name: Restore scraped events from earlier runs
+        uses: actions/cache@v4
+        with:
+          path: data/direct-cache
+          key: direct-cache-${{ github.run_id }}
+          restore-keys: direct-cache-
+
+      - name: Scrape events newer than the cache (MTGO, Melee; TopDeck needs a key)
+        # A site that blocks the runner is reported and skipped; the daily job still
+        # publishes from the cache either way.
+        continue-on-error: true
+        run: ontheplay scrape
+
       - name: Classify decklists with the existing rules
         run: ontheplay classify --report "$RUNNER_TEMP/unclassified_report.json"
 
