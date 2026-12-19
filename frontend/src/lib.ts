@@ -1,5 +1,5 @@
 import { toPng } from 'html-to-image'
-import type { DatasetBlock, EventSize, Filters, MinPlayers, PresetData, PresetId, Record3, Source } from './types'
+import type { Archetype, DatasetBlock, EventSize, Filters, MinPlayers, PresetData, PresetId, Record3, Source } from './types'
 
 export const MIN_N = 15
 export const BUY_URL = 'https://example.com/buy-this-75'
@@ -15,6 +15,57 @@ export const hasRate = <T extends Rated>(r: T): r is T & { win_rate: number; ci_
   r.win_rate !== null && r.ci_low !== null && r.ci_high !== null
 
 export const winRateWithCi = (r: Rated) => (hasRate(r) ? `${pct(r.win_rate)} ± ${pct((r.ci_high - r.ci_low) / 2)}` : NA)
+
+export const NOTABLE_GOOD = 0.55
+export const NOTABLE_BAD = 0.45
+
+export function wilsonInterval(successes: number, n: number, z = 1.96): { low: number; high: number } | null {
+  if (n <= 0) return null
+  const p = successes / n
+  const z2 = z * z
+  const denom = 1 + z2 / n
+  const center = (p + z2 / (2 * n)) / denom
+  const margin = (z * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))) / denom
+  return { low: Math.max(0, center - margin), high: Math.min(1, center + margin) }
+}
+
+export type Representation = 'over' | 'under'
+
+export interface RepresentationFlag {
+  kind: Representation
+  observed: number
+  expected: number
+  games: number
+  fieldGames: number
+}
+
+export function matchupFieldGames(archetype: Archetype): number {
+  return Object.entries(archetype.matchups).reduce((sum, [oid, m]) => (oid === archetype.id ? sum : sum + m.n), 0)
+}
+
+export function representationFlag(
+  archetype: Archetype,
+  opponent: Archetype | undefined,
+  matchup: Record3,
+): RepresentationFlag | null {
+  if (!opponent || matchup.n < MIN_N || !hasRate(matchup)) return null
+  if (matchup.win_rate < NOTABLE_GOOD && matchup.win_rate > NOTABLE_BAD) return null
+  const fieldGames = matchupFieldGames(archetype)
+  if (fieldGames < MIN_N) return null
+  const expected = opponent.meta_share
+  if (expected === null || expected === undefined) return null
+  const interval = wilsonInterval(matchup.n, fieldGames)
+  if (!interval) return null
+  const observed = matchup.n / fieldGames
+  if (interval.high < expected) return { kind: 'under', observed, expected, games: matchup.n, fieldGames }
+  if (interval.low > expected) return { kind: 'over', observed, expected, games: matchup.n, fieldGames }
+  return null
+}
+
+export function representationLabel(flag: RepresentationFlag): string {
+  const side = flag.kind === 'over' ? 'Over-represented' : 'Under-represented'
+  return `${side}: ${pct(flag.observed)} of games vs ${pct(flag.expected)} meta share`
+}
 
 export const record = (r: Record3) => `${r.wins}-${r.losses}-${r.draws}`
 
@@ -44,6 +95,13 @@ export function sourceLabel(source: string): string {
   if (source === 'MELEE') return 'Melee'
   if (source === 'TOPDECK') return 'TopDeck'
   return source
+}
+
+export function sourceMatch(eventSource: string | null | undefined, filter: Source): boolean {
+  if (filter === 'all') return true
+  if (!eventSource) return false
+  if (filter === 'mtgo') return eventSource === 'MTGO'
+  return eventSource === 'MELEE' || eventSource === 'TOPDECK'
 }
 
 export function trendLabel(delta: number | null | undefined): string {

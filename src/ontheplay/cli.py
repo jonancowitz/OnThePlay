@@ -184,7 +184,7 @@ def cmd_analyze(args: argparse.Namespace) -> int:
     for path in paths:
         print(f"wrote {path}")
     event_paths = export_events(conn, rules, args.out, as_of=as_of)
-    print(f"wrote {len(event_paths) - 2} event files, events.json and card_images.json")
+    print(f"wrote {len(event_paths) - 3} event files, events.json, appearances.json and card_images.json")
     conn.close()
     return 0
 

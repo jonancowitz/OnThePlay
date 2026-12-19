@@ -3,6 +3,10 @@
 Each event page needs every player's real 75, standing or record when stored,
 and a matchup matrix built only from that event's pairings. List-only events
 keep the 75s and say that pairings were not published. Pairings are never invented.
+
+`appearances.json` is a compact index of those same stored results, grouped by
+archetype, so a deck page can list every recent finish without downloading
+every 75. Missing standings, records, or player counts stay null.
 """
 
 from __future__ import annotations
@@ -38,6 +42,106 @@ def _record_label(wins, losses, draws) -> str | None:
     if wins is None and losses is None and draws is None:
         return None
     return f"{wins or 0}-{losses or 0}-{draws or 0}"
+
+
+def _sort_appearances(rows: list[dict[str, Any]]) -> None:
+    rows.sort(
+        key=lambda row: (
+            row["standing"] is None,
+            row["standing"] if row["standing"] is not None else 10**9,
+            (row["player"] or "").casefold(),
+            row["decklist_id"] or 0,
+        )
+    )
+    rows.sort(key=lambda row: (row["date"] or "", row["event_id"] or 0), reverse=True)
+
+
+def appearance_from_player(event: dict[str, Any], player: dict[str, Any]) -> dict[str, Any] | None:
+    """One stored result. Unclassified lists are omitted; missing fields stay null."""
+    slug = player.get("archetype_id")
+    if not slug:
+        return None
+    return {
+        "decklist_id": player.get("decklist_id"),
+        "player": player.get("player"),
+        "standing": player.get("standing"),
+        "wins": player.get("wins"),
+        "losses": player.get("losses"),
+        "draws": player.get("draws"),
+        "record": player.get("record"),
+        "event_id": event.get("id"),
+        "event_name": event.get("name"),
+        "date": event.get("date"),
+        "source": event.get("source"),
+        "player_count": event.get("player_count"),
+        "has_pairings": bool(event.get("has_pairings")),
+        "uri": event.get("uri"),
+    }
+
+
+def build_appearances_index(
+    events: list[tuple[dict[str, Any], list[dict[str, Any]]]],
+    *,
+    format_key: str,
+    generated_at: str,
+    window: dict[str, Any],
+) -> dict[str, Any]:
+    by_archetype: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    missing_standing = 0
+    missing_record = 0
+    missing_player_count = 0
+    classified = 0
+    for event, players in events:
+        for player in players:
+            row = appearance_from_player(event, player)
+            if row is None:
+                continue
+            classified += 1
+            if row["standing"] is None:
+                missing_standing += 1
+            if row["record"] is None:
+                missing_record += 1
+            if row["player_count"] is None:
+                missing_player_count += 1
+            by_archetype[str(player.get("archetype_id"))].append(row)
+    for rows in by_archetype.values():
+        _sort_appearances(rows)
+    return {
+        "format": format_key,
+        "generated_at": generated_at,
+        "window": window,
+        "classified_appearances": classified,
+        "missing_standing": missing_standing,
+        "missing_record": missing_record,
+        "missing_player_count": missing_player_count,
+        "by_archetype": dict(sorted(by_archetype.items())),
+    }
+
+
+def write_appearances_from_dir(
+    out_dir: str | Path,
+    *,
+    format_key: str | None = None,
+    generated_at: str | None = None,
+    window: dict[str, Any] | None = None,
+) -> Path:
+    """Rebuild appearances.json from already-exported event files. Does not invent results."""
+    import json
+
+    out = Path(out_dir)
+    index = json.loads((out / "events.json").read_text(encoding="utf-8"))
+    events: list[tuple[dict[str, Any], list[dict[str, Any]]]] = []
+    for meta in index.get("events", []):
+        path = out / "events" / f"{meta['id']}.json"
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        events.append((doc, doc.get("players") or []))
+    payload = build_appearances_index(
+        events,
+        format_key=format_key or index.get("format") or "pauper",
+        generated_at=generated_at or index.get("generated_at") or "",
+        window=window or index.get("window") or {},
+    )
+    return write_json(out / "appearances.json", payload, compact=True)
 
 
 def export_events(
@@ -196,6 +300,14 @@ def export_events(
         "events": index_rows,
     }
     written.append(write_json(Path(out_dir) / "events.json", index, compact=True))
+    written.append(
+        write_appearances_from_dir(
+            out_dir,
+            format_key=format_key,
+            generated_at=generated_at,
+            window=index["window"],
+        )
+    )
 
     images = {
         r["name"]: r["image_uri"] or ""

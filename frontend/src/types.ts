@@ -133,6 +133,36 @@ export interface EventPlayer {
   sideboard_count: number
 }
 
+export interface Appearance {
+  decklist_id: number
+  player: string | null
+  standing: number | null
+  wins: number | null
+  losses: number | null
+  draws: number | null
+  record: string | null
+  event_id: number
+  event_name: string | null
+  date: string | null
+  source: string | null
+  player_count: number | null
+  has_pairings: boolean
+  uri?: string | null
+}
+
+export interface AppearancesIndex {
+  format: string
+  generated_at: string
+  window: { since: string; until: string; days: number }
+  classified_appearances: number
+  missing_standing: number
+  missing_record: number
+  missing_player_count: number
+  by_archetype: Record<string, Appearance[]>
+}
+
+export type PlacementFilter = 'all' | 'win' | 'top4' | 'top8' | 'top16' | 'top32' | 'unpublished'
+
 export interface EventDetailData {
   id: number
   name: string

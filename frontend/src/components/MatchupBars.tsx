@@ -6,6 +6,7 @@ export interface BarRow extends Record3 {
   id: string
   name: string
   value: number
+  designation?: string
 }
 
 function Body({ active, payload }: TooltipContentProps) {
@@ -17,6 +18,7 @@ function Body({ active, payload }: TooltipContentProps) {
       <div>{winRateWithCi(r)}</div>
       <div>W-L-D {record(r)} (n = {r.n})</div>
       <div>CI {pct(r.ci_low)} to {pct(r.ci_high)}</div>
+      {r.designation && <div className="mt-1 text-warn">{r.designation}</div>}
     </div>
   )
 }

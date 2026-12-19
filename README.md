@@ -266,7 +266,9 @@ decklist id. `name` / `quantity` / `image_uri` keep their shape; `player`, `even
 file has every player's real mainboard and sideboard, standing or record when
 stored, and a matchup matrix built only from that event's pairings. List-only
 events set `has_pairings` false, leave `archetypes` empty, and include a
-`pairing_note`. Pairings are never invented.
+`pairing_note`. Pairings are never invented. `analyze` also writes
+`analytics/out/appearances.json`, a compact index of those stored results
+grouped by archetype. Missing standings, records, and player counts stay null.
 
 ## Phase 4: daily meta update
 
