@@ -101,10 +101,11 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
 
   const byName = new Map(points.map((p) => [p.name, p]))
   const hovered = points.find((p) => p.id === hoverId)
-  const ys = points.map((p) => p.y)
-  const yMin = Math.floor(Math.min(...ys, 45) / 5) * 5 - 5
-  const yMax = Math.ceil(Math.max(...ys, 55) / 5) * 5 + 5
-  const yTicks = Array.from({ length: (yMax - yMin) / 5 + 1 }, (_, i) => yMin + i * 5)
+  const yLows = points.flatMap((p) => [p.y, p.y - p.err[0]])
+  const yMin = Math.max(0, Math.floor(Math.min(...yLows, 45) / 5) * 5 - 5)
+  const yMax = 103
+  const yTickMax = 100
+  const yTicks = Array.from({ length: (yTickMax - yMin) / 5 + 1 }, (_, i) => yMin + i * 5)
   const xMax = Math.ceil(Math.max(...points.map((p) => p.x)) + 2)
   const xMid = avgShare * 100
 
