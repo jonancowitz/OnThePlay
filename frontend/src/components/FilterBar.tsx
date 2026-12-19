@@ -88,6 +88,7 @@ export default function FilterBar({ filters, setFilter, file, generatedAt, block
               {block.total_decks !== undefined && block.tournaments !== undefined && ' · '}
               {block.tournaments !== undefined && `${block.tournaments.toLocaleString()} ${block.tournaments === 1 ? 'event' : 'events'}`}
               {block.window?.since && block.window.until && ` · ${block.window.since} to ${block.window.until}`}
+              {block.unclassified_share !== undefined && ` · ${(block.unclassified_share * 100).toFixed(1)}% unclassified`}
             </div>
           )}
           {generatedAt && <div>Generated {new Date(generatedAt).toLocaleString()}</div>}

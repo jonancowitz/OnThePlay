@@ -41,7 +41,7 @@ export default function Panel({ title, subtitle, exportName, children, actions }
               type="button"
               onClick={onExport}
               disabled={busy}
-              className="rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent disabled:opacity-50"
+              className="whitespace-nowrap rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent disabled:opacity-50"
             >
               {busy ? 'Exporting…' : 'Export PNG'}
             </button>
@@ -49,7 +49,7 @@ export default function Panel({ title, subtitle, exportName, children, actions }
         </div>
       </div>
       {err && <p role="alert" className="mb-2 text-xs text-bad">{err}</p>}
-      <div ref={ref} className="bg-panel p-1">
+      <div ref={ref} className="overflow-visible bg-panel p-1">
         {exportName && <div className="mb-2 px-1 text-sm font-semibold">{title} <span className="font-normal text-dim">· OnThePlay Pauper</span></div>}
         {children}
       </div>

@@ -30,7 +30,7 @@ export default function MatchupBars({ rows, tone, testId }: { rows: BarRow[]; to
         <BarChart data={rows} layout="vertical" margin={{ top: 4, right: 36, bottom: 4, left: 8 }}>
           <CartesianGrid stroke="#263049" strokeDasharray="3 3" horizontal={false} />
           <XAxis type="number" domain={[0, 100]} tickFormatter={(v: number) => `${v}%`} stroke="#93a0ba" fontSize={11} />
-          <YAxis type="category" dataKey="name" width={130} stroke="#93a0ba" fontSize={12} tickLine={false} />
+          <YAxis type="category" dataKey="name" width={168} stroke="#93a0ba" fontSize={11} tickLine={false} />
           <ReferenceLine x={50} stroke="#93a0ba" strokeDasharray="4 4" />
           <Tooltip content={Body} cursor={{ fill: 'rgb(255 255 255 / 0.04)' }} isAnimationActive={false} />
           <Bar dataKey="value" isAnimationActive={false} radius={[0, 4, 4, 0]} label={{ position: 'right', fill: '#e6ebf5', fontSize: 11, formatter: (v: unknown) => `${Number(v).toFixed(1)}%` }}>

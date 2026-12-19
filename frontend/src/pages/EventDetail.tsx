@@ -4,6 +4,9 @@ import DeckList from '../components/DeckList'
 import MatchupMatrix from '../components/MatchupMatrix'
 import Panel from '../components/Panel'
 import { useDisplayNames } from '../displayNames'
+import PlayerSearch, { matchesPlayer } from '../features/player-search'
+import { uniqueDisplayNames } from '../features/unique-display-names'
+import { sourceLabel } from '../lib'
 import type { CardEntry, EventDetailData, EventPlayer } from '../types'
 
 function withImages(cards: CardEntry[], images: Record<string, string>): CardEntry[] {
@@ -43,6 +46,7 @@ export default function EventDetail() {
   const [error, setError] = useState<string | null>(null)
   const [openId, setOpenId] = useState<number | null>(null)
   const [expandAll, setExpandAll] = useState(false)
+  const [playerQuery, setPlayerQuery] = useState('')
 
   useEffect(() => {
     setExpandAll(false)
@@ -51,9 +55,14 @@ export default function EventDetail() {
     setError(null)
     const ctrl = new AbortController()
     Promise.all([
-      fetch(`${import.meta.env.BASE_URL}data/events/${id}.json`, { signal: ctrl.signal }).then((r) => {
+      fetch(`${import.meta.env.BASE_URL}data/events/${id}.json`, { signal: ctrl.signal }).then(async (r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`)
-        return r.json() as Promise<EventDetailData>
+        const text = await r.text()
+        try {
+          return JSON.parse(text) as EventDetailData
+        } catch {
+          throw new Error('This event is not in the published data')
+        }
       }),
       fetch(`${import.meta.env.BASE_URL}data/card_images.json`, { signal: ctrl.signal })
         .then((r) => (r.ok ? (r.json() as Promise<Record<string, string>>) : {}))
@@ -71,11 +80,22 @@ export default function EventDetail() {
   }, [id])
 
   const archetypes = useMemo(() => {
-    return (event?.archetypes ?? []).map((a) => {
-      const named = labels[a.id]
-      return named && named.label !== a.name ? { ...a, name: named.label, rule_name: a.name } : a
-    })
+    return uniqueDisplayNames(
+      (event?.archetypes ?? []).map((a) => {
+        const named = labels[a.id]
+        return named && named.label !== a.name ? { ...a, name: named.label, rule_name: a.name } : a
+      }),
+    )
   }, [event, labels])
+
+  const visiblePlayers = useMemo(() => {
+    return (event?.players ?? [])
+      .map((p) => ({
+        ...p,
+        archetype: (p.archetype_id && labels[p.archetype_id]?.label) || p.archetype,
+      }))
+      .filter((p) => matchesPlayer(p, playerQuery))
+  }, [event, labels, playerQuery])
 
   if (error) {
     return (
@@ -99,7 +119,7 @@ export default function EventDetail() {
           {event.name}
         </h2>
         <p className="mt-1 text-sm text-dim" data-testid="event-meta">
-          {event.date} · {event.source} · {event.player_count} players · {event.players.length} lists
+          {event.date} · {sourceLabel(event.source)} · {event.player_count} players · {event.players.length} lists
           {event.uri ? (
             <>
               {' · '}
@@ -114,7 +134,7 @@ export default function EventDetail() {
       {event.has_pairings ? (
         <Panel
           title="Event matchup matrix"
-          subtitle="Win rates from this event's published pairings only. Mirrors are marked and excluded from the other cells."
+          subtitle="Win rates from this event's published pairings only. Mirrors are marked and excluded from the other cells. Cells with fewer than 3 games are hatched."
           exportName={`onetheplay-event-${event.id}-matrix`}
         >
           {archetypes.length > 0 ? (
@@ -133,23 +153,24 @@ export default function EventDetail() {
         title="Player 75s"
         subtitle="Each list is the deck that player registered. Standing and record are shown when the event published them."
         actions={
-          <button
-            type="button"
-            className="rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs"
-            onClick={() => setExpandAll((v) => !v)}
-          >
-            {expandAll ? 'Collapse lists' : 'Show every 75'}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <PlayerSearch query={playerQuery} onChange={setPlayerQuery} />
+            <button
+              type="button"
+              className="rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs"
+              onClick={() => setExpandAll((v) => !v)}
+            >
+              {expandAll ? 'Collapse lists' : 'Show every 75'}
+            </button>
+          </div>
         }
       >
         <div className="flex flex-col gap-2" data-testid="event-players">
-          {event.players.map((p) => (
+          {visiblePlayers.length === 0 && <p className="text-sm text-dim">No players match this search.</p>}
+          {visiblePlayers.map((p) => (
             <PlayerList
               key={p.decklist_id}
-              player={{
-                ...p,
-                archetype: (p.archetype_id && labels[p.archetype_id]?.label) || p.archetype,
-              }}
+              player={p}
               images={images}
               open={expandAll || openId === p.decklist_id}
               onToggle={() => setOpenId((cur) => (cur === p.decklist_id ? null : p.decklist_id))}

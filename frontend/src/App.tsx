@@ -1,6 +1,8 @@
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import EmptyState from './components/EmptyState'
 import FilterBar from './components/FilterBar'
+import CopyViewLink from './features/copy-view-link'
+import { useWindowShortcuts } from './features/window-shortcuts'
 import Matchups from './pages/Matchups'
 import Overview from './pages/Overview'
 import ArchetypeDetail from './pages/ArchetypeDetail'
@@ -18,6 +20,7 @@ export default function App() {
   const { data, view, error, loading, file } = usePresetData(filters)
   const { search, pathname } = useLocation()
   const eventRoute = pathname.startsWith('/event')
+  useWindowShortcuts((window) => setFilter('window', window))
 
   return (
     <div className="mx-auto flex min-h-screen max-w-[1760px] flex-col gap-5 px-4 py-5">
@@ -28,17 +31,20 @@ export default function App() {
           </h1>
           <span className="rounded bg-panel-2 px-2 py-0.5 text-xs uppercase tracking-wider text-dim">Pauper</span>
         </div>
-        <nav className="flex gap-1" aria-label="Primary">
-          <NavLink to={{ pathname: '/', search }} end className={navCls}>
-            Overview
-          </NavLink>
-          <NavLink to={{ pathname: '/matchups', search }} className={navCls}>
-            Matchup matrix
-          </NavLink>
-          <NavLink to={{ pathname: '/events', search }} className={navCls}>
-            Tournaments
-          </NavLink>
-        </nav>
+        <div className="flex flex-wrap items-center gap-2">
+          <nav className="flex gap-1" aria-label="Primary">
+            <NavLink to={{ pathname: '/', search }} end className={navCls}>
+              Overview
+            </NavLink>
+            <NavLink to={{ pathname: '/matchups', search }} className={navCls}>
+              Matchup matrix
+            </NavLink>
+            <NavLink to={{ pathname: '/events', search }} className={navCls}>
+              Tournaments
+            </NavLink>
+          </nav>
+          <CopyViewLink />
+        </div>
       </header>
 
       <FilterBar filters={filters} setFilter={setFilter} file={file} generatedAt={data?.generated_at} block={view?.block} />
@@ -51,7 +57,7 @@ export default function App() {
       {loading && !eventRoute && <div className="p-8 text-center text-dim">Loading {file}…</div>}
 
       {view && view.archetypes.length === 0 && !eventRoute && pathname !== '/events' && (
-        <EmptyState size={view.size} file={file} source={filters.source} />
+        <EmptyState size={view.size} file={file} source={filters.source} setFilter={setFilter} />
       )}
 
       <Routes>

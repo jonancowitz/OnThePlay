@@ -40,7 +40,7 @@ Conventions the UI relies on:
 
 **Display names.** `public/data/display_names.json` is a copy of `analytics/names/display_names.json` (the weekly Melee deck-title vote, keyed by archetype slug, copied by `npm run sync-data`). When a slug has a non-empty `display_label` it replaces the rule name everywhere (scatter, tier table, matrix, drill-down, exports); otherwise the rule name from the window file is kept. The labels come from one fixed 60-day, all-events vote, so a deck's name never changes with the time window or event size. The drill-down notes the underlying rule name when the label differs.
 
-Scatter and matrix have an "Export PNG" button (html-to-image, rendered client-side).
+Scatter and matrix have an "Export PNG" button (html-to-image, rendered client-side). Extra overview tools (deck search, color filter, copy link, window keys 1–4, tournament finder, player search) live under `src/features/` so each one can be removed on its own.
 
 Tier is derived client-side from field-weighted EV: T1 >= 52%, T2 >= 50%, T3 >= 47%, otherwise T4.
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { minPlayersOf } from '../lib'
+import TournamentFinder, { filterAndSortEvents, useTournamentFinder } from '../features/tournament-finder'
+import { minPlayersOf, sourceLabel } from '../lib'
 import type { EventIndexRow, EventsIndex, Filters } from '../types'
 
 function sourceMatch(eventSource: string, filter: Filters['source']) {
@@ -13,6 +14,7 @@ export default function Events({ filters, since, until }: { filters: Filters; si
   const { search } = useLocation()
   const [index, setIndex] = useState<EventsIndex | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const { query, pairings, sort, setQuery, setPairings, setSort } = useTournamentFinder()
 
   useEffect(() => {
     const ctrl = new AbortController()
@@ -31,14 +33,15 @@ export default function Events({ filters, since, until }: { filters: Filters; si
   const minPlayers = minPlayersOf(filters.size)
   const rows = useMemo(() => {
     const events = index?.events ?? []
-    return events.filter((e: EventIndexRow) => {
+    const matched = events.filter((e: EventIndexRow) => {
       if (since && e.date < since) return false
       if (until && e.date > until) return false
       if (!sourceMatch(e.source, filters.source)) return false
       if (minPlayers && e.player_count < minPlayers) return false
       return true
     })
-  }, [index, since, until, filters.source, minPlayers])
+    return filterAndSortEvents(matched, query, pairings, sort)
+  }, [index, since, until, filters.source, minPlayers, query, pairings, sort])
 
   if (error) {
     return (
@@ -56,6 +59,14 @@ export default function Events({ filters, since, until }: { filters: Filters; si
         Open an event to see every player&apos;s full 75. Events with pairings also show that event&apos;s matchup matrix.
         The list follows the current time window, source, and player floor.
       </p>
+      <TournamentFinder
+        query={query}
+        pairings={pairings}
+        sort={sort}
+        onQuery={setQuery}
+        onPairings={setPairings}
+        onSort={setSort}
+      />
       <p className="mt-2 text-xs text-dim" data-testid="event-count">
         {rows.length.toLocaleString()} {rows.length === 1 ? 'event' : 'events'}
       </p>
@@ -79,7 +90,7 @@ export default function Events({ filters, since, until }: { filters: Filters; si
                     {e.name}
                   </Link>
                 </td>
-                <td className="px-3 py-2">{e.source === 'MELEE' ? 'Melee' : e.source === 'TOPDECK' ? 'TopDeck' : e.source}</td>
+                <td className="px-3 py-2">{sourceLabel(e.source)}</td>
                 <td className="px-3 py-2 tabular-nums">{e.player_count}</td>
                 <td className="px-3 py-2">{e.has_pairings ? 'Yes' : 'Lists only'}</td>
               </tr>

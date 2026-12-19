@@ -30,11 +30,16 @@ body {
 .hatch {
   background-image: repeating-linear-gradient(
     135deg,
-    rgb(255 255 255 / 0.16) 0,
-    rgb(255 255 255 / 0.16) 2px,
+    rgb(255 255 255 / 0.28) 0,
+    rgb(255 255 255 / 0.28) 2px,
     transparent 2px,
     transparent 6px
   );
+}
+
+.hatch-low {
+  color: #f4f7fd;
+  text-shadow: 0 1px 1px rgb(10 14 22 / 0.85);
 }
 
 /* Flex-slot low-sample cells keep the hatch, without fading the win rate or interval. */

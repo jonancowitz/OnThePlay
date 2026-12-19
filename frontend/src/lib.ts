@@ -40,6 +40,12 @@ export function paperOrMtgo(source: string): Source {
   return source === 'MTGO' ? 'mtgo' : 'paper'
 }
 
+export function sourceLabel(source: string): string {
+  if (source === 'MELEE') return 'Melee'
+  if (source === 'TOPDECK') return 'TopDeck'
+  return source
+}
+
 export function trendLabel(delta: number | null | undefined): string {
   if (delta === null || delta === undefined) return NA
   const pts = delta * 100
@@ -71,12 +77,28 @@ export function cellColor(winRate: number | null): string {
 }
 
 export async function exportPng(node: HTMLElement, filename: string) {
-  const dataUrl = await toPng(node, {
-    backgroundColor: '#0a0e16',
-    pixelRatio: 2,
-    cacheBust: true,
-    filter: (el) => !(el instanceof HTMLElement && el.dataset.noexport !== undefined),
-  })
+  const scrollers = [...node.querySelectorAll<HTMLElement>('*')].filter((el) => el.scrollWidth > el.clientWidth + 1)
+  const previous = scrollers.map((el) => ({ el, overflow: el.style.overflow, width: el.style.width }))
+  for (const el of scrollers) {
+    el.style.overflow = 'visible'
+    el.style.width = `${el.scrollWidth}px`
+  }
+  let dataUrl: string
+  try {
+    dataUrl = await toPng(node, {
+      backgroundColor: '#0a0e16',
+      pixelRatio: 2,
+      cacheBust: true,
+      width: Math.max(node.scrollWidth, node.clientWidth),
+      height: Math.max(node.scrollHeight, node.clientHeight),
+      filter: (el) => !(el instanceof HTMLElement && el.dataset.noexport !== undefined),
+    })
+  } finally {
+    for (const item of previous) {
+      item.el.style.overflow = item.overflow
+      item.el.style.width = item.width
+    }
+  }
   const a = document.createElement('a')
   a.href = dataUrl
   a.download = filename
