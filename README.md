@@ -236,21 +236,24 @@ of `.decklist-title` is kept, never the HTML), and commits `analytics/names/` on
 
 How a title becomes a label:
 
-1. A title is kept only if it parses to a color word plus a family word
+1. A title is kept only if it has a color word plus at least one other word
    (`src/ontheplay/lexicon.py`). Color words are the ten guilds, five shards, five
-   wedges, five monos (`Mono-Blue`, `Mono Blue`) and `Ruby` (= red). Color-only titles
-   are dropped, a color word is required, and `non` before a family word rejects that
-   family. Family words point at cards: Wildfire is Cleansing Wildfire, Affinity is a
-   hardcoded list of Pauper cards with "affinity for artifacts", Storm is a small
-   card set, and Weenie only confirms the `white-weenie` rule.
+   wedges, five monos (`Mono-Blue`, `Mono Blue`) and `Ruby` (= red). The other word can
+   be anything, so a registered title like "Golgari Gardens" counts. Color-only titles
+   ("Golgari") and titles with no color word are dropped, and a title whose only extra
+   word is a `non`-negated family is dropped. A known family word still has to fit the
+   cluster's cards: Wildfire is Cleansing Wildfire, Affinity is a hardcoded list of
+   Pauper cards with "affinity for artifacts", Storm is a small card set, and Weenie
+   only confirms the `white-weenie` rule. A `non` before a family word rejects the
+   title in any cluster that plays that family.
 2. The title must fit the cluster the rules already put the deck in. Colors named in
    the title must be played by the cluster (a color on at least 25% of its decks'
    non-hybrid mana symbols or lands); a missing color rejects, an extra cluster color
-   only warns. The family's cards must be in at least half the cluster's decks.
+   only warns. A known family word's cards must be in at least half the cluster's decks.
 3. Votes are counted only inside rule-assigned clusters; Unclassified decks are never
    named. The modal parsed title needs at least 3 decks and a clear lead, and must
    lead two consecutive weeks (ISO weeks, so a same-week rerun does not advance it)
-   before it replaces the rule name as `display_label`. Otherwise the rule name stays.
+   before it replaces the rule name as `display_label`. The rule name is only the fallback.
 4. A failed fetch keeps that archetype's previous entry. Labels use the fixed 60-day
    all-events set, so they do not change with the UI's window or player floor.
 

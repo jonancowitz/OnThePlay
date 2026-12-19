@@ -58,7 +58,6 @@ def test_color_plus_family_parses(title, colors, families):
         ("Selesnya", "color_only"),
         ("Izzet", "color_only"),
         ("Mono-Green", "color_only"),
-        ("Mono-Red Aggro", "unknown_family"),
         ("Faeries", "no_color"),
         ("W-U-B-R-G Wildfire", "no_color"),
         ("Dimir non Affinity", "negated_family"),
@@ -70,9 +69,33 @@ def test_titles_that_are_dropped(title, reason):
     assert not parsed.ok and parsed.reason == reason
 
 
-def test_non_only_rejects_the_family_it_precedes():
+@pytest.mark.parametrize(
+    "title, colors, families",
+    [
+        ("Golgari Gardens", "BG", ()),
+        ("Golgari Pestilence", "BG", ()),
+        ("Mono-Red Aggro", "R", ()),
+        ("Abzan en-Kor Combo", "WBG", ()),
+        ("Dimir Faeries Gardens", "UB", ("faeries",)),
+    ],
+)
+def test_unknown_second_word_is_allowed(title, colors, families):
+    parsed = parse_title(title)
+    assert parsed.ok and set(parsed.colors) == set(colors) and parsed.families == families
+
+
+def test_non_rejects_only_the_family_it_precedes():
     parsed = parse_title("Esper non Affinity Faeries")
     assert parsed.ok and parsed.families == ("faeries",)
+
+
+def test_non_family_in_a_cluster_that_plays_it_rejects_the_title():
+    parsed = parse_title("Dimir non Affinity Gardens")
+    assert parsed.ok and parsed.negated == ("affinity",) and parsed.families == ()
+    affinity = cluster("UB", [["Thoughtcast"]] * 4)
+    other = cluster("UB", [["Counterspell"]] * 4)
+    assert validate_for_cluster(parsed, "s", affinity)[1] == "family_negated"
+    assert validate_for_cluster(parsed, "s", other)[0]
 
 
 def test_redundant_repeat_of_a_mono_color_is_collapsed_and_votes_merge():
@@ -352,3 +375,24 @@ def test_lint_command_fails_on_a_mismatched_name(tmp_path, capsys):
     assert cli.main(["--db", str(tmp_path / "x.sqlite"), "lint-rules", "--rules", str(bad)]) == 1
     assert "do not match color_identity" in capsys.readouterr().err
     assert cli.main(["--db", str(tmp_path / "x.sqlite"), "lint-rules"]) == 0
+
+
+def test_registered_title_with_an_unknown_word_beats_the_rule_name():
+    conn, rules, titles = make_db({
+        "mono-blue-faeries": ["Mono-Blue Gardens"] * 4 + ["Mono-Blue Tempo", "Mono-Blue"],
+    })
+    w1 = run(conn, rules, titles, WEEK1)
+    entry = w1["labels"]["mono-blue-faeries"]
+    assert entry["leader"] == {"title": "Mono-Blue Gardens", "decks": 4}
+    assert entry["counts"]["parsed_free_form"] == 5 and entry["counts"]["dropped_color_only"] == 1
+    assert entry["label_source"] == "rule"  # first week
+    w2 = run(conn, rules, titles, WEEK2, previous=w1)
+    final = w2["labels"]["mono-blue-faeries"]
+    assert (final["display_label"], final["label_source"]) == ("Mono-Blue Gardens", "melee")
+    assert final["rule_name"] == "Mono-Blue Faeries"
+
+
+def test_missing_color_in_cluster_still_rejects_free_form_titles():
+    conn, rules, titles = make_db({"mono-blue-faeries": ["Esper Gardens"] * 4})
+    entry = run(conn, rules, titles, WEEK2)["labels"]["mono-blue-faeries"]
+    assert entry["leader"] is None and entry["counts"]["rejected_color_not_in_cluster"] == 4
