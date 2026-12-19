@@ -120,6 +120,17 @@ def cmd_lint_rules(args: argparse.Namespace) -> int:
     except (RulesError, OSError) as exc:
         print(f"invalid rules: {exc}", file=sys.stderr)
         return 1
+    from .lexicon import rule_name_problems
+
+    name_errors = 0
+    for rule in rules.archetypes:
+        cards = {r.card for r in rule.required_cards} | {c for g in rule.required_any for c in g.cards}
+        for problem in rule_name_problems(rule.name, rule.id, rule.color_identity, cards):
+            print(f"  {rule.id}: name '{rule.name}': {problem}", file=sys.stderr)
+            name_errors += 1
+    if name_errors:
+        print(f"{name_errors} rule name problem(s)", file=sys.stderr)
+        return 1
     print(f"{len(rules.archetypes)} archetype rules OK ({rules.format})")
     conn = db.connect(args.db)
     index = CardIndex.from_connection(conn)
@@ -171,6 +182,47 @@ def cmd_analyze(args: argparse.Namespace) -> int:
     )
     for path in paths:
         print(f"wrote {path}")
+    conn.close()
+    return 0
+
+
+def cmd_display_names(args: argparse.Namespace) -> int:
+    import json
+
+    from . import melee
+    from .analytics import latest_tournament_date
+    from .classifier import write_json
+    from .display_names import build_display_names, melee_decks, window_bounds
+    from .rules import load_rules
+
+    rules = load_rules(_resolve(args.rules))
+    conn = db.connect(args.db)
+    as_of = date.fromisoformat(args.as_of) if args.as_of else latest_tournament_date(conn, rules.format)
+    if as_of is None:
+        print("no tournaments in the database; run ingest-cache first", file=sys.stderr)
+        return 2
+    since, until = window_bounds(as_of)
+    decks = melee_decks(conn, rules, since, until)
+    guids = list(dict.fromkeys(d.guid for d in decks))
+    cache = melee.load_cache(args.titles_cache)
+    failed: set[str] = set()
+    if not args.no_fetch:
+        todo = sum(1 for g in guids if g not in cache)
+        print(f"{len(decks)} Melee decks in {since}..{until}; fetching {todo} new titles")
+        cache, failed = melee.fetch_titles(guids, cache, workers=args.workers)
+        print(f"  fetch failures: {len(failed)}")
+    keep = set(guids)
+    melee.save_cache(args.titles_cache, {g: t for g, t in cache.items() if g in keep})
+    out_path = Path(args.out)
+    previous = json.loads(out_path.read_text(encoding="utf-8")) if out_path.exists() else None
+    payload = build_display_names(conn, rules, cache, failed, as_of=as_of, previous=previous)
+    write_json(out_path, payload)
+    stats = payload["stats"]
+    print(f"wrote {out_path} (week {payload['week']})")
+    for key in sorted(stats):
+        print(f"  {key}: {stats[key]}")
+    swapped = [(s, v["display_label"]) for s, v in payload["labels"].items() if v["label_source"] == "melee"]
+    print(f"  labels from Melee: {len(swapped)}")
     conn.close()
     return 0
 
@@ -242,6 +294,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--min-matchup-n", type=int, default=10,
                    help="min decided games for a cell to count in bad-matchup/stdev stats")
     p.set_defaults(func=cmd_analyze)
+
+    p = sub.add_parser("display-names", help="weekly display-label suggestions from Melee deck titles")
+    p.add_argument("--rules", default="archetype_rules.yaml")
+    p.add_argument("--titles-cache", default="analytics/names/melee_titles.json")
+    p.add_argument("--out", default="analytics/names/display_names.json")
+    p.add_argument("--as-of", help="anchor date YYYY-MM-DD (default: newest tournament in the DB)")
+    p.add_argument("--no-fetch", action="store_true", help="use cached titles only")
+    p.add_argument("--workers", type=int, default=4)
+    p.set_defaults(func=cmd_display_names)
 
     p = sub.add_parser("stats", help="print table row counts")
     p.set_defaults(func=cmd_stats)
