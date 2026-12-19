@@ -23,7 +23,9 @@ export function useFilters() {
   const setFilter = <K extends keyof Filters>(key: K, value: Filters[K]) => {
     setParams(
       (prev) => {
-        const next = new URLSearchParams(prev)
+        const hash = window.location.hash
+        const live = hash.includes('?') ? hash.slice(hash.indexOf('?') + 1) : ''
+        const next = new URLSearchParams(live || prev)
         next.set(key, value)
         return next
       },

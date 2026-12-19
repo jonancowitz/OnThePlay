@@ -20,6 +20,7 @@ for (const preset of ['last_7d', 'last_14d', 'last_30d', 'last_60d']) {
 
 copyFileSync(join(from, 'events.json'), join(to, 'events.json'))
 copyFileSync(join(from, 'card_images.json'), join(to, 'card_images.json'))
+copyFileSync(join(from, 'appearances.json'), join(to, 'appearances.json'))
 const eventsFrom = join(from, 'events')
 const eventsTo = join(to, 'events')
 rmSync(eventsTo, { recursive: true, force: true })

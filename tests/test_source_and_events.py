@@ -187,6 +187,38 @@ def test_event_export_keeps_full_75s_and_does_not_invent_pairings(ready, tmp_pat
     assert all(p["mainboard"] for p in league["players"])
     assert (tmp_path / "card_images.json").exists()
     assert any(p.name == "events.json" for p in paths)
+    assert any(p.name == "appearances.json" for p in paths)
+
+    appearances = json.loads((tmp_path / "appearances.json").read_text())
+    paired_rows = [
+        row
+        for rows in appearances["by_archetype"].values()
+        for row in rows
+        if row["event_id"] == paired["id"]
+    ]
+    ana_row = next(row for row in paired_rows if row["player"] == "Ana")
+    assert ana_row["standing"] == 1
+    assert ana_row["record"] == ana["record"]
+    assert ana_row["player_count"] == paired["player_count"]
+
+    league_rows = [
+        row
+        for rows in appearances["by_archetype"].values()
+        for row in rows
+        if row["event_id"] == league["id"]
+    ]
+    assert league_rows
+    # League dumps store lists without a published standing; the index keeps that gap.
+    assert all(row["standing"] is None for row in league_rows)
+    unclassified = [
+        p for p in paired["players"] + league["players"] if not p.get("archetype_id")
+    ]
+    indexed_ids = {
+        row["decklist_id"]
+        for rows in appearances["by_archetype"].values()
+        for row in rows
+    }
+    assert all(p["decklist_id"] not in indexed_ids for p in unclassified)
 
 
 def test_event_matrix_uses_only_that_event_pairings(ready, tmp_path):
