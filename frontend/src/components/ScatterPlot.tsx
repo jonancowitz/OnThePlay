@@ -14,7 +14,7 @@ import {
   YAxis,
   type TooltipContentProps,
 } from 'recharts'
-import { pct, winRateWithCi } from '../lib'
+import { hasRate, pct, winRateWithCi } from '../lib'
 import type { Archetype } from '../types'
 
 type Quadrant = 'tier1' | 'under' | 'over' | 'fringe'
@@ -33,6 +33,7 @@ interface Point {
   err: [number, number]
   quad: Quadrant
   left: boolean
+  labeled: boolean
   src: Archetype
 }
 
@@ -50,10 +51,14 @@ function TooltipBody({ active, payload }: TooltipContentProps) {
   )
 }
 
-export default function ScatterPlot({ archetypes }: { archetypes: Archetype[] }) {
+const LABELED = 14
+
+export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype[] }) {
   const navigate = useNavigate()
   const { search } = useLocation()
-  const avgShare = 1 / archetypes.length
+  const archetypes = all.filter(hasRate)
+  const avgShare = 1 / all.length
+  const labelShare = [...archetypes].sort((x, y) => y.meta_share - x.meta_share)[Math.min(LABELED, archetypes.length) - 1]?.meta_share ?? 0
   const points: Point[] = archetypes.map((a) => {
     const hi = a.meta_share >= avgShare
     const strong = a.win_rate >= 0.5
@@ -65,19 +70,23 @@ export default function ScatterPlot({ archetypes }: { archetypes: Archetype[] })
       err: [(a.win_rate - a.ci_low) * 100, (a.ci_high - a.win_rate) * 100],
       quad: hi ? (strong ? 'tier1' : 'over') : strong ? 'under' : 'fringe',
       left: false,
+      labeled: a.meta_share >= labelShare,
       src: a,
     }
   })
-  points.forEach((p, i) => {
-    p.left = points.some(
+  const labeled = points.filter((p) => p.labeled)
+  labeled.forEach((p, i) => {
+    p.left = labeled.some(
       (q, j) => j !== i && (q.x > p.x + 0.05 || (Math.abs(q.x - p.x) <= 0.05 && j > i)) && q.x - p.x < 2.5 && Math.abs(q.y - p.y) < 1.5,
     )
   })
 
-  const yMin = Math.floor(Math.min(...archetypes.map((a) => a.ci_low * 100), 45) / 5) * 5
-  const yMax = Math.ceil(Math.max(...archetypes.map((a) => a.ci_high * 100), 55) / 5) * 5
+  const byName = new Map(points.map((p) => [p.name, p]))
+  const ys = points.map((p) => p.y)
+  const yMin = Math.floor(Math.min(...ys, 45) / 5) * 5 - 5
+  const yMax = Math.ceil(Math.max(...ys, 55) / 5) * 5 + 5
   const yTicks = Array.from({ length: (yMax - yMin) / 5 + 1 }, (_, i) => yMin + i * 5)
-  const xMax = Math.ceil(Math.max(...archetypes.map((a) => a.meta_share * 100)) + 3)
+  const xMax = Math.ceil(Math.max(...points.map((p) => p.x)) + 2)
   const xMid = avgShare * 100
 
   const quadLabel = (text: string, color: string) => ({
@@ -89,7 +98,7 @@ export default function ScatterPlot({ archetypes }: { archetypes: Archetype[] })
   })
 
   return (
-    <div className="h-[440px] w-full" data-testid="scatter-chart">
+    <div className="h-[520px] w-full" data-testid="scatter-chart">
       <ResponsiveContainer width="100%" height="100%">
         <ScatterChart margin={{ top: 12, right: 24, bottom: 28, left: 8 }}>
           <CartesianGrid stroke="#263049" strokeDasharray="3 3" />
@@ -114,6 +123,7 @@ export default function ScatterPlot({ archetypes }: { archetypes: Archetype[] })
             name="Win rate"
             domain={[yMin, yMax]}
             ticks={yTicks}
+            allowDataOverflow
             tickFormatter={(v: number) => `${v}%`}
             stroke="#93a0ba"
             label={{ value: 'Win rate (95% CI)', angle: -90, position: 'insideLeft', offset: 12, fill: '#93a0ba', fontSize: 12, style: { textAnchor: 'middle' } }}
@@ -136,8 +146,9 @@ export default function ScatterPlot({ archetypes }: { archetypes: Archetype[] })
             <LabelList
               dataKey="name"
               content={(props) => {
-                const { x, y, index } = props as { x: number; y: number; index: number }
-                const pt = points[index]
+                const { x, y, value } = props as { x: number; y: number; value: string }
+                const pt = byName.get(value)
+                if (!pt?.labeled) return null
                 return (
                   <text x={Number(x) + (pt.left ? -9 : 9)} y={Number(y) + 4} textAnchor={pt.left ? 'end' : 'start'} fill="#e6ebf5" fontSize={11}>
                     {pt.name}

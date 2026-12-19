@@ -4,10 +4,17 @@ import type { DatasetBlock, EventSize, Filters, MinPlayers, PresetData, PresetId
 export const MIN_N = 15
 export const BUY_URL = 'https://example.com/buy-this-75'
 
-export const pct = (x: number, digits = 1) => `${(x * 100).toFixed(digits)}%`
+export const NA = '–'
 
-export const winRateWithCi = (r: { win_rate: number; ci_low: number; ci_high: number }) =>
-  `${pct(r.win_rate)} ± ${pct((r.ci_high - r.ci_low) / 2)}`
+export const pct = (x: number | null | undefined, digits = 1) =>
+  x === null || x === undefined ? NA : `${(x * 100).toFixed(digits)}%`
+
+type Rated = { win_rate: number | null; ci_low: number | null; ci_high: number | null }
+
+export const hasRate = <T extends Rated>(r: T): r is T & { win_rate: number; ci_low: number; ci_high: number } =>
+  r.win_rate !== null && r.ci_low !== null && r.ci_high !== null
+
+export const winRateWithCi = (r: Rated) => (hasRate(r) ? `${pct(r.win_rate)} ± ${pct((r.ci_high - r.ci_low) / 2)}` : NA)
 
 export const record = (r: Record3) => `${r.wins}-${r.losses}-${r.draws}`
 
@@ -25,14 +32,16 @@ export function presetFor(f: Filters): PresetId {
   return f.window
 }
 
-export function tierFor(ev: number): 1 | 2 | 3 | 4 {
+export function tierFor(ev: number | null): 1 | 2 | 3 | 4 {
+  if (ev === null) return 4
   if (ev >= 0.52) return 1
   if (ev >= 0.5) return 2
   if (ev >= 0.47) return 3
   return 4
 }
 
-export function cellColor(winRate: number): string {
+export function cellColor(winRate: number | null): string {
+  if (winRate === null) return 'rgb(42 49 68)'
   const t = Math.max(-1, Math.min(1, (winRate - 0.5) / 0.2))
   const neutral = [58, 66, 86]
   const target = t < 0 ? [214, 69, 85] : [47, 176, 124]

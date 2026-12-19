@@ -2,8 +2,8 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import DeckList from '../components/DeckList'
 import MatchupBars, { type BarRow } from '../components/MatchupBars'
 import Panel from '../components/Panel'
-import { BUY_URL, MIN_N, pct, tierFor, winRateWithCi } from '../lib'
-import type { Archetype, CopyStat, View } from '../types'
+import { BUY_URL, MIN_N, hasRate, pct, tierFor, winRateWithCi } from '../lib'
+import type { Archetype, CopyStat, RepresentativeList, View } from '../types'
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
@@ -17,16 +17,44 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
 
 function FlexCell({ s }: { s?: CopyStat }) {
   if (!s) return <td className="px-3 py-2 text-dim">–</td>
-  const low = s.n < MIN_N
+  const low = s.n < MIN_N || s.win_rate === null
   return (
     <td className="px-3 py-1.5" data-kind={low ? 'low' : 'ok'}>
       <div className={`rounded-md px-2 py-1 ${low ? 'hatch opacity-50' : ''}`} title={low ? `Low sample (n < ${MIN_N})` : undefined}>
         <div className="font-medium tabular-nums">{pct(s.win_rate)}</div>
         <div className="text-[11px] tabular-nums text-dim">
-          {pct(s.ci_low, 0)} to {pct(s.ci_high, 0)} · n={s.n}
+          {s.win_rate === null ? 'no decisive games' : `${pct(s.ci_low, 0)} to ${pct(s.ci_high, 0)}`} · n={s.n}
         </div>
       </div>
     </td>
+  )
+}
+
+function Provenance({ list }: { list: RepresentativeList }) {
+  const ev = list.event
+  const when = [ev?.date, ev?.source].filter(Boolean).join(' · ')
+  return (
+    <span data-testid="list-provenance">
+      {list.player || ev?.name ? (
+        <>
+          A real list{list.player ? <> played by <span className="text-ink">{list.player}</span></> : null}
+          {ev?.name ? (
+            <>
+              {' '}at{' '}
+              {ev.uri ? (
+                <a href={ev.uri} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                  {ev.name}
+                </a>
+              ) : (
+                <span className="text-ink">{ev.name}</span>
+              )}
+            </>
+          ) : null}
+          {when ? ` (${when})` : ''}.{' '}
+        </>
+      ) : null}
+      Hover a card to preview it (images load from Scryfall).
+    </span>
   )
 }
 
@@ -48,8 +76,9 @@ export default function ArchetypeDetail({ data }: { data: View }) {
 
   const names = Object.fromEntries(data.archetypes.map((x) => [x.id, x.name]))
   const rows: BarRow[] = Object.entries(a.matchups)
-    .filter(([oid, m]) => oid !== a.id && m.n >= MIN_N)
-    .map(([oid, m]) => ({ ...m, id: oid, name: names[oid] ?? oid, value: m.win_rate * 100 }))
+    .flatMap(([oid, m]) =>
+      oid !== a.id && m.n >= MIN_N && hasRate(m) ? [{ ...m, id: oid, name: names[oid] ?? oid, value: m.win_rate * 100 }] : [],
+    )
   const best = [...rows].sort((x, y) => y.value - x.value).slice(0, 5)
   const worst = [...rows].sort((x, y) => x.value - y.value).slice(0, 5)
   const ignored = Object.keys(a.matchups).filter((k) => k !== a.id && a.matchups[k].n < MIN_N).length
@@ -82,7 +111,7 @@ export default function ArchetypeDetail({ data }: { data: View }) {
         <Stat label="Win rate" value={winRateWithCi(a)} sub={`n = ${a.n.toLocaleString()}`} />
         <Stat label="Field-weighted EV" value={pct(a.ev)} sub={`Tier ${tierFor(a.ev)}`} />
         <Stat label="Bad matchups" value={`${a.bad_matchups_45} under 45%`} sub={`${a.bad_matchups_40} under 40%`} />
-        <Stat label="Matchup spread" value={`σ ${pct(a.matchup_stdev)}`} sub={a.matchup_stdev > 0.1 ? 'Polarized' : 'Flat'} />
+        <Stat label="Matchup spread" value={`σ ${pct(a.matchup_stdev)}`} sub={a.matchup_stdev === null ? 'Too few matchups' : a.matchup_stdev > 0.1 ? 'Polarized' : 'Flat'} />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
@@ -94,7 +123,7 @@ export default function ArchetypeDetail({ data }: { data: View }) {
         </Panel>
       </div>
 
-      <Panel title="Representative 75" subtitle="Hover a card to preview it (images load from Scryfall).">
+      <Panel title="Representative 75" subtitle={<Provenance list={a.representative_list} />}>
         <DeckList main={a.representative_list.mainboard} side={a.representative_list.sideboard} />
       </Panel>
 

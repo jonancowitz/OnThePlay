@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "fixtures": "node scripts/generate-fixtures.mjs"
+    "sync-data": "node scripts/sync-data.mjs"
   },
   "dependencies": {
     "@tanstack/react-table": "^8.21.3",

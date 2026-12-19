@@ -15,6 +15,8 @@ export default function MatchupMatrix({ archetypes }: { archetypes: Archetype[] 
   const { search } = useLocation()
   const [hover, setHover] = useState<Hover | null>(null)
   const ordered = [...archetypes].sort((a, b) => b.meta_share - a.meta_share)
+  const compact = ordered.length > 16
+  const cellW = compact ? 'w-[58px]' : 'w-[76px]'
 
   return (
     <div className="relative">
@@ -22,11 +24,11 @@ export default function MatchupMatrix({ archetypes }: { archetypes: Archetype[] 
         <table className="border-separate border-spacing-1 text-xs" data-testid="matchup-matrix">
           <thead>
             <tr>
-              <th className="min-w-36 text-left align-bottom font-normal text-dim">
+              <th className="min-w-40 text-left align-bottom font-normal text-dim">
                 <span className="block pb-1">Row deck vs column deck</span>
               </th>
               {ordered.map((c) => (
-                <th key={c.id} scope="col" className="w-[76px] px-1 pb-1 text-center align-bottom font-medium leading-tight text-ink">
+                <th key={c.id} scope="col" className={`${cellW} px-1 pb-1 text-center align-bottom font-medium leading-tight text-ink ${compact ? 'text-[10px]' : ''}`}>
                   {c.name}
                   <span className="mt-0.5 block text-[10px] font-normal text-dim">{pct(c.meta_share, 0)} share</span>
                 </th>
@@ -44,8 +46,8 @@ export default function MatchupMatrix({ archetypes }: { archetypes: Archetype[] 
                 {ordered.map((c) => {
                   const mirror = r.id === c.id
                   const cell = r.matchups[c.id]
-                  const low = !mirror && (!cell || cell.n < MIN_N)
-                  const base = 'flex h-[56px] w-[76px] flex-col items-center justify-center rounded-md text-[13px] font-semibold tabular-nums'
+                  const low = !mirror && (!cell || cell.n < MIN_N || cell.win_rate === null)
+                  const base = `flex ${compact ? 'h-[44px] w-[58px] text-[12px]' : 'h-[56px] w-[76px] text-[13px]'} flex-col items-center justify-center rounded-md font-semibold tabular-nums`
                   const handlers = {
                     onMouseEnter: (e: React.MouseEvent) => setHover({ x: e.clientX, y: e.clientY, row: r, col: c, cell }),
                     onMouseMove: (e: React.MouseEvent) => setHover((h) => (h ? { ...h, x: e.clientX, y: e.clientY } : h)),
@@ -71,7 +73,7 @@ export default function MatchupMatrix({ archetypes }: { archetypes: Archetype[] 
                           style={{ backgroundColor: cellColor(cell.win_rate) }}
                         >
                           <span>{pct(cell.win_rate, 0)}</span>
-                          <span className="text-[10px] font-normal opacity-80">n={cell.n}</span>
+                          {!compact && <span className="text-[10px] font-normal opacity-80">n={cell.n}</span>}
                         </div>
                       ) : (
                         <div {...handlers} data-kind="empty" className={`${base} bg-panel-2 text-dim`}>
