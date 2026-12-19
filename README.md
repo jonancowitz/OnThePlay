@@ -219,6 +219,45 @@ commit is pushed with the default `GITHUB_TOKEN` and `[skip ci]`, so it does not
 retrigger workflows. No secrets or paid services are used. If the default branch is
 protected, allow `github-actions[bot]` to push to it.
 
+## Weekly display names (Melee deck titles)
+
+`.github/workflows/update_display_names.yml` runs weekly (Sunday 20:00 UTC) and on
+dispatch, separately from `update_meta.yml`; if it fails the daily job still
+publishes win rates. It re-runs the same pipeline (seed, 60-day ingest, classify)
+and then `ontheplay display-names`, which fetches `https://melee.gg/Decklist/View/{id}`
+for every Melee deck in the 60-day, all-events set (browser User-Agent; only the text
+of `.decklist-title` is kept, never the HTML), and commits `analytics/names/` only:
+
+- `melee_titles.json`: decklist id to title, pruned to the window so each week only
+  fetches new decks.
+- `display_names.json`: one entry per archetype slug with `display_label`,
+  `label_source` (`melee` or `rule`), the current leader, vote candidates, a
+  per-week `history`, parse counts and warnings.
+
+How a title becomes a label:
+
+1. A title is kept only if it parses to a color word plus a family word
+   (`src/ontheplay/lexicon.py`). Color words are the ten guilds, five shards, five
+   wedges, five monos (`Mono-Blue`, `Mono Blue`) and `Ruby` (= red). Color-only titles
+   are dropped, a color word is required, and `non` before a family word rejects that
+   family. Family words point at cards: Wildfire is Cleansing Wildfire, Affinity is a
+   hardcoded list of Pauper cards with "affinity for artifacts", Storm is a small
+   card set, and Weenie only confirms the `white-weenie` rule.
+2. The title must fit the cluster the rules already put the deck in. Colors named in
+   the title must be played by the cluster (a color on at least 25% of its decks'
+   non-hybrid mana symbols or lands); a missing color rejects, an extra cluster color
+   only warns. The family's cards must be in at least half the cluster's decks.
+3. Votes are counted only inside rule-assigned clusters; Unclassified decks are never
+   named. The modal parsed title needs at least 3 decks and a clear lead, and must
+   lead two consecutive weeks (ISO weeks, so a same-week rerun does not advance it)
+   before it replaces the rule name as `display_label`. Otherwise the rule name stays.
+4. A failed fetch keeps that archetype's previous entry. Labels use the fixed 60-day
+   all-events set, so they do not change with the UI's window or player floor.
+
+`archetype_rules.yaml` is never edited. `ontheplay lint-rules` uses the same
+dictionary and fails when a hand-written rule name's color words disagree with its
+`color_identity` or its family word has no anchor card among the rule's cards.
+
 ## Tests
 
 ```bash
