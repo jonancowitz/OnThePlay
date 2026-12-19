@@ -259,6 +259,28 @@ def cmd_scrape(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_check_freshness(args: argparse.Namespace) -> int:
+    from .freshness import (
+        newest_committed_event_date,
+        newest_event_date_in_dir,
+        rebuild_is_older,
+    )
+
+    rebuilt = newest_event_date_in_dir(args.out)
+    committed = newest_committed_event_date(git_ref=args.git_ref, out_dir=args.out)
+    print(f"committed newest event date: {committed or '-'}")
+    print(f"rebuilt newest event date: {rebuilt or '-'}")
+    if rebuild_is_older(committed, rebuilt):
+        print(
+            "Rebuilt analytics are older than the committed analytics. "
+            "Analytics were not published.",
+            file=sys.stderr,
+        )
+        return 1
+    print("rebuilt analytics keep the committed newest event date")
+    return 0
+
+
 def cmd_stats(args: argparse.Namespace) -> int:
     conn = db.connect(args.db)
     for table, count in db.table_counts(conn).items():
@@ -341,6 +363,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--since", help="earliest event date YYYY-MM-DD (default: newest stored event minus 3 days)")
     p.add_argument("--out-dir", default="data/direct-cache", help="where scraped JSON is written (git-ignored)")
     p.set_defaults(func=cmd_scrape)
+
+    p = sub.add_parser(
+        "check-freshness",
+        help="fail if rebuilt analytics/out is older than the committed newest event",
+    )
+    p.add_argument("--out", default="analytics/out", help="rebuilt analytics directory")
+    p.add_argument("--git-ref", default="HEAD", help="git ref holding the committed analytics")
+    p.set_defaults(func=cmd_check_freshness)
 
     p = sub.add_parser("stats", help="print table row counts")
     p.set_defaults(func=cmd_stats)

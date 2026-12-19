@@ -59,6 +59,11 @@ jobs:
       - name: Export last_7d, last_14d, last_30d and last_60d (with min_players_blocks)
         run: ontheplay analyze
 
+      - name: Refuse a rebuild older than the committed analytics
+        # A missing Actions scrape cache can rebuild from the decklist cache alone
+        # and drop later events that were already published. Fail before commit.
+        run: ontheplay check-freshness
+
       - name: Check every window file has the min_players blocks
         run: |
           python3 - <<'PY'

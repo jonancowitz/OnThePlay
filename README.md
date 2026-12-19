@@ -277,9 +277,12 @@ Only `analytics/out/` is committed to the default branch. The SQLite file, Scryf
 dump and cache JSON stay on the runner, and a check fails the job if anything outside
 `analytics/out/` changed. Runs that change only `generated_at` are discarded, and the
 commit is pushed with the default `GITHUB_TOKEN` and `[skip ci]`, so it does not
-retrigger workflows. The scrape step reads the `TOPDECK_API_KEY` repository secret;
-if it is missing, TopDeck is skipped and the job still publishes. No paid services
-are used. If the default branch is protected, allow `github-actions[bot]` to push to it.
+retrigger workflows. After `analyze`, `ontheplay check-freshness` fails the job
+when the rebuilt newest event date is older than the committed analytics, so a
+missing scrape cache cannot publish a rebuild that drops later events. The scrape
+step reads the `TOPDECK_API_KEY` repository secret; if it is missing, TopDeck is
+skipped and the job still publishes. No paid services are used. If the default
+branch is protected, allow `github-actions[bot]` to push to it.
 
 ## TopDeck-only refresh
 
@@ -292,7 +295,9 @@ restores previously scraped events from the Actions cache, classifies, analyzes,
 and commits `analytics/out/` the same way. `ontheplay scrape --sources topdeck`
 loads those restored files as well as any new TopDeck events. The scrape step
 reads the `TOPDECK_API_KEY` repository secret. If that secret is missing, or the
-TopDeck scrape is skipped or blocked, the job fails and does not publish.
+TopDeck scrape is skipped or blocked, the job fails and does not publish. After
+`analyze`, `ontheplay check-freshness` also fails the job when the rebuilt newest
+event date is older than the committed analytics.
 
 To start it from the Actions page:
 
