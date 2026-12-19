@@ -30,6 +30,42 @@ function FlexCell({ s }: { s?: CopyStat }) {
   )
 }
 
+function FlexTable({ slots, testId }: { slots: Archetype['flex_slots']; testId: string }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm" data-testid={testId}>
+        <thead>
+          <tr className="border-b border-line text-left text-xs uppercase tracking-wider text-dim">
+            <th className="px-3 py-2 font-medium">Card</th>
+            {[0, 1, 2, 3, 4].map((c) => (
+              <th key={c} className="px-3 py-2 font-medium">
+                {c} {c === 1 ? 'copy' : 'copies'}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {slots.map((s) => (
+            <tr key={`${s.card}-${s.board}`} className="border-b border-line/60">
+              <td className="px-3 py-2 font-medium">{s.card}</td>
+              {[0, 1, 2, 3, 4].map((c) => (
+                <FlexCell key={c} s={s.copies[String(c)]} />
+              ))}
+            </tr>
+          ))}
+          {slots.length === 0 && (
+            <tr>
+              <td colSpan={6} className="px-3 py-4 text-dim">
+                No flex slots for this board.
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 function Provenance({ list }: { list: RepresentativeList }) {
   const ev = list.event
   const when = [ev?.date, ev?.source].filter(Boolean).join(' · ')
@@ -82,7 +118,9 @@ export default function ArchetypeDetail({ data }: { data: View }) {
   const best = [...rows].sort((x, y) => y.value - x.value).slice(0, 5)
   const worst = [...rows].sort((x, y) => x.value - y.value).slice(0, 5)
   const ignored = Object.keys(a.matchups).filter((k) => k !== a.id && a.matchups[k].n < MIN_N).length
-  const mainSlots = a.flex_slots
+  const mainSlots = a.flex_slots.filter((s) => s.board === 'main')
+  const sideSlots = a.flex_slots.filter((s) => s.board === 'side')
+  const flexSubtitle = `Win rate by number of copies played, with 95% Wilson interval and sample size. Hatched cells have n < ${MIN_N}. Pyroblast counts with Red Elemental Blast, and Hydroblast with Blue Elemental Blast.`
 
   return (
     <div className="flex flex-col gap-5">
@@ -139,40 +177,12 @@ export default function ArchetypeDetail({ data }: { data: View }) {
         <DeckList main={a.representative_list.mainboard} side={a.representative_list.sideboard} />
       </Panel>
 
-      <Panel title="Flex-slot impact" subtitle={`Win rate by number of copies played, with 95% Wilson interval and sample size. Hatched cells have n < ${MIN_N}.`}>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm" data-testid="flex-table">
-            <thead>
-              <tr className="border-b border-line text-left text-xs uppercase tracking-wider text-dim">
-                <th className="px-3 py-2 font-medium">Card</th>
-                <th className="px-3 py-2 font-medium">Board</th>
-                {[0, 1, 2, 3, 4].map((c) => (
-                  <th key={c} className="px-3 py-2 font-medium">
-                    {c} {c === 1 ? 'copy' : 'copies'}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {mainSlots.map((s) => (
-                <tr key={`${s.card}-${s.board}`} className="border-b border-line/60">
-                  <td className="px-3 py-2 font-medium">{s.card}</td>
-                  <td className="px-3 py-2 text-dim">{s.board === 'main' ? 'Main' : 'Side'}</td>
-                  {[0, 1, 2, 3, 4].map((c) => (
-                    <FlexCell key={c} s={s.copies[String(c)]} />
-                  ))}
-                </tr>
-              ))}
-              {mainSlots.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="px-3 py-4 text-dim">
-                    No flex slots for this archetype.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+      <Panel title="Flex-slot impact: Mainboard" subtitle={flexSubtitle}>
+        <FlexTable slots={mainSlots} testId="flex-table-main" />
+      </Panel>
+
+      <Panel title="Flex-slot impact: Sideboard" subtitle={flexSubtitle}>
+        <FlexTable slots={sideSlots} testId="flex-table-side" />
       </Panel>
     </div>
   )

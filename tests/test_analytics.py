@@ -191,6 +191,89 @@ def test_core_cards_are_not_flex_slots():
     assert flex_slots(decks, {}) == []
 
 
+def _blast_deck(i, *, hydro=0, beb=0, pyro=0, reb=0, board="side"):
+    main = {"island": 20} if board == "side" else {}
+    side = {}
+    display = {
+        "island": "Island",
+        "hydroblast": "Hydroblast",
+        "blue elemental blast": "Blue Elemental Blast",
+        "pyroblast": "Pyroblast",
+        "red elemental blast": "Red Elemental Blast",
+    }
+    target = side if board == "side" else main
+    if hydro:
+        target["hydroblast"] = hydro
+    if beb:
+        target["blue elemental blast"] = beb
+    if pyro:
+        target["pyroblast"] = pyro
+    if reb:
+        target["red elemental blast"] = reb
+    if board == "main" and not target:
+        main = {"island": 20}
+    elif board == "main":
+        main = {**target, "island": 20}
+        side = {}
+    return Deck(i, 1, f"p{i}", main, side, display)
+
+
+def test_flex_slots_count_blast_reprints_together():
+    # 3 Hydroblast + 2 Blue Elemental Blast is the same 5-copy total as 1 + 4.
+    decks = [
+        _blast_deck(1, hydro=3, beb=2),
+        _blast_deck(2, hydro=1, beb=4),
+        _blast_deck(3, hydro=2),
+        _blast_deck(4),
+        _blast_deck(5, pyro=2, reb=1),
+    ]
+    records = {1: Record(3, 1), 2: Record(1, 1), 3: Record(2, 2), 4: Record(0, 4), 5: Record(4, 0)}
+    slots = flex_slots(decks, records)
+    names = {(s["card"], s["board"]) for s in slots}
+    assert ("Hydroblast", "side") not in names
+    assert ("Blue Elemental Blast", "side") not in names
+    assert ("Pyroblast", "side") not in names
+    assert ("Red Elemental Blast", "side") not in names
+    hydro = next(s for s in slots if s["card"] == "Hydroblast / Blue Elemental Blast")
+    pyro = next(s for s in slots if s["card"] == "Pyroblast / Red Elemental Blast")
+    assert hydro["board"] == "side" and pyro["board"] == "side"
+    # Both 5-copy splits land in the 4-copy bucket, same as any other card over 4.
+    assert hydro["copies"]["4"]["decks"] == 2
+    assert hydro["copies"]["4"]["n"] == 6
+    assert hydro["copies"]["4"]["win_rate"] == pytest.approx(4 / 6, abs=1e-4)
+    assert hydro["copies"]["2"]["decks"] == 1
+    assert hydro["copies"]["0"]["decks"] == 2
+    assert pyro["copies"]["3"]["decks"] == 1
+    assert pyro["copies"]["0"]["decks"] == 4
+
+
+def test_flex_slots_keep_main_and_side_blast_counts_apart():
+    decks = [
+        _blast_deck(1, hydro=2, board="main"),
+        _blast_deck(2, beb=2, board="side"),
+        _blast_deck(3),
+    ]
+    slots = flex_slots(decks, {1: Record(1, 0), 2: Record(0, 1), 3: Record(1, 1)})
+    hydro_main = next(s for s in slots if s["card"] == "Hydroblast / Blue Elemental Blast" and s["board"] == "main")
+    hydro_side = next(s for s in slots if s["card"] == "Hydroblast / Blue Elemental Blast" and s["board"] == "side")
+    assert hydro_main["copies"]["2"]["decks"] == 1
+    assert hydro_side["copies"]["2"]["decks"] == 1
+    assert hydro_main["copies"]["0"]["decks"] == 2
+    assert hydro_side["copies"]["0"]["decks"] == 2
+
+
+def test_representative_list_keeps_blast_prints_separate():
+    from ontheplay.analytics import representative_list
+
+    deck = _blast_deck(7, hydro=3, beb=2)
+    deck.side["island"] = 10
+    rep = representative_list([deck], {})
+    names = {c["name"]: c["quantity"] for c in rep["sideboard"]}
+    assert names["Hydroblast"] == 3
+    assert names["Blue Elemental Blast"] == 2
+    assert "Hydroblast / Blue Elemental Blast" not in names
+
+
 def test_export_writes_one_file_per_preset(ready, tmp_path):
     conn, rules = ready
     presets = load_presets(ROOT / "analytics" / "presets.yaml")

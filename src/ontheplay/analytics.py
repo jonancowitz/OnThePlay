@@ -40,6 +40,23 @@ MAX_COPIES = 4
 DEFAULT_PRESETS_PATH = "analytics/presets.yaml"
 DEFAULT_OUT_DIR = "analytics/out"
 
+# Functional reprints counted as one card in flex-slot analysis only.
+# Representative 75s, classification, and deck construction keep the printed names.
+FLEX_CARD_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("Pyroblast / Red Elemental Blast", ("Pyroblast", "Red Elemental Blast")),
+    ("Hydroblast / Blue Elemental Blast", ("Hydroblast", "Blue Elemental Blast")),
+)
+_FLEX_ALIAS_TO_GROUP: dict[str, str] = {}
+_FLEX_GROUP_MEMBERS: dict[str, tuple[str, ...]] = {}
+_FLEX_GROUP_DISPLAY: dict[str, str] = {}
+for _display, _names in FLEX_CARD_GROUPS:
+    _member_keys = tuple(normalize_name(n) for n in _names)
+    _group_key = _member_keys[0]
+    _FLEX_GROUP_DISPLAY[_group_key] = _display
+    _FLEX_GROUP_MEMBERS[_group_key] = _member_keys
+    for _member in _member_keys:
+        _FLEX_ALIAS_TO_GROUP[_member] = _group_key
+
 # UI source filter. Paper is Melee + TopDeck. `all` keeps every ingested source.
 SOURCE_FILTERS: dict[str, tuple[str, ...] | None] = {
     "all": None,
@@ -211,54 +228,72 @@ def bad_matchups(
     return lt45, lt40, population_stdev(rates)
 
 
+def _flex_analysis_key(card_key: str) -> str:
+    """Map a printed card name to its flex-slot analysis identity."""
+    return _FLEX_ALIAS_TO_GROUP.get(card_key, card_key)
+
+
+def _flex_copy_count(board: dict[str, int], analysis_key: str) -> int:
+    members = _FLEX_GROUP_MEMBERS.get(analysis_key)
+    if members is None:
+        return board.get(analysis_key, 0)
+    return sum(board.get(member, 0) for member in members)
+
+
 def flex_slots(
     decks: list[Deck],
     records: dict[int, Record],
     max_slots: int = MAX_FLEX_SLOTS,
     core_share: float = CORE_SHARE,
 ) -> list[dict[str, Any]]:
-    """Cards whose copy count varies within an archetype, bucketed by copies 0-4."""
+    """Cards whose copy count varies within an archetype, bucketed by copies 0-4.
+
+    Pyroblast is counted with Red Elemental Blast, and Hydroblast with Blue
+    Elemental Blast. Copy totals are per board. Combined counts above 4 share
+    the 4-copy bucket, matching every other card. Each board keeps up to
+    `max_slots` rows so the mainboard and sideboard tables can be shown apart.
+    """
     n = len(decks)
     if n == 0:
         return []
     display: dict[str, str] = {}
-    candidates: list[tuple[str, str]] = []
+    slots: list[dict[str, Any]] = []
     for board_name in ("main", "side"):
         keys: set[str] = set()
         for d in decks:
             board = d.main if board_name == "main" else d.side
-            keys.update(k for k in board if k not in BASIC_LAND_KEYS)
+            keys.update(_flex_analysis_key(k) for k in board if k not in BASIC_LAND_KEYS)
             display.update(d.display)
-        candidates.extend((board_name, k) for k in keys)
-
-    slots = []
-    for board_name, key in candidates:
-        buckets: dict[int, list[Deck]] = defaultdict(list)
-        for d in decks:
-            board = d.main if board_name == "main" else d.side
-            buckets[min(board.get(key, 0), MAX_COPIES)].append(d)
-        modal = max(len(v) for v in buckets.values())
-        if modal / n >= core_share:
-            continue
-        copies = {}
-        for count in sorted(buckets):
-            rec = Record()
-            for d in buckets[count]:
-                rec += records.get(d.id, Record())
-            block = stat_block(rec)
-            block["decks"] = len(buckets[count])
-            copies[str(count)] = {
-                "n": block["n"], "decks": block["decks"], "win_rate": block["win_rate"],
-                "ci_low": block["ci_low"], "ci_high": block["ci_high"],
-            }
-        slots.append(
-            {"card": display.get(key, key), "board": board_name, "copies": copies,
-             "_modal": modal / n, "_decks": n - len(buckets.get(0, []))}
-        )
-    slots.sort(key=lambda s: (s["_modal"], -s["_decks"], s["card"], s["board"]))
-    for s in slots:
-        s.pop("_modal"), s.pop("_decks")
-    return slots[:max_slots]
+        board_slots: list[dict[str, Any]] = []
+        for key in keys:
+            buckets: dict[int, list[Deck]] = defaultdict(list)
+            for d in decks:
+                board = d.main if board_name == "main" else d.side
+                buckets[min(_flex_copy_count(board, key), MAX_COPIES)].append(d)
+            modal = max(len(v) for v in buckets.values())
+            if modal / n >= core_share:
+                continue
+            copies = {}
+            for count in sorted(buckets):
+                rec = Record()
+                for d in buckets[count]:
+                    rec += records.get(d.id, Record())
+                block = stat_block(rec)
+                block["decks"] = len(buckets[count])
+                copies[str(count)] = {
+                    "n": block["n"], "decks": block["decks"], "win_rate": block["win_rate"],
+                    "ci_low": block["ci_low"], "ci_high": block["ci_high"],
+                }
+            card_name = _FLEX_GROUP_DISPLAY.get(key, display.get(key, key))
+            board_slots.append(
+                {"card": card_name, "board": board_name, "copies": copies,
+                 "_modal": modal / n, "_decks": n - len(buckets.get(0, []))}
+            )
+        board_slots.sort(key=lambda s: (s["_modal"], -s["_decks"], s["card"]))
+        for s in board_slots:
+            s.pop("_modal"), s.pop("_decks")
+        slots.extend(board_slots[:max_slots])
+    return slots
 
 
 SIDEBOARD_SIZE = 15
