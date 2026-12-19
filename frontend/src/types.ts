@@ -51,6 +51,7 @@ export interface RepresentativeList {
 export interface Archetype extends Record3 {
   id: string
   name: string
+  rule_name?: string
   color_identity: string
   meta_share: number
   deck_count?: number

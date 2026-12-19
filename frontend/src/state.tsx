@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { useDisplayNames } from './displayNames'
 import { blockFor, presetFor } from './lib'
 import { MIN_PLAYER_STEPS, type EventSize, type Filters, type PresetData, type PresetId, type Source, type TimeWindow, type View } from './types'
 
@@ -54,12 +55,16 @@ export function usePresetData(filters: Filters) {
   }, [preset])
 
   const size = filters.size
+  const { labels, ready: namesReady } = useDisplayNames()
   return useMemo(() => {
     const data = loaded?.preset === preset ? loaded.data : null
     const error = failed?.preset === preset ? failed.message : null
     const block = data ? blockFor(data, size) : null
-    const view: View | null =
-      data && block ? { preset, size, block, archetypes: block.archetypes ?? [] } : null
-    return { preset, data, view, error, loading: !data && !error }
-  }, [loaded, failed, preset, size])
+    const archetypes = (block?.archetypes ?? []).map((a) => {
+      const named = labels[a.id]
+      return named && named.label !== a.name ? { ...a, name: named.label, rule_name: a.name } : a
+    })
+    const view: View | null = data && block && namesReady ? { preset, size, block, archetypes } : null
+    return { preset, data, view, error, loading: (!data && !error) || (!!data && !namesReady) }
+  }, [loaded, failed, preset, size, labels, namesReady])
 }

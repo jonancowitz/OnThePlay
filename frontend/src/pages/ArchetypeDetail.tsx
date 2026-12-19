@@ -94,6 +94,11 @@ export default function ArchetypeDetail({ data }: { data: View }) {
           <h2 className="mt-1 text-2xl font-semibold tracking-tight" data-testid="archetype-title">
             {a.name} <span className="ml-1 rounded bg-panel-2 px-2 py-0.5 align-middle text-xs font-normal text-dim">{a.color_identity}</span>
           </h2>
+          {a.rule_name && (
+            <p className="mt-0.5 text-xs text-dim" data-testid="rule-name">
+              Melee label. Classified by the rule “{a.rule_name}”.
+            </p>
+          )}
         </div>
         <a
           href={BUY_URL}
