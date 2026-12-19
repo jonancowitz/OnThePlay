@@ -90,7 +90,7 @@ function ColumnMenu({
   }, [open])
 
   return (
-    <div className="relative" ref={root}>
+    <div className="flex flex-col items-end" ref={root}>
       <button
         type="button"
         data-testid="tier-column-menu"
@@ -105,7 +105,7 @@ function ColumnMenu({
         <div
           role="menu"
           data-testid="tier-column-menu-panel"
-          className="absolute right-0 z-20 mt-1 w-56 rounded-lg border border-line bg-panel p-2 shadow-xl"
+          className="mt-1 max-h-80 w-56 overflow-y-auto rounded-lg border border-line bg-panel p-2 shadow-xl"
         >
           {TIER_COLUMN_OPTIONS.map((option) => (
             <label
@@ -166,7 +166,7 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
       col.accessor('name', {
         header: 'Archetype',
         cell: (c) => (
-          <Link to={{ pathname: `/archetype/${c.row.original.id}`, search }} className="font-medium text-accent hover:underline">
+          <Link to={{ pathname: `/archetype/${c.row.original.id}`, search }} className="inline-block max-w-[11rem] whitespace-normal font-medium text-accent hover:underline sm:max-w-none">
             {c.getValue()}
           </Link>
         ),
@@ -184,6 +184,7 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
       }),
       col.accessor('tier', {
         header: 'Tier',
+        sortDescFirst: false,
         cell: (c) => (
           <span className={`inline-block rounded px-2 py-0.5 text-xs font-semibold ${TIER_STYLE[c.getValue()]}`}>
             T{c.getValue()}
@@ -252,7 +253,7 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
             return (
               <span>
                 {money(a.price_usd, 'usd')}
-                <span className="ml-1 text-xs text-dim">{money(a.price_tix, 'tix')}</span>
+                <span className="ml-1 text-xs text-dim">· {money(a.price_tix, 'tix')}</span>
               </span>
             )
           }
@@ -269,7 +270,7 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
         ),
       }),
       col.accessor('n', {
-        header: 'Sample (n)',
+        header: 'Games (n)',
         cell: (c) => (
           <span className={c.getValue() < MIN_N * 8 ? 'text-dim' : ''}>{c.getValue().toLocaleString()}</span>
         ),
@@ -289,9 +290,10 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
 
   return (
     <div>
-      <div className="mb-2 flex justify-end px-1">
+      <div className="relative z-30 mb-2 flex justify-end px-1">
         <ColumnMenu visible={visible} onToggle={setColumnVisible} />
       </div>
+      <p className="mb-2 px-1 text-[11px] text-dim md:hidden">Scroll sideways to see every column.</p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm" data-testid="tier-table">
           <thead>
@@ -315,7 +317,7 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
             {table.getRowModel().rows.map((r) => (
               <tr key={r.id} className="border-b border-line/60 hover:bg-panel-2/60">
                 {r.getVisibleCells().map((c) => (
-                  <td key={c.id} className="px-3 py-2 tabular-nums">
+                  <td key={c.id} className={`px-2 py-2 tabular-nums sm:px-3 ${c.column.id === 'name' ? '' : 'whitespace-nowrap'}`}>
                     {flexRender(c.column.columnDef.cell, c.getContext())}
                   </td>
                 ))}

@@ -1,7 +1,16 @@
 import { minPlayersOf } from '../lib'
-import type { EventSize, Source } from '../types'
+import type { EventSize, Filters, Source } from '../types'
 
-export default function EmptyState({ size, file, source }: { size: EventSize; file: string; source: Source }) {
+export default function EmptyState({
+  size,
+  source,
+  setFilter,
+}: {
+  size: EventSize
+  file: string
+  source: Source
+  setFilter?: <K extends keyof Filters>(key: K, value: Filters[K]) => void
+}) {
   const min = minPlayersOf(size)
   const sourceBit = source === 'all' ? '' : ` for ${source === 'mtgo' ? 'MTGO' : 'Paper'}`
   return (
@@ -9,9 +18,29 @@ export default function EmptyState({ size, file, source }: { size: EventSize; fi
       <h2 className="text-base font-semibold">{min ? `No ${min}+ player events in this window${sourceBit}` : `No data in this window${sourceBit}`}</h2>
       <p className="mx-auto mt-2 max-w-md text-sm text-dim">
         {min
-          ? `${file}.json has no archetypes for events with at least ${min} players. Try a longer time window, a smaller event size, another source, or switch Event Size to All.`
-          : `${file}.json has no archetypes. Try a longer time window or another source.`}
+          ? `This window has no archetypes for events with at least ${min} players. Try a longer time window, a smaller event size, another source, or switch Event Size to All.`
+          : `This window has no archetypes. Try a longer time window or another source.`}
       </p>
+      {setFilter && (
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          {min && (
+            <button
+              type="button"
+              onClick={() => setFilter('size', 'all')}
+              className="rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink hover:border-accent"
+            >
+              Show all event sizes
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setFilter('window', 'last_30d')}
+            className="rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink hover:border-accent"
+          >
+            Last 30 Days
+          </button>
+        </div>
+      )}
     </div>
   )
 }

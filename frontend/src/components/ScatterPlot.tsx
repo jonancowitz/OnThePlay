@@ -35,6 +35,7 @@ interface Point {
   quad: Quadrant
   left: boolean
   labeled: boolean
+  labelDy: number
   src: Archetype
 }
 
@@ -52,7 +53,7 @@ function TooltipBody({ active, payload }: TooltipContentProps) {
   )
 }
 
-const LABELED = 14
+const LABELED = 6
 const HOVER_COLOR = '#ff8a1f'
 
 type DotProps = { cx?: number; cy?: number; fill?: string }
@@ -89,14 +90,15 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
       quad: hi ? (strong ? 'tier1' : 'over') : strong ? 'under' : 'fringe',
       left: false,
       labeled: a.meta_share >= labelShare,
+      labelDy: 4,
       src: a,
     }
   })
-  const labeled = points.filter((p) => p.labeled)
+  const labeled = points.filter((p) => p.labeled).sort((a, b) => b.src.meta_share - a.src.meta_share)
   labeled.forEach((p, i) => {
-    p.left = labeled.some(
-      (q, j) => j !== i && (q.x > p.x + 0.05 || (Math.abs(q.x - p.x) <= 0.05 && j > i)) && q.x - p.x < 2.5 && Math.abs(q.y - p.y) < 1.5,
-    )
+    const close = labeled.filter((q, j) => j !== i && Math.abs(q.x - p.x) < 3.2 && Math.abs(q.y - p.y) < 3.2)
+    p.left = close.some((q) => q.x > p.x + 0.05)
+    if (close.length) p.labelDy = p.y >= 50 ? -16 : 18
   })
 
   const byName = new Map(points.map((p) => [p.name, p]))
@@ -118,11 +120,18 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
   })
 
   return (
-    <div className="h-[max(540px,calc(100vh-330px))] w-full" data-testid="scatter-chart">
+    <div className="w-full" data-testid="scatter-chart">
+      <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-dim" data-testid="scatter-legend">
+        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-good" />Above-average share, 50%+ wins</span>
+        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-accent" />Underplayed and strong</span>
+        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-bad" />Overplayed</span>
+        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-dim" />Fringe</span>
+      </div>
+      <div className="h-[max(540px,calc(100vh-330px))] w-full">
       <ResponsiveContainer width="100%" height="100%">
         <ScatterChart margin={{ top: 12, right: 24, bottom: 28, left: 8 }}>
           <CartesianGrid stroke="#263049" strokeDasharray="3 3" />
-          <ReferenceArea x1={xMid} x2={xMax} y1={50} y2={yMax} fill="#34c38f" fillOpacity={0.05} ifOverflow="hidden" label={{ ...quadLabel('Tier 1', '#34c38f'), position: 'insideTopRight' }} />
+          <ReferenceArea x1={xMid} x2={xMax} y1={50} y2={yMax} fill="#34c38f" fillOpacity={0.05} ifOverflow="hidden" label={{ ...quadLabel('Popular / Winning', '#34c38f'), position: 'insideTopRight' }} />
           <ReferenceArea x1={0} x2={xMid} y1={50} y2={yMax} fill="#6ea8ff" fillOpacity={0.05} ifOverflow="hidden" label={{ ...quadLabel('Underplayed / Strong', '#6ea8ff'), position: 'insideTopLeft' }} />
           <ReferenceArea x1={xMid} x2={xMax} y1={yMin} y2={50} fill="#ef5b6b" fillOpacity={0.05} ifOverflow="hidden" label={{ ...quadLabel('Overplayed', '#ef5b6b'), position: 'insideBottomRight' }} />
           <ReferenceArea x1={0} x2={xMid} y1={yMin} y2={50} fill="#93a0ba" fillOpacity={0.04} ifOverflow="hidden" label={{ ...quadLabel('Fringe', '#93a0ba'), position: 'insideBottomLeft' }} />
@@ -176,7 +185,16 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
                 const pt = byName.get(value)
                 if (!pt?.labeled) return null
                 return (
-                  <text x={Number(x) + (pt.left ? -9 : 9)} y={Number(y) + 4} textAnchor={pt.left ? 'end' : 'start'} fill="#e6ebf5" fontSize={11}>
+                  <text
+                    x={Number(x) + (pt.left ? -9 : 9)}
+                    y={Number(y) + pt.labelDy}
+                    textAnchor={pt.left ? 'end' : 'start'}
+                    fill="#e6ebf5"
+                    fontSize={11}
+                    stroke="#0a0e16"
+                    strokeWidth={3}
+                    paintOrder="stroke"
+                  >
                     {pt.name}
                   </text>
                 )
@@ -211,6 +229,7 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
           )}
         </ScatterChart>
       </ResponsiveContainer>
+      </div>
     </div>
   )
 }

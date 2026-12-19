@@ -16,11 +16,16 @@ export default function MatchupMatrix({ archetypes, minN = MIN_N }: { archetypes
   const [hover, setHover] = useState<Hover | null>(null)
   const ordered = [...archetypes].sort((a, b) => b.meta_share - a.meta_share)
   const compact = ordered.length > 16
-  const cellW = compact ? 'w-[58px]' : 'w-[76px]'
+  const cellW = compact ? 'w-[52px]' : 'w-[64px]'
+  const showN = !compact || minN <= 1
 
   return (
     <div className="relative">
-      <div className="overflow-x-auto">
+      <p className="mb-2 text-[11px] text-dim">Hatched cells are low sample.</p>
+      <p className="mb-2 text-[11px] text-dim" data-noexport>
+        Hover a cell for the record and interval. Scroll sideways if a column is cut off.
+      </p>
+      <div className="overflow-x-auto pb-2">
         <table className="border-separate border-spacing-1 text-xs" data-testid="matchup-matrix">
           <thead>
             <tr>
@@ -28,7 +33,7 @@ export default function MatchupMatrix({ archetypes, minN = MIN_N }: { archetypes
                 <span className="block pb-1">Row deck vs column deck</span>
               </th>
               {ordered.map((c) => (
-                <th key={c.id} scope="col" className={`${cellW} px-1 pb-1 text-center align-bottom font-medium leading-tight text-ink ${compact ? 'text-[10px]' : ''}`}>
+                <th key={c.id} scope="col" className={`${cellW} px-1 pb-1 text-center align-bottom font-medium leading-tight text-ink ${compact ? 'min-w-[52px] text-[10px]' : 'min-w-[64px] text-[11px]'}`}>
                   {c.name}
                   <span className="mt-0.5 block text-[10px] font-normal text-dim">{pct(c.meta_share, 0)} share</span>
                 </th>
@@ -47,7 +52,8 @@ export default function MatchupMatrix({ archetypes, minN = MIN_N }: { archetypes
                   const mirror = r.id === c.id
                   const cell = r.matchups[c.id]
                   const low = !mirror && (!cell || cell.n < minN || cell.win_rate === null)
-                  const base = `flex ${compact ? 'h-[44px] w-[58px] text-[12px]' : 'h-[56px] w-[76px] text-[13px]'} flex-col items-center justify-center rounded-md font-semibold tabular-nums`
+                  const thinEvent = minN <= 1 && !!cell && cell.n < 3
+                  const base = `flex ${compact ? 'h-[42px] w-[52px] text-[11px]' : 'h-[50px] w-[64px] text-[13px]'} flex-col items-center justify-center rounded-md font-semibold tabular-nums`
                   const handlers = {
                     onMouseEnter: (e: React.MouseEvent) => setHover({ x: e.clientX, y: e.clientY, row: r, col: c, cell }),
                     onMouseMove: (e: React.MouseEvent) => setHover((h) => (h ? { ...h, x: e.clientX, y: e.clientY } : h)),
@@ -69,11 +75,11 @@ export default function MatchupMatrix({ archetypes, minN = MIN_N }: { archetypes
                           {...handlers}
                           data-testid={`cell-${r.id}-${c.id}`}
                           data-kind={low ? 'low' : 'ok'}
-                          className={`${base} ${low ? 'hatch opacity-45' : ''}`}
+                          className={`${base} ${low || thinEvent ? 'hatch hatch-low' : ''}`}
                           style={{ backgroundColor: cellColor(cell.win_rate) }}
                         >
                           <span>{pct(cell.win_rate, 0)}</span>
-                          {!compact && <span className="text-[10px] font-normal opacity-80">n={cell.n}</span>}
+                          {showN && <span className="text-[10px] font-semibold text-ink">n={cell.n}</span>}
                         </div>
                       ) : (
                         <div {...handlers} data-kind="empty" className={`${base} bg-panel-2 text-dim`}>
@@ -97,7 +103,7 @@ export default function MatchupMatrix({ archetypes, minN = MIN_N }: { archetypes
         </div>
         {minN > 1 && (
           <div className="flex items-center gap-2">
-            <span className="hatch inline-block h-4 w-6 rounded opacity-60" style={{ backgroundColor: cellColor(0.5) }} />
+            <span className="hatch hatch-low inline-block h-4 w-6 rounded" style={{ backgroundColor: cellColor(0.5) }} />
             <span>n &lt; {minN}: low sample, do not trust</span>
           </div>
         )}
@@ -113,7 +119,10 @@ export default function MatchupMatrix({ archetypes, minN = MIN_N }: { archetypes
           data-testid="matrix-tooltip"
           data-noexport
           className="pointer-events-none fixed z-50 w-60 rounded-lg border border-line bg-bg/95 px-3 py-2 text-xs shadow-xl"
-          style={{ left: Math.min(hover.x + 14, window.innerWidth - 260), top: hover.y + 14 }}
+          style={{
+            left: Math.min(hover.x + 14, window.innerWidth - 260),
+            top: Math.min(hover.y + 14, window.innerHeight - 180),
+          }}
         >
           <div className="mb-1 text-sm font-semibold">
             {hover.row.name} <span className="font-normal text-dim">vs</span> {hover.col.name}
