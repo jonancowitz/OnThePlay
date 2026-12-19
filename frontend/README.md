@@ -9,6 +9,8 @@ npm run build    # type-check + production build into dist/
 npm run sync-data # copy ../analytics/out/last_*.json into public/data/
 ```
 
+GitHub project Pages is served at `https://jonancowitz.github.io/OnThePlay/`. The Pages workflow sets `VITE_BASE=/OnThePlay/` so hashed assets and `public/data` resolve under that path. Local builds keep the default relative base (`./`).
+
 ## Data contract
 
 The app reads `public/data/<file>.json` at runtime. All-source windows are `last_7d`, `last_14d`, `last_30d`, `last_60d`. MTGO and Paper use `last_<N>d_mtgo` and `last_<N>d_paper`. Each file has `format`, `preset`, `generated_at`, and a block of `window`, `tournaments`, `total_decks`, `unclassified_share`, `archetypes[]` (all events, top level) plus a sibling `large_events` object with the same fields limited to events with at least 64 players, and a `min_players_blocks` object keyed by `"16"`, `"32"`, `"64"`, `"128"`, `"256"`, each with the same fields (shape in `src/types.ts`). `large_events` is an alias of the `"64"` block.

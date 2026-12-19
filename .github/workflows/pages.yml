@@ -1,0 +1,84 @@
+name: Deploy GitHub Pages
+
+# Builds the static dashboard from frontend/ and publishes it to
+# https://jonancowitz.github.io/OnThePlay/. This job does not scrape MTGO,
+# Melee, or TopDeck; it only copies already-committed analytics JSON and
+# runs the Vite production build.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_run:
+    workflows:
+      - Update meta
+      - Update TopDeck
+      - Update display names
+    types: [completed]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.repository.default_branch || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Copy committed analytics into frontend/public/data
+        working-directory: frontend
+        run: npm run sync-data
+
+      - name: Build dashboard for GitHub project Pages
+        working-directory: frontend
+        env:
+          VITE_BASE: /OnThePlay/
+        run: npm run build
+
+      - name: Confirm the build includes dashboard data
+        run: |
+          test -f frontend/dist/index.html
+          test -f frontend/dist/data/last_30d.json
+          test -f frontend/dist/data/events.json
+          test -f frontend/dist/data/display_names.json
+          grep -q '/OnThePlay/' frontend/dist/index.html
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
