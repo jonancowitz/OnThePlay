@@ -158,7 +158,7 @@ def test_ev_in_payload_uses_meta_share_weights(ready):
 def test_date_window_and_min_players(ready):
     conn, rules = ready
     narrow = build_preset(conn, rules, Preset("n", days=2), as_of=AS_OF, generated_at="t")
-    assert narrow["window"] == {"since": "2026-11-14", "until": "2026-11-15", "min_players": None}
+    assert narrow["window"] == {"since": "2026-11-14", "until": "2026-11-15", "min_players": None, "source": "all"}
     assert narrow["tournaments"] == 2 and narrow["total_decks"] == 5
     big = build_preset(conn, rules, Preset("b", days=30, min_players=64), as_of=AS_OF, generated_at="t")
     assert big["total_decks"] == 0 and big["archetypes"] == []
@@ -201,7 +201,10 @@ def test_export_writes_one_file_per_preset(ready, tmp_path):
     assert sorted(p.days for p in presets.values()) == [7, 14, 30, 60]
     paths = export_presets(conn, rules, presets, tmp_path, generated_at="2026-11-15T00:00:00+00:00")
     assert sorted(p.name for p in paths) == [
-        "last_14d.json", "last_30d.json", "last_60d.json", "last_7d.json"]
+        "last_14d.json", "last_14d_mtgo.json", "last_14d_paper.json",
+        "last_30d.json", "last_30d_mtgo.json", "last_30d_paper.json",
+        "last_60d.json", "last_60d_mtgo.json", "last_60d_paper.json",
+        "last_7d.json", "last_7d_mtgo.json", "last_7d_paper.json"]
     assert not (tmp_path / "post_ban.json").exists()
     data = json.loads((tmp_path / "last_14d.json").read_text())
     assert data["preset"] == "last_14d" and data["window"]["until"] == "2026-11-15"  # as_of = newest event
@@ -318,7 +321,7 @@ def test_representative_list_fields_and_counts():
     bolt = next(c for c in rep["mainboard"] if c["name"] == "Bolt")
     assert bolt == {"name": "Bolt", "quantity": 4, "image_uri": "http://img/bolt"}
     assert (rep["player"], rep["decklist_id"]) == ("Ana", 7)
-    assert rep["event"] == {"name": "Event", "date": "2026-11-12", "source": "MTGO", "uri": "u"}
+    assert rep["event"] == {"id": 1, "name": "Event", "date": "2026-11-12", "source": "MTGO", "uri": "u"}
     assert (rep["mainboard_count"], rep["sideboard_count"]) == (60, 15)
     assert representative_list([], {}) == {"mainboard": [], "sideboard": []}
 

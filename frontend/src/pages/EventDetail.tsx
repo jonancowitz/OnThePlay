@@ -1,0 +1,162 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useLocation, useParams } from 'react-router-dom'
+import DeckList from '../components/DeckList'
+import MatchupMatrix from '../components/MatchupMatrix'
+import Panel from '../components/Panel'
+import { useDisplayNames } from '../displayNames'
+import type { CardEntry, EventDetailData, EventPlayer } from '../types'
+
+function withImages(cards: CardEntry[], images: Record<string, string>): CardEntry[] {
+  return cards.map((c) => ({ ...c, image_uri: c.image_uri || images[c.name] || images[c.name.split(' // ')[0]] || '' }))
+}
+
+function PlayerList({ player, images, open, onToggle }: { player: EventPlayer; images: Record<string, string>; open: boolean; onToggle: () => void }) {
+  const place = player.standing !== null ? `#${player.standing}` : null
+  return (
+    <article className="rounded-lg border border-line bg-panel-2/40" data-testid="event-player">
+      <button type="button" onClick={onToggle} className="flex w-full flex-wrap items-baseline justify-between gap-2 px-4 py-3 text-left">
+        <span className="font-medium">
+          {place && <span className="mr-2 tabular-nums text-dim">{place}</span>}
+          {player.player}
+        </span>
+        <span className="text-xs text-dim">
+          {player.archetype}
+          {player.record ? ` · ${player.record}` : ''}
+          {` · ${player.mainboard_count}+${player.sideboard_count}`}
+        </span>
+      </button>
+      {open && (
+        <div className="border-t border-line px-4 py-3">
+          <DeckList main={withImages(player.mainboard, images)} side={withImages(player.sideboard, images)} />
+        </div>
+      )}
+    </article>
+  )
+}
+
+export default function EventDetail() {
+  const { id } = useParams()
+  const { search } = useLocation()
+  const { labels } = useDisplayNames()
+  const [event, setEvent] = useState<EventDetailData | null>(null)
+  const [images, setImages] = useState<Record<string, string>>({})
+  const [error, setError] = useState<string | null>(null)
+  const [openId, setOpenId] = useState<number | null>(null)
+  const [expandAll, setExpandAll] = useState(false)
+
+  useEffect(() => {
+    setExpandAll(false)
+    setOpenId(null)
+    setEvent(null)
+    setError(null)
+    const ctrl = new AbortController()
+    Promise.all([
+      fetch(`${import.meta.env.BASE_URL}data/events/${id}.json`, { signal: ctrl.signal }).then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`)
+        return r.json() as Promise<EventDetailData>
+      }),
+      fetch(`${import.meta.env.BASE_URL}data/card_images.json`, { signal: ctrl.signal })
+        .then((r) => (r.ok ? (r.json() as Promise<Record<string, string>>) : {}))
+        .catch(() => ({})),
+    ])
+      .then(([doc, imgs]) => {
+        setEvent(doc)
+        setImages(imgs)
+        setOpenId(doc.players[0]?.decklist_id ?? null)
+      })
+      .catch((e: unknown) => {
+        if (!ctrl.signal.aborted) setError(e instanceof Error ? e.message : String(e))
+      })
+    return () => ctrl.abort()
+  }, [id])
+
+  const archetypes = useMemo(() => {
+    return (event?.archetypes ?? []).map((a) => {
+      const named = labels[a.id]
+      return named && named.label !== a.name ? { ...a, name: named.label, rule_name: a.name } : a
+    })
+  }, [event, labels])
+
+  if (error) {
+    return (
+      <div className="rounded-xl border border-line bg-panel p-6">
+        <p className="mb-2">Could not load this event ({error}).</p>
+        <Link to={{ pathname: '/events', search }} className="text-accent hover:underline">
+          Back to tournaments
+        </Link>
+      </div>
+    )
+  }
+  if (!event) return <div className="p-8 text-center text-dim">Loading event…</div>
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div>
+        <Link to={{ pathname: '/events', search }} className="text-xs text-dim hover:text-ink">
+          ← Tournaments
+        </Link>
+        <h2 className="mt-1 text-2xl font-semibold tracking-tight" data-testid="event-title">
+          {event.name}
+        </h2>
+        <p className="mt-1 text-sm text-dim" data-testid="event-meta">
+          {event.date} · {event.source} · {event.player_count} players · {event.players.length} lists
+          {event.uri ? (
+            <>
+              {' · '}
+              <a href={event.uri} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                Source page
+              </a>
+            </>
+          ) : null}
+        </p>
+      </div>
+
+      {event.has_pairings ? (
+        <Panel
+          title="Event matchup matrix"
+          subtitle="Win rates from this event's published pairings only. Mirrors are marked and excluded from the other cells."
+          exportName={`onetheplay-event-${event.id}-matrix`}
+        >
+          {archetypes.length > 0 ? (
+            <MatchupMatrix archetypes={archetypes} minN={1} />
+          ) : (
+            <p className="text-sm text-dim">No classified decks in this event.</p>
+          )}
+        </Panel>
+      ) : (
+        <div data-testid="no-pairings" className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim">
+          {event.pairing_note ?? 'This event published decklists without round pairings, so no matchup matrix is shown.'}
+        </div>
+      )}
+
+      <Panel
+        title="Player 75s"
+        subtitle="Each list is the deck that player registered. Standing and record are shown when the event published them."
+        actions={
+          <button
+            type="button"
+            className="rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs"
+            onClick={() => setExpandAll((v) => !v)}
+          >
+            {expandAll ? 'Collapse lists' : 'Show every 75'}
+          </button>
+        }
+      >
+        <div className="flex flex-col gap-2" data-testid="event-players">
+          {event.players.map((p) => (
+            <PlayerList
+              key={p.decklist_id}
+              player={{
+                ...p,
+                archetype: (p.archetype_id && labels[p.archetype_id]?.label) || p.archetype,
+              }}
+              images={images}
+              open={expandAll || openId === p.decklist_id}
+              onToggle={() => setOpenId((cur) => (cur === p.decklist_id ? null : p.decklist_id))}
+            />
+          ))}
+        </div>
+      </Panel>
+    </div>
+  )
+}

@@ -40,6 +40,14 @@ MAX_COPIES = 4
 DEFAULT_PRESETS_PATH = "analytics/presets.yaml"
 DEFAULT_OUT_DIR = "analytics/out"
 
+# UI source filter. Paper is Melee + TopDeck. `all` keeps every ingested source.
+SOURCE_FILTERS: dict[str, tuple[str, ...] | None] = {
+    "all": None,
+    "mtgo": ("MTGO",),
+    "paper": ("MELEE", "TOPDECK"),
+}
+SOURCE_FILE_SUFFIX = {"all": "", "mtgo": "_mtgo", "paper": "_paper"}
+
 
 @dataclass(frozen=True)
 class Record:
@@ -281,6 +289,39 @@ def representative_deck(decks: list[Deck]) -> Deck | None:
     return max(pool, key=lambda d: (cosine_similarity(d.vector(), centroid), -d.id))
 
 
+def top8_conversion(decks: list[Deck]) -> dict[str, Any]:
+    """Share of an archetype's decks that finished in the event top 8.
+
+    Only decks with a stored standing count. Events that published no standings
+    are left out of the denominator; `conversion_n` is that remaining sample.
+    """
+    ranked = [d for d in decks if d.standing is not None]
+    top8 = sum(1 for d in ranked if d.standing <= 8)
+    n = len(ranked)
+    return {
+        "conversion_top8": top8,
+        "conversion_n": n,
+        "conversion_rate": _round(top8 / n) if n else None,
+    }
+
+
+def estimated_price(rep: dict[str, Any], prices: dict[str, float]) -> float | None:
+    """Sum of Scryfall unit prices for the representative 75.
+
+    Returns None (blank in the UI) when the list is empty or any card has no price.
+    """
+    cards = list(rep.get("mainboard") or []) + list(rep.get("sideboard") or [])
+    if not cards:
+        return None
+    total = 0.0
+    for card in cards:
+        unit = prices.get(normalize_name(card["name"]))
+        if unit is None:
+            return None
+        total += unit * int(card["quantity"])
+    return round(total, 2)
+
+
 def representative_list(
     decks: list[Deck], image_uris: dict[str, str]
 ) -> dict[str, Any]:
@@ -302,6 +343,7 @@ def representative_list(
         "decklist_id": best.id,
         "player": best.player_name,
         "event": {
+            "id": best.tournament_id,
             "name": best.event_name,
             "date": best.event_date,
             "source": best.event_source,
@@ -325,6 +367,9 @@ def compute_preset(
     min_matchup_n: int = MIN_MATCHUP_N,
     min_archetype_decks: int = MIN_ARCHETYPE_DECKS,
     extra: dict[str, Any] | None = None,
+    prior_shares: dict[str, float] | None = None,
+    prices_usd: dict[str, float] | None = None,
+    prices_tix: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     total_decks = len(decks)
     by_arch: dict[str, list[Deck]] = defaultdict(list)
@@ -354,14 +399,22 @@ def compute_preset(
         }
         lt45, lt40, stdev = bad_matchups(arch, top10, cells, min_matchup_n)
         block = stat_block(overall)
+        rep = representative_list(members, image_uris)
+        prior = None if prior_shares is None else prior_shares.get(arch, 0.0)
+        share = shares[arch]
         out_arches.append(
             {
                 "id": info.id,
                 "name": info.name,
                 "color_identity": info.color_identity,
-                "meta_share": _round(shares[arch]),
+                "meta_share": _round(share),
+                "meta_share_prior": _round(prior) if prior is not None else None,
+                "meta_share_delta": _round(share - prior) if prior is not None else None,
                 "deck_count": len(members),
                 **block,
+                **top8_conversion(members),
+                "price_usd": estimated_price(rep, prices_usd or {}),
+                "price_tix": estimated_price(rep, prices_tix or {}),
                 "ev": _round(field_weighted_ev(arch, shares, top12, cells)),
                 "bad_matchups_45": lt45,
                 "bad_matchups_40": lt40,
@@ -369,7 +422,7 @@ def compute_preset(
                 "mirror_matches": mirrors.get(arch, 0),
                 "matchups": matchups,
                 "flex_slots": flex_slots(members, per_deck),
-                "representative_list": representative_list(members, image_uris),
+                "representative_list": rep,
             }
         )
 
@@ -416,6 +469,8 @@ def build_preset(
     generated_at: str | None = None,
     min_matchup_n: int = MIN_MATCHUP_N,
     min_archetype_decks: int = MIN_ARCHETYPE_DECKS,
+    sources: tuple[str, ...] | None = None,
+    source_key: str = "all",
 ) -> dict[str, Any]:
     """One time-window payload plus event-size slices of the same window.
 
@@ -424,10 +479,14 @@ def build_preset(
     "256"); each block repeats the top-level fields for only the events with at least
     that many players. `large_events` is an alias of the `large_event_min_players`
     block (64) kept for existing consumers.
+
+    `sources` restricts the slice to those tournament sources (MTGO, or MELEE+TOPDECK
+    for Paper). Time window, player floor and source all apply together.
     """
     kwargs = dict(
         as_of=as_of, generated_at=generated_at,
         min_matchup_n=min_matchup_n, min_archetype_decks=min_archetype_decks,
+        sources=sources, source_key=source_key,
     )
     payload = _build_payload(conn, rules, preset, **kwargs)
     if preset.min_players:
@@ -457,11 +516,16 @@ def _build_payload(
     generated_at: str | None = None,
     min_matchup_n: int = MIN_MATCHUP_N,
     min_archetype_decks: int = MIN_ARCHETYPE_DECKS,
+    sources: tuple[str, ...] | None = None,
+    source_key: str = "all",
 ) -> dict[str, Any]:
     format_key = rules.format
     since, until = preset.window(as_of)
     decks = list(
-        load_decks(conn, format_key, since=since, until=until, min_players=preset.min_players)
+        load_decks(
+            conn, format_key, since=since, until=until,
+            min_players=preset.min_players, sources=sources,
+        )
     )
     row_to_slug, infos = _archetype_infos(conn, rules)
     deck_arch = {
@@ -484,6 +548,9 @@ def _build_payload(
     if preset.min_players:
         sql += " AND t.player_count >= ?"
         params.append(preset.min_players)
+    if sources:
+        sql += f" AND t.source IN ({','.join('?' * len(sources))})"
+        params.extend(sources)
     matches = [
         MatchRow(r[0], r[1], r[2], bool(r[3])) for r in conn.execute(sql, params)
     ]
@@ -496,12 +563,45 @@ def _build_payload(
     if preset.min_players:
         t_sql += " AND player_count >= ?"
         t_params.append(preset.min_players)
+    if sources:
+        t_sql += f" AND source IN ({','.join('?' * len(sources))})"
+        t_params.extend(sources)
     n_tournaments, n_pairings = conn.execute(t_sql, t_params).fetchone()
 
     image_uris = {
         normalize_name(r["name"]): r["image_uri"] or ""
         for r in conn.execute("SELECT name, image_uri FROM cards")
     }
+    prices_usd, prices_tix = {}, {}
+    for r in conn.execute("SELECT name, price_usd, price_tix FROM cards"):
+        key = normalize_name(r["name"])
+        if r["price_usd"] is not None:
+            prices_usd[key] = float(r["price_usd"])
+        if r["price_tix"] is not None:
+            prices_tix[key] = float(r["price_tix"])
+
+    prior_shares = None
+    prior_window = None
+    if preset.days and since:
+        prior_until = (date.fromisoformat(since) - timedelta(days=1)).isoformat()
+        prior_since = (date.fromisoformat(prior_until) - timedelta(days=preset.days - 1)).isoformat()
+        prior_window = {"since": prior_since, "until": prior_until}
+        prior_decks = list(
+            load_decks(
+                conn, format_key, since=prior_since, until=prior_until,
+                min_players=preset.min_players, sources=sources,
+            )
+        )
+        if prior_decks:
+            counts: dict[str, int] = defaultdict(int)
+            for d in prior_decks:
+                slug = deck_arch.get(d.id)
+                if slug is not None:
+                    counts[slug] += 1
+            prior_shares = {a: n / len(prior_decks) for a, n in counts.items()}
+        else:
+            prior_shares = None
+
     return compute_preset(
         preset=preset.name,
         format_key=format_key,
@@ -513,8 +613,15 @@ def _build_payload(
         generated_at=generated_at or datetime.now(timezone.utc).isoformat(timespec="seconds"),
         min_matchup_n=min_matchup_n,
         min_archetype_decks=min_archetype_decks,
+        prior_shares=prior_shares,
+        prices_usd=prices_usd,
+        prices_tix=prices_tix,
         extra={
-            "window": {"since": since, "until": until, "min_players": preset.min_players},
+            "window": {
+                "since": since, "until": until, "min_players": preset.min_players,
+                "source": source_key,
+            },
+            "prior_window": prior_window,
             "tournaments": n_tournaments,
             "tournaments_with_pairings": n_pairings,
             "tournaments_list_only": n_tournaments - n_pairings,
@@ -539,9 +646,14 @@ def export_presets(
     wanted = list(only) if only else list(presets)
     written = []
     for name in wanted:
-        payload = build_preset(
-            conn, rules, presets[name], as_of=as_of, generated_at=generated_at,
-            min_matchup_n=min_matchup_n, min_archetype_decks=min_archetype_decks,
-        )
-        written.append(write_json(Path(out_dir) / f"{name}.json", payload, compact=True))
+        for source_key, sources in SOURCE_FILTERS.items():
+            payload = build_preset(
+                conn, rules, presets[name], as_of=as_of, generated_at=generated_at,
+                min_matchup_n=min_matchup_n, min_archetype_decks=min_archetype_decks,
+                sources=sources, source_key=source_key,
+            )
+            suffix = SOURCE_FILE_SUFFIX[source_key]
+            written.append(
+                write_json(Path(out_dir) / f"{name}{suffix}.json", payload, compact=True)
+            )
     return written

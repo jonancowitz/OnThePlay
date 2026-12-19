@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS cards (
     color_identity TEXT NOT NULL DEFAULT '',   -- color identity, WUBRG order
     image_uri      TEXT,
     scryfall_uri   TEXT,
+    price_usd      REAL,                       -- Scryfall paper USD, NULL if unpriced
+    price_tix      REAL,                       -- Scryfall MTGO tix, NULL if unpriced
     pauper_legal   INTEGER NOT NULL DEFAULT 1 CHECK (pauper_legal IN (0, 1))
 );
 CREATE INDEX IF NOT EXISTS idx_cards_name ON cards(name);

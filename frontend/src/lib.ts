@@ -1,5 +1,5 @@
 import { toPng } from 'html-to-image'
-import type { DatasetBlock, EventSize, Filters, MinPlayers, PresetData, PresetId, Record3 } from './types'
+import type { DatasetBlock, EventSize, Filters, MinPlayers, PresetData, PresetId, Record3, Source } from './types'
 
 export const MIN_N = 15
 export const BUY_URL = 'https://example.com/buy-this-75'
@@ -30,6 +30,26 @@ export function blockFor(data: PresetData, size: EventSize): DatasetBlock {
 
 export function presetFor(f: Filters): PresetId {
   return f.window
+}
+
+export function dataFileFor(f: Filters): string {
+  return f.source === 'all' ? f.window : `${f.window}_${f.source}`
+}
+
+export function paperOrMtgo(source: string): Source {
+  return source === 'MTGO' ? 'mtgo' : 'paper'
+}
+
+export function trendLabel(delta: number | null | undefined): string {
+  if (delta === null || delta === undefined) return NA
+  const pts = delta * 100
+  const sign = pts > 0 ? '+' : ''
+  return `${sign}${pts.toFixed(1)} pts`
+}
+
+export function money(value: number | null | undefined, currency: 'usd' | 'tix'): string {
+  if (value === null || value === undefined) return NA
+  return currency === 'usd' ? `$${value.toFixed(0)}` : `${value.toFixed(1)} tix`
 }
 
 export function tierFor(ev: number | null): 1 | 2 | 3 | 4 {

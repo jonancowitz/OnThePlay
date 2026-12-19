@@ -4,6 +4,8 @@ import FilterBar from './components/FilterBar'
 import Matchups from './pages/Matchups'
 import Overview from './pages/Overview'
 import ArchetypeDetail from './pages/ArchetypeDetail'
+import Events from './pages/Events'
+import EventDetail from './pages/EventDetail'
 import { useFilters, usePresetData } from './state'
 
 const navCls = ({ isActive }: { isActive: boolean }) =>
@@ -13,8 +15,9 @@ const navCls = ({ isActive }: { isActive: boolean }) =>
 
 export default function App() {
   const { filters, setFilter } = useFilters()
-  const { data, view, error, loading, preset } = usePresetData(filters)
-  const { search } = useLocation()
+  const { data, view, error, loading, file } = usePresetData(filters)
+  const { search, pathname } = useLocation()
+  const eventRoute = pathname.startsWith('/event')
 
   return (
     <div className="mx-auto flex min-h-screen max-w-[1760px] flex-col gap-5 px-4 py-5">
@@ -32,28 +35,40 @@ export default function App() {
           <NavLink to={{ pathname: '/matchups', search }} className={navCls}>
             Matchup matrix
           </NavLink>
+          <NavLink to={{ pathname: '/events', search }} className={navCls}>
+            Tournaments
+          </NavLink>
         </nav>
       </header>
 
-      <FilterBar filters={filters} setFilter={setFilter} preset={preset} generatedAt={data?.generated_at} block={view?.block} />
+      <FilterBar filters={filters} setFilter={setFilter} file={file} generatedAt={data?.generated_at} block={view?.block} />
 
       {error && (
         <div role="alert" className="rounded-lg border border-bad/50 bg-bad/10 p-4 text-sm">
-          Could not load <code>data/{preset}.json</code> ({error}).
+          Could not load <code>data/{file}.json</code> ({error}).
         </div>
       )}
-      {loading && <div className="p-8 text-center text-dim">Loading {preset}…</div>}
+      {loading && !eventRoute && <div className="p-8 text-center text-dim">Loading {file}…</div>}
 
-      {view && view.archetypes.length === 0 && <EmptyState size={view.size} preset={preset} />}
-
-      {view && view.archetypes.length > 0 && (
-        <Routes>
-          <Route path="/" element={<Overview data={view} />} />
-          <Route path="/matchups" element={<Matchups data={view} />} />
-          <Route path="/archetype/:id" element={<ArchetypeDetail data={view} />} />
-          <Route path="*" element={<div className="p-8 text-dim">Page not found.</div>} />
-        </Routes>
+      {view && view.archetypes.length === 0 && !eventRoute && pathname !== '/events' && (
+        <EmptyState size={view.size} file={file} source={filters.source} />
       )}
+
+      <Routes>
+        {view && view.archetypes.length > 0 && (
+          <>
+            <Route path="/" element={<Overview data={view} />} />
+            <Route path="/matchups" element={<Matchups data={view} />} />
+            <Route path="/archetype/:id" element={<ArchetypeDetail data={view} />} />
+          </>
+        )}
+        <Route
+          path="/events"
+          element={<Events filters={filters} since={view?.block.window?.since ?? data?.window?.since} until={view?.block.window?.until ?? data?.window?.until} />}
+        />
+        <Route path="/event/:id" element={<EventDetail />} />
+        <Route path="*" element={view && view.archetypes.length > 0 ? <div className="p-8 text-dim">Page not found.</div> : null} />
+      </Routes>
 
       <footer className="mt-auto pt-6 text-xs text-dim">
         Win rates exclude draws. Intervals are 95% Wilson score. Mirrors are excluded from every aggregate.

@@ -37,6 +37,10 @@ def connect(path: str | os.PathLike[str] = ":memory:") -> sqlite3.Connection:
 def init_schema(conn: sqlite3.Connection) -> None:
     sql = resources.files("ontheplay").joinpath("schema.sql").read_text("utf-8")
     conn.executescript(sql)
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(cards)")}
+    for name, decl in (("price_usd", "REAL"), ("price_tix", "REAL")):
+        if name not in cols:
+            conn.execute(f"ALTER TABLE cards ADD COLUMN {name} {decl}")
     conn.commit()
 
 

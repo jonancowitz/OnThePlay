@@ -166,6 +166,7 @@ def cmd_classify(args: argparse.Namespace) -> int:
 
 def cmd_analyze(args: argparse.Namespace) -> int:
     from .analytics import export_presets, load_presets
+    from .events import export_events
     from .rules import load_rules
 
     rules = load_rules(_resolve(args.rules))
@@ -182,6 +183,8 @@ def cmd_analyze(args: argparse.Namespace) -> int:
     )
     for path in paths:
         print(f"wrote {path}")
+    event_paths = export_events(conn, rules, args.out, as_of=as_of)
+    print(f"wrote {len(event_paths) - 2} event files, events.json and card_images.json")
     conn.close()
     return 0
 

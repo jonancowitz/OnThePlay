@@ -11,7 +11,7 @@ npm run sync-data # copy ../analytics/out/last_*.json into public/data/
 
 ## Data contract
 
-The app reads `public/data/<preset>.json` at runtime (`last_7d`, `last_14d`, `last_30d`, `last_60d`). Each file has `format`, `preset`, `generated_at`, and a block of `window`, `tournaments`, `total_decks`, `unclassified_share`, `archetypes[]` (all events, top level) plus a sibling `large_events` object with the same fields limited to events with at least 64 players, and a `min_players_blocks` object keyed by `"16"`, `"32"`, `"64"`, `"128"`, `"256"`, each with the same fields (shape in `src/types.ts`). `large_events` is an alias of the `"64"` block.
+The app reads `public/data/<file>.json` at runtime. All-source windows are `last_7d`, `last_14d`, `last_30d`, `last_60d`. MTGO and Paper use `last_<N>d_mtgo` and `last_<N>d_paper`. Each file has `format`, `preset`, `generated_at`, and a block of `window`, `tournaments`, `total_decks`, `unclassified_share`, `archetypes[]` (all events, top level) plus a sibling `large_events` object with the same fields limited to events with at least 64 players, and a `min_players_blocks` object keyed by `"16"`, `"32"`, `"64"`, `"128"`, `"256"`, each with the same fields (shape in `src/types.ts`). `large_events` is an alias of the `"64"` block.
 
 **`public/data/` is the analytics pipeline's output**, copied from `analytics/out/` (`npm run sync-data`). There are no placeholder or generated fixtures any more; the frontend never writes served data. Re-run `sync-data` (and commit) after the pipeline refreshes `analytics/out/`.
 
@@ -28,14 +28,15 @@ Conventions the UI relies on:
 ## Filters
 
 - Time window (Last 7 / 14 / 30 / 60 Days) chooses the file. Event Size is its own control, a minimum-players threshold in powers of two: `All`, `16+`, `32+`, `64+`, `128+`, `256+`. `All` renders the file's top-level `archetypes`; `N+` renders the block for that threshold from the same file, so changing the window changes the N+ data too. Blocks are looked up in `min_players_blocks["<N>"]`; for 64, `large_events` is used as a fallback if `min_players_blocks["64"]` is absent. A missing block, or one with no archetypes, shows an empty state. Unknown values in the URL (for example the old `window=post_ban`) fall back to Last 30 Days; `size=64plus` still works.
-- **Source (All / MTGO / Paper) is a client-side no-op for now**: the JSON is not split by source, so every selection shows the same data and the bar says so. When the pipeline emits per-source files, extend `presetFor()` in `src/lib.ts`.
+- Source (All / MTGO / Paper) chooses the matching file (`dataFileFor()` in `src/lib.ts`). Paper is Melee + TopDeck. Time window, event size and source combine.
 - Filters live in the URL hash query (`#/?window=last_60d&size=all&source=all`), so views are shareable.
 
 ## Routes (hash router, so it works on static hosting)
 
-- `#/` overview: meta share vs win rate scatter (95% CI bars, quadrants; top 14 decks labeled) and the sortable tier/EV table. Archetypes with n < 100 are hidden by default (checkbox), which keeps thin samples out of the EV ranking.
+- `#/` overview: meta share vs win rate scatter (95% CI bars, quadrants; top 14 decks labeled) and the sortable tier table. The table shows meta share with trend versus the prior window, tier, win rate, top-8 conversion, deck count, estimated representative-75 price, field-weighted EV, bad matchups and sample size. Archetypes with n < 100 are hidden by default (checkbox), which keeps thin samples out of the EV ranking.
 - `#/matchups` matchup matrix heatmap; shows the top 16 decks by meta share by default (selector for 8 / 12 / 24 / all).
 - `#/archetype/:id` drill-down: best/worst matchups, representative 75 with card hover, flex-slot table, "Buy this 75" placeholder (`BUY_URL` in `src/lib.ts`).
+- `#/events` tournament list for the current filters. `#/event/:id` shows every player's 75, standing or record when present, and that event's matchup matrix when pairings exist.
 
 **Display names.** `public/data/display_names.json` is a copy of `analytics/names/display_names.json` (the weekly Melee deck-title vote, keyed by archetype slug, copied by `npm run sync-data`). When a slug has a non-empty `display_label` it replaces the rule name everywhere (scatter, tier table, matrix, drill-down, exports); otherwise the rule name from the window file is kept. The labels come from one fixed 60-day, all-events vote, so a deck's name never changes with the time window or event size. The drill-down notes the underlying rule name when the label differs.
 

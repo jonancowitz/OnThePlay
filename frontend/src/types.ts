@@ -32,6 +32,7 @@ export interface CardEntry {
 }
 
 export interface RepresentativeEvent {
+  id?: number
   name?: string
   date?: string
   source?: string
@@ -54,7 +55,14 @@ export interface Archetype extends Record3 {
   rule_name?: string
   color_identity: string
   meta_share: number
+  meta_share_prior?: number | null
+  meta_share_delta?: number | null
   deck_count?: number
+  conversion_top8?: number
+  conversion_n?: number
+  conversion_rate?: number | null
+  price_usd?: number | null
+  price_tix?: number | null
   ev: number | null
   bad_matchups_45: number
   bad_matchups_40: number
@@ -66,7 +74,8 @@ export interface Archetype extends Record3 {
 }
 
 export interface DatasetBlock {
-  window?: { since?: string; until?: string; min_players?: number | null }
+  window?: { since?: string; until?: string; min_players?: number | null; source?: string }
+  prior_window?: { since?: string; until?: string } | null
   tournaments?: number
   total_decks?: number
   unclassified_share?: number
@@ -84,7 +93,57 @@ export interface PresetData extends DatasetBlock {
 export interface View {
   preset: PresetId
   size: EventSize
+  source: Source
+  file: string
   block: DatasetBlock
+  archetypes: Archetype[]
+}
+
+export interface EventIndexRow {
+  id: number
+  name: string
+  source: string
+  date: string
+  player_count: number
+  has_pairings: boolean
+  deck_count: number
+  uri?: string | null
+}
+
+export interface EventsIndex {
+  format: string
+  generated_at: string
+  window: { since: string; until: string; days: number }
+  events: EventIndexRow[]
+}
+
+export interface EventPlayer {
+  decklist_id: number
+  player: string
+  standing: number | null
+  wins: number | null
+  losses: number | null
+  draws: number | null
+  record: string | null
+  archetype_id: string | null
+  archetype: string
+  mainboard: CardEntry[]
+  sideboard: CardEntry[]
+  mainboard_count: number
+  sideboard_count: number
+}
+
+export interface EventDetailData {
+  id: number
+  name: string
+  source: string
+  date: string
+  player_count: number
+  has_pairings: boolean
+  uri?: string | null
+  pairing_note: string | null
+  match_count: number
+  players: EventPlayer[]
   archetypes: Archetype[]
 }
 

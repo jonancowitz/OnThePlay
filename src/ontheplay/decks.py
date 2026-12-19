@@ -39,6 +39,8 @@ class Deck:
     event_date: str | None = None
     event_source: str | None = None
     event_uri: str | None = None
+    standing: int | None = None
+    player_count: int | None = None
 
     def vector(self) -> dict[str, float]:
         """Mainboard + sideboard copy counts, basic lands excluded."""
@@ -68,13 +70,16 @@ def load_decks(
     since: str | None = None,
     until: str | None = None,
     min_players: int | None = None,
+    sources: tuple[str, ...] | None = None,
+    tournament_id: int | None = None,
     only_ids: set[int] | None = None,
 ) -> Iterator[Deck]:
-    """Yield decks of `format_key` filtered by tournament date / size."""
+    """Yield decks of `format_key` filtered by tournament date / size / source."""
     index = CardIndex.from_connection(conn)
     names_by_oracle = {r[0]: r[1] for r in conn.execute("SELECT oracle_id, name FROM cards")}
     sql = (
         "SELECT d.id, d.tournament_id, d.player_name, d.archetype_id, d.raw_json, "
+        "d.standing, t.player_count, "
         "t.name AS event_name, t.date AS event_date, t.source AS event_source, "
         "t.external_id AS event_uri "
         "FROM decklists d JOIN tournaments t ON t.id = d.tournament_id WHERE t.format = ?"
@@ -89,6 +94,12 @@ def load_decks(
     if min_players:
         sql += " AND t.player_count >= ?"
         params.append(min_players)
+    if sources:
+        sql += f" AND t.source IN ({','.join('?' * len(sources))})"
+        params.extend(sources)
+    if tournament_id is not None:
+        sql += " AND t.id = ?"
+        params.append(tournament_id)
     sql += " ORDER BY d.id"
     for row in conn.execute(sql, params):
         if only_ids is not None and row["id"] not in only_ids:
@@ -109,4 +120,6 @@ def load_decks(
             event_date=row["event_date"],
             event_source=row["event_source"],
             event_uri=row["event_uri"],
+            standing=row["standing"],
+            player_count=row["player_count"],
         )
