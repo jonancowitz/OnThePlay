@@ -18,7 +18,7 @@ from ontheplay.analytics import (
     load_presets,
 )
 from ontheplay.classifier import classify_database
-from ontheplay.decks import Deck
+from ontheplay.decks import Deck, load_decks
 from ontheplay.ingest import ingest_directory
 from ontheplay.names import normalize_name
 from ontheplay.rules import load_rules
@@ -128,7 +128,7 @@ def test_payload_matches_contract(ready):
                 "matchup_stdev", "matchups", "flex_slots", "representative_list"}
     for a in payload["archetypes"]:
         assert required <= set(a)
-        assert set(a["representative_list"]) == {"mainboard", "sideboard"}
+        assert {"mainboard", "sideboard", "player", "event", "decklist_id"} <= set(a["representative_list"])
         for cell in a["matchups"].values():
             assert {"wins", "losses", "draws", "n", "win_rate", "ci_low", "ci_high"} <= set(cell)
     burn = arch(payload, "mono-red-burn")
@@ -263,3 +263,84 @@ def test_blocks_absent_without_thresholds_and_alias_still_works(ready):
     payload = build_preset(conn, rules, Preset("p", days=30, large_event_min_players=4),
                            as_of=AS_OF, generated_at="t")
     assert "min_players_blocks" not in payload and "large_events" in payload
+
+
+def _deck(i, main, side=None, player=None):
+    side = side or {}
+    names = {k: k.title() for k in {**main, **side}}
+    return Deck(i, 1, player or f"p{i}", dict(main), dict(side), names,
+                event_name="Event", event_date="2026-11-12", event_source="MTGO", event_uri="u")
+
+
+def test_representative_deck_is_the_real_deck_closest_to_the_centroid():
+    from ontheplay.analytics import representative_deck
+    from ontheplay.classifier import unit_vector
+    from ontheplay.stats import cosine_similarity
+
+    core = {"bolt": 4, "dart": 4, "fireblast": 4}
+    decks = [
+        _deck(1, {**core, "mountain": 20}, {"pyroblast": 3}),
+        _deck(2, {**core, "skred": 4, "mountain": 18}, {"pyroblast": 3}),
+        _deck(3, {"bolt": 1, "counterspell": 4, "island": 20}, {"hydroblast": 3}),
+        _deck(4, {**core, "mountain": 20}, {"pyroblast": 2, "smash": 1}),
+    ]
+    best = representative_deck(decks)
+    total = {}
+    for d in decks:
+        for k, v in unit_vector(d.vector()).items():
+            total[k] = total.get(k, 0.0) + v
+    centroid = unit_vector(total)
+    scores = {d.id: cosine_similarity(d.vector(), centroid) for d in decks}
+    assert best.id == max(scores, key=lambda i: (scores[i], -i))
+    assert best in decks  # an actual decklist object, never a synthesized average
+
+
+def test_representative_prefers_a_complete_75():
+    from ontheplay.analytics import representative_deck
+
+    def full(i, extra=None):
+        main = {"bolt": 4, "dart": 4, "mountain": 52}
+        main.update(extra or {})
+        return _deck(i, main, {"pyroblast": 15})
+
+    short = _deck(1, {"bolt": 4, "dart": 4, "mountain": 20}, {"pyroblast": 5})  # centroid-perfect but 4/5-card side
+    decks = [short, full(2, {"skred": 1}), full(3, {"skred": 1})]
+    assert representative_deck(decks).id in (2, 3)
+    assert representative_deck([short]).id == 1  # falls back to the only real list there is
+    assert representative_deck([]) is None
+
+
+def test_representative_list_fields_and_counts():
+    from ontheplay.analytics import representative_list
+
+    deck = _deck(7, {"bolt": 4, "mountain": 56}, {"pyroblast": 15}, player="Ana")
+    rep = representative_list([deck], {"bolt": "http://img/bolt"})
+    bolt = next(c for c in rep["mainboard"] if c["name"] == "Bolt")
+    assert bolt == {"name": "Bolt", "quantity": 4, "image_uri": "http://img/bolt"}
+    assert (rep["player"], rep["decklist_id"]) == ("Ana", 7)
+    assert rep["event"] == {"name": "Event", "date": "2026-11-12", "source": "MTGO", "uri": "u"}
+    assert (rep["mainboard_count"], rep["sideboard_count"]) == (60, 15)
+    assert representative_list([], {}) == {"mainboard": [], "sideboard": []}
+
+
+def test_every_exported_representative_list_is_one_actual_decklist(ready):
+    conn, rules = ready
+    payload = build_preset(conn, rules, Preset("p", days=30, min_players_thresholds=(2, 4)),
+                           as_of=AS_OF, generated_at="t", min_archetype_decks=1)
+    decks = {d.id: d for d in load_decks(conn, "pauper")}
+    slug_by_row = {r["id"]: r["name"] for r in conn.execute("SELECT id, name FROM archetypes")}
+    blocks = [payload, *payload["min_players_blocks"].values()]
+    seen = 0
+    for block in blocks:
+        for a in block["archetypes"]:
+            rep = a["representative_list"]
+            deck = decks[rep["decklist_id"]]
+            assert slug_by_row[deck.archetype_id] == a["name"]  # same archetype
+            assert deck.event_date >= block["window"]["since"]  # same window
+            assert rep["player"] == deck.player_name and rep["event"]["name"] == deck.event_name
+            main = {c["name"]: c["quantity"] for c in rep["mainboard"]}
+            side = {c["name"]: c["quantity"] for c in rep["sideboard"]}
+            assert main == {deck.display[k]: q for k, q in deck.main.items()}
+            assert side == {deck.display[k]: q for k, q in deck.side.items()}
+            seen += 1
+    assert seen >= 6

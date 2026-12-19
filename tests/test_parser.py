@@ -103,3 +103,30 @@ def test_fixture_files_parse():
         CACHE_FIXTURE / "Tournaments/MTGmelee/2026/11/14/fixture-pauper-open-900001-2026-11-14.json"
     )
     assert parsed.source == "MELEE" and len(parsed.decks) == 3 and len(parsed.rounds) == 2
+
+
+@pytest.mark.parametrize(
+    "name, qty, expected",
+    [
+        ("4 Lembas", 4, "Lembas"),
+        ("14 Mountain", 14, "Mountain"),
+        ("3 Krark-Clan Shaman", 3, "Krark-Clan Shaman"),
+        ("2x Island", 2, "Island"),
+        ("4 Stormshriek Feral // Flush Out", 4, "Stormshriek Feral // Flush Out"),
+        ("Lembas", 4, "Lembas"),
+        ("4 Lembas", 3, "4 Lembas"),  # prefix disagrees with Count: left alone
+    ],
+)
+def test_strip_glued_count(name, qty, expected):
+    from ontheplay.parser import strip_glued_count
+
+    assert strip_glued_count(name, qty) == expected
+
+
+def test_glued_count_rows_parse_to_clean_card_names():
+    data = json.loads(json.dumps(PASCAL))
+    data["Decks"][0]["Mainboard"] = [
+        {"Count": 14, "CardName": "14 Mountain"}, {"Count": 4, "CardName": "4 Lembas"}]
+    deck = parse_tournament_data(data).decks[0]
+    assert [(c.name, c.quantity) for c in deck.mainboard] == [("Mountain", 14), ("Lembas", 4)]
+    assert deck.raw["Mainboard"][1]["CardName"] == "4 Lembas"  # raw_json keeps the source row

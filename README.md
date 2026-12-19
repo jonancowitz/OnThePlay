@@ -102,7 +102,10 @@ unresolved card names and matches.
   multi-face cards). Names that match no stored Pauper-legal card (for example
   since-banned cards) are counted as unresolved and left out of
   `decklist_cards`; the full original deck is always kept in
-  `decklists.raw_json`.
+  `decklists.raw_json`. Some Melee rows glue the copy count into the name
+  (`{"Count": 4, "CardName": "4 Lembas"}`); the parser strips that prefix when it
+  equals `Count`. Foreign-language names (for example Portuguese) cannot be matched
+  and stay unresolved.
 - **Matches** are written only when both players have a stored decklist; byes
   and unknown players are counted as skipped. `round_number` is the position of
   the round in the file. Draws have `is_draw = 1` and no winner.
@@ -129,10 +132,12 @@ above. The dashboard will later read these files from `frontend/public/data`.
 documents its own format. Each rule has `required_cards` (a minimum or exact
 count, on the main/side/any board), optional `required_any` groups and
 `excluded_cards`. Rules run top to bottom and the first match wins, so list narrow
-archetypes before broad ones. Rules were written from the ingested Pauper data;
-legacy archetypes whose key cards are banned (Kuldotha Red, Broodscale) are kept
-with `active: false` so older events still classify. The rules read cards from each
-decklist's `raw_json`, so banned or unreleased cards still count.
+archetypes before broad ones. Rules were refreshed against the newest Pauper events
+in the cache (through 2026-11-29): archetypes whose key cards are banned (Kuldotha
+Red, Broodscale) or that no longer show up were removed, and rules were added for
+decks that were landing in Unclassified (for example Dimir Flicker, Pest Aristocrats,
+Green Ramp, Slivers). Re-run `classify` and read `unclassified_report.json` to
+keep them current. The rules read cards from each decklist's `raw_json`.
 
 **Hybrid classifier**: (1) the first matching rule names the deck; (2) otherwise the
 deck's mainboard + sideboard card-count vector (basic lands excluded, L2-normalized)
@@ -186,8 +191,19 @@ Output shape (one file per window; extra fields such as `window`, `deck_count`,
    "flex_slots": [{"card": "Lightning Bolt", "board": "main",
                    "copies": {"0": {"n": 4, "win_rate": 0.4, "ci_low": 0.1, "ci_high": 0.7}}}],
    "representative_list": {"mainboard": [{"name": "Lightning Bolt", "quantity": 4, "image_uri": ""}],
-                           "sideboard": []}}]}
+                           "sideboard": [], "decklist_id": 123, "player": "...",
+                           "event": {"name": "...", "date": "2026-11-12", "source": "MTGO", "uri": "..."},
+                           "mainboard_count": 60, "sideboard_count": 15}}]}
 ```
+
+**Representative list**: one real decklist, never an average. Within an archetype
+and window (and within each `min_players_blocks` block), the centroid is the mean of
+the archetype's L2-normalized mainboard + sideboard card-count vectors (basic lands
+excluded). The deck with the highest cosine similarity to that centroid is chosen,
+preferring complete 75s (at least 60 main and exactly 15 sideboard cards); an
+incomplete list is used only if the group has no complete one. Ties go to the lowest
+decklist id. `name` / `quantity` / `image_uri` keep their shape; `player`, `event`,
+`decklist_id` and the card counts say which list it is.
 
 ## Phase 4: daily meta update
 

@@ -107,6 +107,22 @@ def detect_source(uri: str | None, path: Path | None = None) -> str | None:
     return None
 
 
+_GLUED_COUNT = re.compile(r"^\s*(\d+)\s*x?\s+(\S.*)$", re.IGNORECASE)
+
+
+def strip_glued_count(name: str, quantity: int) -> str:
+    """Drop a copy count some Melee rows leave in front of the card name.
+
+    Rows like {"Count": 4, "CardName": "4 Lembas"} repeat the count inside the
+    name. The prefix is removed only when it equals `Count`, so a genuine name
+    that starts with a number is never touched.
+    """
+    match = _GLUED_COUNT.match(name)
+    if match and int(match.group(1)) == quantity:
+        return match.group(2).strip()
+    return name
+
+
 def _parse_cards(items: Any) -> list[CardEntry]:
     cards: list[CardEntry] = []
     for item in items or []:
@@ -115,7 +131,7 @@ def _parse_cards(items: Any) -> list[CardEntry]:
         name = _as_text(item.get("card_name") or item.get("name"))
         qty = _as_int(item.get("count", item.get("quantity")))
         if name and qty and qty > 0:
-            cards.append(CardEntry(name=name, quantity=qty))
+            cards.append(CardEntry(name=strip_glued_count(name, qty), quantity=qty))
     return cards
 
 
