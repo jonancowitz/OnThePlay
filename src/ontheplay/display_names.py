@@ -1,8 +1,9 @@
 """Weekly display-label suggestions from Melee deck titles.
 
-For each archetype cluster the rules already assigned, the modal parseable Melee
-title becomes the display label once it has led the cluster for two consecutive
-weeks. Otherwise the rule name stays. Nothing here edits archetype_rules.yaml or
+For each archetype cluster the rules already assigned, the modal registered Melee
+title (a color word plus any other word) becomes the display label once it has led
+the cluster for at least three decks and two consecutive weeks. The rule name is
+only the fallback. Nothing here edits archetype_rules.yaml or
 classifies a deck, and the vote always uses the 60-day, all-events set so the
 label does not move with the UI's window or player floor.
 """
@@ -149,12 +150,18 @@ def validate_for_cluster(parsed, slug: str, cluster: Cluster) -> tuple[bool, str
         family = FAMILIES[key]
         if family.only_slug and slug != family.only_slug:
             return False, "family_reserved", warnings
-        names = {normalize_name(c) for c in family.cards}
-        decks = cluster.decks
-        share = sum(1 for cards in decks if cards & names) / len(decks) if decks else 0.0
-        if share < FAMILY_MIN_SHARE:
+        if _family_share(family, cluster) < FAMILY_MIN_SHARE:
             return False, "family_not_in_cluster", warnings
+    for key in parsed.negated:
+        if _family_share(FAMILIES[key], cluster) >= FAMILY_MIN_SHARE:
+            return False, "family_negated", warnings
     return True, "", warnings
+
+
+def _family_share(family, cluster: Cluster) -> float:
+    names = {normalize_name(c) for c in family.cards}
+    decks = cluster.decks
+    return sum(1 for cards in decks if cards & names) / len(decks) if decks else 0.0
 
 
 def _consecutive_leader(history: dict[str, str | None], week: str) -> str | None:
@@ -211,6 +218,8 @@ def build_display_names(
                 counts[f"dropped_{parsed.reason}"] += 1
                 continue
             counts["parsed"] += 1
+            if not parsed.families:
+                counts["parsed_free_form"] += 1
             ok, reason, warn = validate_for_cluster(
                 parsed, slug, clusters.get(slug) or Cluster([], "")
             )

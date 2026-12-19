@@ -126,12 +126,13 @@ class ParsedTitle:
 
     raw: str
     ok: bool
-    reason: str = ""  # why it was dropped: no_color, color_only, unknown_family, negated_family
+    reason: str = ""  # why it was dropped: no_color, color_only, negated_family
     colors: str = ""
     families: tuple[str, ...] = ()
     key: str = ""  # vote key: folded title with redundant repeats removed
     label: str = ""  # display text with redundant repeats removed
     color_words: tuple[str, ...] = field(default=())
+    negated: tuple[str, ...] = ()  # family keys a "non" rejected
 
 
 def _dedupe_mono(label: str) -> str:
@@ -142,15 +143,18 @@ def _dedupe_mono(label: str) -> str:
 
 
 def parse_title(title: str) -> ParsedTitle:
-    """Parse a deck title into a color word plus a family word.
+    """Parse a registered deck title: a color word plus anything else.
 
-    Color-only titles are dropped. A 'non' directly before a family word rejects
-    that family. Titles with no recognized color word are dropped.
+    A title counts when it has a recognized color word and at least one other
+    word. A known family word (Wildfire, Affinity, Faeries, ...) is recorded so the
+    cluster can be checked against its cards, but an unknown second word such as
+    "Gardens" or "Pestilence" is allowed. Color-only titles and titles with no
+    color word are dropped. A "non" directly before a family word rejects that
+    family: the title cannot name a cluster that plays those cards.
     """
     text = fold(title)
     colors = ""
     words: list[str] = []
-    rest = text
 
     def take_color(match: re.Match) -> str:
         nonlocal colors
@@ -162,27 +166,26 @@ def parse_title(title: str) -> ParsedTitle:
             colors += COLOR_WORDS[word]
         return " "
 
-    rest = _MONO_RE.sub(take_color, rest)
+    rest = _MONO_RE.sub(take_color, text)
     rest = _COLOR_RE.sub(take_color, rest)
 
     if not words:
         return ParsedTitle(title, False, "no_color")
 
     families: list[str] = []
-    negated = 0
+    negated: list[str] = []
     for match in _FAMILY_RE.finditer(rest):
         family = _ALIAS_TO_FAMILY[match.group(2)]
         if match.group(1):
-            negated += 1
+            if family.key not in negated:
+                negated.append(family.key)
         elif family.key not in families:
             families.append(family.key)
 
     leftovers = _FAMILY_RE.sub(" ", rest)
     has_other_words = bool(re.search(r"[a-z]{2,}", leftovers))
-    if not families:
-        if negated:
-            return ParsedTitle(title, False, "negated_family", order_letters(colors))
-        reason = "unknown_family" if has_other_words else "color_only"
+    if not families and not has_other_words:
+        reason = "negated_family" if negated else "color_only"
         return ParsedTitle(title, False, reason, order_letters(colors))
 
     label = " ".join(_dedupe_mono(title.strip()).split())
@@ -194,6 +197,7 @@ def parse_title(title: str) -> ParsedTitle:
         key=re.sub(r"[\s-]+", " ", fold(label)),
         label=label,
         color_words=tuple(words),
+        negated=tuple(negated),
     )
 
 
