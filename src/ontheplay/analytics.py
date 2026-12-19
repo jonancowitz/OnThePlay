@@ -253,19 +253,41 @@ def flex_slots(
     return slots[:max_slots]
 
 
-def representative_list(
-    decks: list[Deck], image_uris: dict[str, str]
-) -> dict[str, list[dict[str, Any]]]:
-    """The deck closest to the archetype centroid (prefers a 60-card mainboard)."""
+SIDEBOARD_SIZE = 15
+MIN_MAINBOARD = 60
+
+
+def representative_deck(decks: list[Deck]) -> Deck | None:
+    """The deck whose card-count vector is closest to the archetype centroid.
+
+    The centroid is the mean of the archetype's L2-normalized mainboard+sideboard
+    vectors (basic lands excluded) over the decks given, i.e. the same archetype
+    and window. The result is always one real decklist. A complete 75 (>= 60 main
+    and a 15-card sideboard) is preferred; an incomplete list is chosen only when
+    the group has no complete one. Ties go to the lowest decklist id.
+    """
     if not decks:
-        return {"mainboard": [], "sideboard": []}
+        return None
     total: dict[str, float] = defaultdict(float)
     for d in decks:
         for k, v in unit_vector(d.vector()).items():
             total[k] += v
     centroid = unit_vector(total)
-    full = [d for d in decks if sum(d.main.values()) >= 60] or decks
-    best = max(full, key=lambda d: (cosine_similarity(d.vector(), centroid), -d.id))
+    complete = [
+        d for d in decks
+        if sum(d.main.values()) >= MIN_MAINBOARD and sum(d.side.values()) == SIDEBOARD_SIZE
+    ]
+    pool = complete or decks
+    return max(pool, key=lambda d: (cosine_similarity(d.vector(), centroid), -d.id))
+
+
+def representative_list(
+    decks: list[Deck], image_uris: dict[str, str]
+) -> dict[str, Any]:
+    """Mainboard + sideboard of one real decklist, with who played it and where."""
+    best = representative_deck(decks)
+    if best is None:
+        return {"mainboard": [], "sideboard": []}
 
     def board(cards: dict[str, int]) -> list[dict[str, Any]]:
         rows = [
@@ -274,7 +296,20 @@ def representative_list(
         ]
         return sorted(rows, key=lambda r: (-r["quantity"], r["name"]))
 
-    return {"mainboard": board(best.main), "sideboard": board(best.side)}
+    return {
+        "mainboard": board(best.main),
+        "sideboard": board(best.side),
+        "decklist_id": best.id,
+        "player": best.player_name,
+        "event": {
+            "name": best.event_name,
+            "date": best.event_date,
+            "source": best.event_source,
+            "uri": best.event_uri,
+        },
+        "mainboard_count": sum(best.main.values()),
+        "sideboard_count": sum(best.side.values()),
+    }
 
 
 def compute_preset(

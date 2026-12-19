@@ -14,8 +14,8 @@
 #   id              optional stable slug (default: slugified name); used in JSON.
 #   name            display name.
 #   color_identity  WUBRG letters, e.g. UB.
-#   active          false marks a legacy archetype (cards banned/rotated). It still
-#                   classifies old data; it is just not expected in current events.
+#   active          false keeps the rule for old data but marks the archetype as not
+#                   expected in current events. Prefer deleting dead rules.
 #   notes           why the rule exists / what data it was checked against.
 #   required_cards  every entry must hold. Forms:
 #                     - Card Name                         # at least 1 in the mainboard
@@ -32,30 +32,16 @@
 # Card names are matched case/diacritic-insensitively and "Fire/Ice" == "Fire // Ice".
 # Run `ontheplay lint-rules` to catch typos (names matching no known card).
 #
-# Rules were written from the Pauper decks ingested from fbettega/MTG_decklistcache
-# (MTGO/Melee/TopDeck, Nov 2025 - Nov 2026): each is anchored on cards that appear
-# in nearly every list of a cluster. Legacy rules (active: false) cover archetypes
-# whose key cards are banned in the current card pool.
+# Rules were refreshed against a fresh ingest of fbettega/MTG_decklistcache Pauper
+# events (MTGO/Melee/TopDeck, 2026-09-20 .. 2026-11-29, the newest files the cache
+# has): each is anchored on cards that appear in nearly every list of a cluster.
+# Retired and removed: Kuldotha Red and Broodscale (key cards banned), Mono-Red
+# Burn, Izzet Delver and Rakdos Aggro (no or near-zero decks in the current
+# window). Their decks now fall through to similarity or Unclassified.
 
 format: pauper
 
 archetypes:
-  # ------------------------------------------------------------------ legacy
-  - name: Kuldotha Red
-    color_identity: R
-    active: false
-    notes: Legacy. Kuldotha Rebirth is banned; kept for historical data.
-    required_cards:
-      - {card: Kuldotha Rebirth, min: 3}
-      - {card: Goblin Bushwhacker, min: 2}
-
-  - name: Broodscale
-    color_identity: G
-    active: false
-    notes: Legacy. Basking Broodscale is banned; kept for historical data.
-    required_cards:
-      - {card: Basking Broodscale, min: 3}
-
   # ---------------------------------------------------------------- artifacts
   - name: Grixis Affinity
     color_identity: UBR
@@ -106,14 +92,24 @@ archetypes:
       - {card: Lightning Bolt, min: 2}
     excluded_cards: [Counterspell, Sneaky Snacker]
 
+  - name: Mono-Red Mogg Goblins
+    color_identity: R
+    notes: Goblin Bushwhacker / Mogg War Marshal / Goblin Sledder / Goblin Grenade swarm without the artifact package.
+    required_cards:
+      - {card: Goblin Bushwhacker, min: 2}
+      - {card: Lightning Bolt, min: 2}
+    required_any:
+      - {cards: [Mogg War Marshal, Goblin Sledder, Mogg Raider, Goblin Grenade, Skirk Prospector], min_total: 6}
+    excluded_cards: [Counterspell, Sneaky Snacker]
+
   - name: Mono-Red Snacker
     color_identity: R
     notes: Sneaky Snacker + looting + Fiery Temper/Grab the Prize discard shell.
     required_cards:
-      - {card: Sneaky Snacker, min: 3}
+      - {card: Sneaky Snacker, min: 2}
       - {card: Faithless Looting, min: 2}
     required_any:
-      - {cards: [Fiery Temper, Grab the Prize, Highway Robbery, Guttersnipe], min_total: 6}
+      - {cards: [Fiery Temper, Grab the Prize, Highway Robbery, Guttersnipe, Lightning Bolt], min_total: 8}
     excluded_cards: [Kor Skyfisher, Glint Hawk, Pursue the Past]
 
   - name: Boros Snacker
@@ -133,15 +129,6 @@ archetypes:
       - {card: Pursue the Past, min: 2}
     required_any:
       - {cards: [Aurora Eidolon, Sandstorm Eidolon, Tireless Tribe, Inside Out, Fling], min_total: 4}
-
-  - name: Mono-Red Burn
-    color_identity: R
-    notes: Lava Spike / Skewer the Critics / Chain Lightning / Rift Bolt direct damage.
-    required_cards:
-      - {card: Lightning Bolt, min: 3}
-      - {card: Skewer the Critics, min: 2}
-    required_any:
-      - {cards: [Lava Spike, Chain Lightning, Rift Bolt, Fireblast, Needle Drop], min_total: 6}
 
   - name: Kiln Fiend
     color_identity: UR
@@ -193,6 +180,14 @@ archetypes:
       - {cards: [Cryptic Serpent, Sleep of the Dead, Thought Scour, Mental Note, Deem Inferior], min_total: 6}
     excluded_cards: [Cast Down, Snuff Out, Lightning Bolt, Skred]
 
+  - name: Izzet Terror
+    color_identity: UR
+    notes: Tolarian Terror / Delver cantrip tempo that splashes Lightning Bolt and Skred.
+    required_cards:
+      - {card: Tolarian Terror, min: 2}
+      - {card: Lightning Bolt, min: 2}
+    excluded_cards: [Cast Down, Snuff Out]
+
   - name: Izzet Skred
     color_identity: UR
     notes: Counterspell control with Skred / Breath Weapon and red burn.
@@ -203,13 +198,15 @@ archetypes:
       - {cards: [Murmuring Mystic, Volatile Fjord, Crimson Fleet Commodore], min_total: 2}
     excluded_cards: [Cast Down, Snuff Out]
 
-  - name: Izzet Delver
-    color_identity: UR
-    notes: Delver of Secrets / Brainstorm / Ponder with Lightning Bolt and Counterspell.
+  - name: Dimir Flicker
+    color_identity: UB
+    notes: Mulldrifter / Archaeomancer / Ephemerate value with Baleful Strix, Cast Down and Seat of the Synod.
     required_cards:
-      - {card: Delver of Secrets // Insectile Aberration, min: 3}
-      - {card: Lightning Bolt, min: 3}
-      - {card: Brainstorm, min: 2}
+      - {card: Ephemerate, min: 2}
+      - {card: Archaeomancer, min: 2}
+    required_any:
+      - {cards: [Baleful Strix, Cast Down, Snuff Out, Vault of Whispers, Thorn of the Black Rose], min_total: 4}
+    excluded_cards: [Spellstutter Sprite]
 
   - name: Mono-Blue Flicker
     color_identity: U
@@ -228,6 +225,22 @@ archetypes:
       - {cards: [Cast Down, Snuff Out, Cut Down, Thorn of the Black Rose], min_total: 4}
       - {cards: [Baleful Strix, Murmuring Mystic, Lórien Revealed], min_total: 4}
     excluded_cards: [Spellstutter Sprite, Faerie Seer]
+
+  - name: Dimir Terror
+    color_identity: UB
+    notes: Tolarian Terror tempo with Counterspell and black removal (the black-splash cousin of Mono-Blue Terror).
+    required_cards:
+      - {card: Tolarian Terror, min: 2}
+      - {card: Counterspell, min: 2}
+    required_any:
+      - {cards: [Cast Down, Snuff Out, Cut Down, Baleful Strix, Thorn of the Black Rose], min_total: 3}
+
+  - name: Simic Helix
+    color_identity: UG
+    notes: Devoted Druid / Retraction Helix / Mystical Teachings blue-green tempo.
+    required_cards:
+      - {card: Retraction Helix, min: 2}
+      - {card: Devoted Druid, min: 2}
 
   - name: Simic Fog
     color_identity: UG
@@ -272,6 +285,12 @@ archetypes:
       - {card: Persistent Petitioners, min: 2}
       - {card: Glistener Seer, min: 2}
 
+  - name: Mono-Green Slivers
+    color_identity: G
+    notes: Muscle / Predatory / Plated / Gemhide Slivers with Winding Way.
+    required_any:
+      - {cards: [Muscle Sliver, Predatory Sliver, Plated Sliver, Gemhide Sliver, Sidewinder Sliver, Sinew Sliver, Sentinel Sliver, Virulent Sliver, Hunter Sliver], min_total: 12}
+
   - name: Golgari Dread Return
     color_identity: BG
     notes: Dread Return / Lotleth Giant / Balustrade Spy with elf and Land Grant ramp.
@@ -307,6 +326,13 @@ archetypes:
       - {cards: [Utopia Sprawl, Arbor Elf, Wild Growth, Annoyed Altisaur, Avenging Hunter], min_total: 5}
     excluded_cards: [Cleansing Wildfire]
 
+  - name: Green Ramp
+    color_identity: G
+    notes: Utopia Sprawl / Arbor Elf / Malevolent Rumble / Annoyed Altisaur ramp without the Eldrazi package.
+    required_any:
+      - {cards: [Utopia Sprawl, Arbor Elf, Wild Growth, Annoyed Altisaur, Avenging Hunter, Malevolent Rumble, Mwonvuli Acid-Moss, Boarding Party, Jewel Thief, Nest Invader, Molten Gatekeeper], min_total: 10}
+    excluded_cards: [Counterspell, Cleansing Wildfire]
+
   # ------------------------------------------------------------ black / mix
   - name: Jund Wildfire
     color_identity: BRG
@@ -333,18 +359,28 @@ archetypes:
 
   - name: Mono-Black Control
     color_identity: B
-    notes: Troll of Khazad-dum / Gray Merchant of Asphodel / Defile / Cuombajj Witches.
+    notes: Troll of Khazad-dum with Gray Merchant / Defile / Witch's Cottage / Cuombajj Witches.
     required_cards:
       - {card: Troll of Khazad-dûm, min: 2}
-      - {card: Gray Merchant of Asphodel, min: 2}
+    required_any:
+      - {cards: [Gray Merchant of Asphodel, Defile, Witch's Cottage, Cuombajj Witches, Crypt Rats], min_total: 4}
     excluded_cards: [Lembas, Counterspell]
 
-  - name: Rakdos Aggro
+  - name: Rakdos Sacrifice
     color_identity: BR
-    notes: Tyrant's Choice / Bump in the Night / Okiba Reckoner Raid / Sovereign's Bite.
+    notes: Refurbished Familiar / Ichor Wellspring / Fanatical Offering sacrifice shell without Affinity artifacts.
     required_cards:
-      - {card: Tyrant's Choice, min: 2}
-      - {card: Bump in the Night, min: 2}
+      - {card: Refurbished Familiar, min: 3}
+    required_any:
+      - {cards: [Ichor Wellspring, Fanatical Offering, Reckoner's Bargain, Blood Fountain, Eviscerator's Insight], min_total: 6}
+    excluded_cards: [Thoughtcast, Cleansing Wildfire]
+
+  - name: Pest Aristocrats
+    color_identity: BG
+    notes: Pest Mascot / Marauding Blight-Priest / Essence Warden / Village Rites / Unearth lifegain sacrifice.
+    required_any:
+      - {cards: [Pest Mascot, Marauding Blight-Priest, Bogwater Lumaret, Essence Warden, Unflinching Hortimancer, Blood Researcher, Soul Warden, Cauldron Familiar, Breathless Knight, Soul's Attendant, Village Rites, Unearth], min_total: 12}
+    excluded_cards: [Counterspell, Lightning Bolt]
 
   - name: Black Rituals
     color_identity: B
@@ -374,6 +410,14 @@ archetypes:
     required_cards:
       - {card: Benevolent Blessing, min: 2}
       - {card: Hyena Umbra, min: 2}
+
+  - name: White Leonardo
+    color_identity: W
+    notes: Leonardo, Big Brother with Novice/Thraben Inspector and Salt Road Packbeast.
+    required_cards:
+      - {card: "Leonardo, Big Brother", min: 2}
+    required_any:
+      - {cards: [Novice Inspector, Thraben Inspector, Salt Road Packbeast, Clowning Around, Guardians' Pledge], min_total: 6}
 
   - name: Mono-White Rally
     color_identity: W

@@ -77,8 +77,11 @@ def test_slugify():
 def test_shipped_rules_load_and_cover_named_archetypes():
     rules = load_rules(REPO / "archetype_rules.yaml")
     ids = {r.id for r in rules.archetypes}
-    assert {"kuldotha-red", "affinity", "grixis-affinity", "broodscale", "mono-blue-faeries",
-            "jund-wildfire", "caw-gates", "bogles"} <= ids
+    assert {"affinity", "grixis-affinity", "mono-blue-faeries", "jund-wildfire", "caw-gates",
+            "bogles", "dimir-flicker", "mono-green-slivers", "pest-aristocrats"} <= ids
+    # retired: key cards banned, or no decks in the current window
+    assert not ids & {"kuldotha-red", "broodscale", "mono-red-burn", "izzet-delver", "rakdos-aggro"}
+    assert all(r.active for r in rules.archetypes)
     assert len(ids) == len(rules.archetypes)
     assert all(r.color_identity for r in rules.archetypes)
 
@@ -99,3 +102,15 @@ def test_shipped_rule_match_and_specificity():
     black_faeries = dict(faeries, **deck(Snuff_Out=3, Cast_Down=3, Baleful_Strix=3))
     assert rules.classify(black_faeries, {}).id == "dimir-faeries"
     assert rules.classify(deck(Island=20, Counterspell=4), {}) is None
+
+
+def test_shipped_rules_for_new_archetypes():
+    rules = load_rules(REPO / "archetype_rules.yaml")
+    flicker = deck(Ephemerate=4, Archaeomancer=4, Mulldrifter=3, Baleful_Strix=4, Cast_Down=3,
+                   Counterspell=3, Seat_of_the_Synod=4)
+    assert rules.classify(flicker, {}).id == "dimir-flicker"
+    mono_blue = deck(Ephemerate=4, Archaeomancer=4, Mulldrifter=3, Counterspell=3)
+    assert rules.classify(mono_blue, {}).id == "mono-blue-flicker"
+    slivers = deck(Muscle_Sliver=4, Predatory_Sliver=4, Plated_Sliver=4, Gemhide_Sliver=4, Winding_Way=4)
+    assert rules.classify(slivers, {}).id == "mono-green-slivers"
+    assert rules.classify(deck(Kuldotha_Rebirth=4, Goblin_Bushwhacker=4), {}) is None  # banned: retired

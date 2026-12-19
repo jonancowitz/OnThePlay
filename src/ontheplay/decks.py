@@ -35,6 +35,10 @@ class Deck:
     side: dict[str, int]
     display: dict[str, str] = field(default_factory=dict)
     archetype_id: int | None = None
+    event_name: str | None = None
+    event_date: str | None = None
+    event_source: str | None = None
+    event_uri: str | None = None
 
     def vector(self) -> dict[str, float]:
         """Mainboard + sideboard copy counts, basic lands excluded."""
@@ -70,7 +74,9 @@ def load_decks(
     index = CardIndex.from_connection(conn)
     names_by_oracle = {r[0]: r[1] for r in conn.execute("SELECT oracle_id, name FROM cards")}
     sql = (
-        "SELECT d.id, d.tournament_id, d.player_name, d.archetype_id, d.raw_json "
+        "SELECT d.id, d.tournament_id, d.player_name, d.archetype_id, d.raw_json, "
+        "t.name AS event_name, t.date AS event_date, t.source AS event_source, "
+        "t.external_id AS event_uri "
         "FROM decklists d JOIN tournaments t ON t.id = d.tournament_id WHERE t.format = ?"
     )
     params: list = [format_key]
@@ -99,4 +105,8 @@ def load_decks(
             side=side,
             display=display,
             archetype_id=row["archetype_id"],
+            event_name=row["event_name"],
+            event_date=row["event_date"],
+            event_source=row["event_source"],
+            event_uri=row["event_uri"],
         )
