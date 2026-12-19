@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# The repo-wide "data/" rule would otherwise hide the served pipeline JSON.
+!public/data/
