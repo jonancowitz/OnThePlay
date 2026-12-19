@@ -36,6 +36,7 @@ class IngestStats:
     files_other_format: int = 0
     files_unsupported_source: int = 0
     files_outside_window: int = 0
+    tournaments_already_present: int = 0
     tournaments_ingested: int = 0
     tournaments_with_pairings: int = 0
     tournaments_list_only: int = 0
@@ -56,6 +57,7 @@ class IngestStats:
             f"  unsupported source:       {self.files_unsupported_source}",
             f"  unparseable (skipped):    {self.files_unparseable}",
             f"tournaments ingested:       {self.tournaments_ingested}",
+            f"  already present (skipped): {self.tournaments_already_present}",
             f"  with pairings:            {self.tournaments_with_pairings}",
             f"  list-only (no pairings):  {self.tournaments_list_only}",
             f"decklists:                  {self.decklists}",
@@ -245,10 +247,13 @@ def ingest_directory(
     since: date | None = None,
     until: date | None = None,
     stats: IngestStats | None = None,
+    skip_existing: bool = False,
 ) -> IngestStats:
     """Ingest every cache JSON under `root` that is in `fmt` and the date window.
 
-    Unparseable files are skipped and counted, never fatal.
+    Unparseable files are skipped and counted, never fatal. With `skip_existing`, an
+    event the database already has (same source and URI, or same source, date and name)
+    is left alone instead of being replaced.
     """
     stats = stats or IngestStats()
     index = CardIndex.from_connection(conn)
@@ -274,5 +279,17 @@ def ingest_directory(
         if (since and pdate < since) or (until and pdate > until):
             stats.files_outside_window += 1
             continue
+        if skip_existing and _already_present(conn, parsed):
+            stats.tournaments_already_present += 1
+            continue
         ingest_tournament(conn, parsed, fmt, index, stats)
     return stats
+
+
+def _already_present(conn: sqlite3.Connection, parsed: ParsedTournament) -> bool:
+    row = conn.execute(
+        """SELECT 1 FROM tournaments WHERE source = ? AND
+           (external_id = ? OR (date = ? AND lower(trim(name)) = ?)) LIMIT 1""",
+        (parsed.source, parsed.external_id, parsed.date, " ".join(parsed.name.casefold().split())),
+    ).fetchone()
+    return row is not None

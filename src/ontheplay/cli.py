@@ -227,6 +227,35 @@ def cmd_display_names(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_scrape(args: argparse.Namespace) -> int:
+    from .scrapers.runner import ADAPTERS, default_since, ingest_scraped, run_scrapers
+
+    fmt = get_format(args.format)
+    conn = db.connect(args.db)
+    sources = [s.strip().lower() for s in args.sources.split(",") if s.strip()]
+    unknown = [s for s in sources if s not in ADAPTERS]
+    if unknown:
+        print(f"unknown source(s): {', '.join(unknown)}; choose from {', '.join(ADAPTERS)}", file=sys.stderr)
+        return 2
+    since = date.fromisoformat(args.since) if args.since else default_since(conn, fmt.key)
+    out_dir = Path(args.out_dir)
+    print(f"Scraping {', '.join(sources)} for {fmt.display_name} events since {since} into {out_dir}")
+    results = run_scrapers(conn, fmt, sources=sources, since=since, out_dir=out_dir)
+    for name, st in results.items():
+        status = f"blocked: {st.blocked}" if st.blocked else "ok"
+        print(f"  {name}: {status}; seen {st.events_seen}, already stored {st.events_skipped_known}, "
+              f"no lists {st.events_skipped_no_lists}, written {st.events_written} "
+              f"({st.decks} lists, {st.matches} pairings), newest {st.newest_date or '-'}")
+        for err in st.errors[:5]:
+            print(f"    error: {err}")
+    stats = ingest_scraped(conn, fmt, out_dir, since)
+    _print_stats(stats)
+    newest = conn.execute("SELECT MAX(date) FROM tournaments WHERE format = ?", (fmt.key,)).fetchone()[0]
+    print(f"newest stored event: {newest}")
+    conn.close()
+    return 0
+
+
 def cmd_stats(args: argparse.Namespace) -> int:
     conn = db.connect(args.db)
     for table, count in db.table_counts(conn).items():
@@ -303,6 +332,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-fetch", action="store_true", help="use cached titles only")
     p.add_argument("--workers", type=int, default=4)
     p.set_defaults(func=cmd_display_names)
+
+    p = sub.add_parser("scrape", help="scrape events newer than the cache (MTGO, Melee, TopDeck) and ingest them")
+    p.add_argument("--sources", default="mtgo,melee,topdeck", help="comma list of mtgo, melee, topdeck")
+    p.add_argument("--since", help="earliest event date YYYY-MM-DD (default: newest stored event minus 3 days)")
+    p.add_argument("--out-dir", default="data/direct-cache", help="where scraped JSON is written (git-ignored)")
+    p.set_defaults(func=cmd_scrape)
 
     p = sub.add_parser("stats", help="print table row counts")
     p.set_defaults(func=cmd_stats)

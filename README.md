@@ -114,6 +114,41 @@ unresolved card names and matches.
 - `cards.colors` is card color; `cards.color_identity` is Scryfall color
   identity. Both are stored in WUBRG order.
 
+## Direct scrapers (events newer than the cache)
+
+The fbettega cache can lag (at the time of writing it ends 2026-11-29), so
+`ontheplay scrape` reads public pages directly and loads what the cache does not
+have through the normal ingest:
+
+```bash
+ontheplay scrape                              # all sources, since newest stored event - 3 days
+ontheplay scrape --sources melee --since 2026-12-01
+TOPDECK_API_KEY=... ontheplay scrape --sources topdeck
+```
+
+- **Melee** (`src/ontheplay/scrapers/melee.py`): the site's own JSON endpoints (tournament
+  search, round matches, round standings) plus each decklist page's plain-text deck, with a
+  browser User-Agent. Gives full lists, anchor URIs (so display-name titles work) and every
+  round's pairings. Only ended events whose organizer published lists are kept; the search
+  reaches back about a month.
+- **MTGO** (`mtgo.py`): the per-day decklist indexes (`/decklists/YYYY/MM/DD`) and the data
+  embedded in each event page. Challenges give lists plus the top-cut bracket as pairings;
+  leagues give 5-0 lists only, are stored with `has_pairings = 0`, and stay out of win rates
+  and matchups. Today's league page is skipped until the next day. MTGO throttles by serving
+  empty indexes; requests are spaced out, retried, and a fully empty run is reported as blocked.
+- **TopDeck** (`topdeck.py`): TopDeck's event, bracket and deck pages sit behind a Cloudflare
+  challenge and answer a plain client with 403, so there is no public page to read. The adapter
+  uses TopDeck's free documented API when `TOPDECK_API_KEY` is set (key from its developer portal)
+  and is skipped otherwise, so it can be run locally. It is untested against live data. TopDeck
+  data must be credited ("Data provided by TopDeck.gg").
+
+Each event is written as cache-shaped JSON under `data/direct-cache/` (git-ignored; no HTML is
+ever stored) and ingested with `skip_existing`: an event the database already has (same source
+and URI, or same source, date and name) is never fetched again or replaced, so cache events win
+once the cache catches up. Files are pruned after 75 days. The daily and weekly workflows run the
+scrape (`continue-on-error`, with the scraped JSON kept in the Actions cache) after the cache
+ingest, so a blocked site only means fewer new events.
+
 ## Phase 2: classifier and analytics
 
 ```bash
