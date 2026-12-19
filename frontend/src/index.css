@@ -37,6 +37,18 @@ body {
   );
 }
 
+/* Flex-slot low-sample cells keep the hatch, without fading the win rate or interval. */
+.hatch-readable {
+  background-color: rgb(24 32 50 / 0.92);
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgb(230 235 245 / 0.22) 0,
+    rgb(230 235 245 / 0.22) 2px,
+    transparent 2px,
+    transparent 7px
+  );
+}
+
 .mirror-cell {
   background-image: repeating-linear-gradient(
     45deg,
