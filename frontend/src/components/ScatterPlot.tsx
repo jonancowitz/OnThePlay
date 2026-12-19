@@ -98,7 +98,7 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
   labeled.forEach((p, i) => {
     const close = labeled.filter((q, j) => j !== i && Math.abs(q.x - p.x) < 3.2 && Math.abs(q.y - p.y) < 3.2)
     p.left = close.some((q) => q.x > p.x + 0.05)
-    if (close.length) p.labelDy = [-14, 18, -24, 28][i % 4]
+    if (close.length) p.labelDy = p.y >= 50 ? -16 : 18
   })
 
   const byName = new Map(points.map((p) => [p.name, p]))

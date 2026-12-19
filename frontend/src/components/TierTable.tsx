@@ -166,7 +166,7 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
       col.accessor('name', {
         header: 'Archetype',
         cell: (c) => (
-          <Link to={{ pathname: `/archetype/${c.row.original.id}`, search }} className="font-medium text-accent hover:underline">
+          <Link to={{ pathname: `/archetype/${c.row.original.id}`, search }} className="inline-block max-w-[11rem] whitespace-normal font-medium text-accent hover:underline sm:max-w-none">
             {c.getValue()}
           </Link>
         ),
@@ -317,7 +317,7 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
             {table.getRowModel().rows.map((r) => (
               <tr key={r.id} className="border-b border-line/60 hover:bg-panel-2/60">
                 {r.getVisibleCells().map((c) => (
-                  <td key={c.id} className="whitespace-nowrap px-3 py-2 tabular-nums">
+                  <td key={c.id} className={`px-2 py-2 tabular-nums sm:px-3 ${c.column.id === 'name' ? '' : 'whitespace-nowrap'}`}>
                     {flexRender(c.column.columnDef.cell, c.getContext())}
                   </td>
                 ))}

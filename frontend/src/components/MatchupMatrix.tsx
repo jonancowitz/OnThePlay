@@ -21,7 +21,10 @@ export default function MatchupMatrix({ archetypes, minN = MIN_N }: { archetypes
 
   return (
     <div className="relative">
-      <p className="mb-2 text-[11px] text-dim">Hatched cells are low sample. Hover a cell for the record and interval. Scroll sideways if a column is cut off.</p>
+      <p className="mb-2 text-[11px] text-dim">Hatched cells are low sample.</p>
+      <p className="mb-2 text-[11px] text-dim" data-noexport>
+        Hover a cell for the record and interval. Scroll sideways if a column is cut off.
+      </p>
       <div className="overflow-x-auto pb-2">
         <table className="border-separate border-spacing-1 text-xs" data-testid="matchup-matrix">
           <thead>
@@ -30,7 +33,7 @@ export default function MatchupMatrix({ archetypes, minN = MIN_N }: { archetypes
                 <span className="block pb-1">Row deck vs column deck</span>
               </th>
               {ordered.map((c) => (
-                <th key={c.id} scope="col" className={`${cellW} min-w-[64px] px-1 pb-1 text-center align-bottom font-medium leading-tight text-ink ${compact ? 'text-[10px]' : 'text-[11px]'}`}>
+                <th key={c.id} scope="col" className={`${cellW} px-1 pb-1 text-center align-bottom font-medium leading-tight text-ink ${compact ? 'min-w-[52px] text-[10px]' : 'min-w-[64px] text-[11px]'}`}>
                   {c.name}
                   <span className="mt-0.5 block text-[10px] font-normal text-dim">{pct(c.meta_share, 0)} share</span>
                 </th>
@@ -76,7 +79,7 @@ export default function MatchupMatrix({ archetypes, minN = MIN_N }: { archetypes
                           style={{ backgroundColor: cellColor(cell.win_rate) }}
                         >
                           <span>{pct(cell.win_rate, 0)}</span>
-                          {showN && <span className="text-[10px] font-normal opacity-90">n={cell.n}</span>}
+                          {showN && <span className="text-[10px] font-semibold text-ink">n={cell.n}</span>}
                         </div>
                       ) : (
                         <div {...handlers} data-kind="empty" className={`${base} bg-panel-2 text-dim`}>

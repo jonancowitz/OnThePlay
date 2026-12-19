@@ -24,17 +24,23 @@ export default function Overview({ data }: { data: View }) {
     )
   const { query, setQuery } = useArchetypeQuery()
   const { selected, setSelected } = useColorFilter()
-  const clearLocalFilters = () => {
-    setQuery('')
-    setSelected([])
-  }
+  const clearLocalFilters = () =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.delete('q')
+        next.delete('colors')
+        return next
+      },
+      { replace: true },
+    )
   const big = data.archetypes.filter((a) => a.n >= SMALL_N)
   const sampled = hideSmall && big.length > 0 ? big : data.archetypes
   const shown = sampled.filter((a) => matchesArchetypeQuery(a, query) && matchesColors(a, selected))
   const hidden = data.archetypes.length - sampled.length
 
   const toggle = (
-    <div className="flex flex-wrap items-center justify-end gap-3">
+    <div className="flex w-full flex-wrap items-center justify-end gap-3 sm:w-auto">
       <ArchetypeSearch query={query} onChange={setQuery} />
       <ColorFilter selected={selected} onChange={setSelected} />
       <label className="flex items-center gap-2 text-xs text-dim">
