@@ -23,8 +23,7 @@ export default function App() {
   useWindowShortcuts((window) => setFilter('window', window))
 
   return (
-    <div className="flex h-dvh flex-col lg:h-auto lg:min-h-screen">
-    <div id="app-scroll" className="mx-auto flex min-h-0 w-full max-w-[1760px] flex-1 flex-col gap-5 overflow-y-auto px-4 py-5 pb-4 lg:min-h-screen lg:flex-none lg:overflow-visible lg:pb-5">
+    <div className="mx-auto flex min-h-screen max-w-[1760px] flex-col gap-5 px-4 py-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-baseline gap-3">
           <h1 className="text-xl font-semibold tracking-tight">
@@ -80,8 +79,6 @@ export default function App() {
       <footer className="mt-auto pt-6 text-xs text-dim">
         Win rates exclude draws. Intervals are 95% Wilson score. Mirrors are excluded from every aggregate.
       </footer>
-    </div>
-    <div id="page-appendix-phone-slot" className="shrink-0 lg:hidden" />
     </div>
   )
 }
