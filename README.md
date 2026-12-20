@@ -227,6 +227,7 @@ rates and matchups.
   8, or higher when a published list has more combined copies. Representative 75s
   and classification still use the printed names.
 - `card_census`: how often each nonbasic card appears in stored 75s in the window, with play rate, average copies, mainboard and sideboard deck counts, and the same play rate in the prior window of equal length. Pyroblast counts with Red Elemental Blast, and Hydroblast with Blue Elemental Blast. Cards below 5% of lists are omitted. The overview treats a card as a staple when it is in at least 15% of lists now and, when the prior window is present, in the prior window too.
+- `high_impact`: overview rows for cards whose otherwise-same lists win more with the card than without it. Cards that travel together are scored as one package. Dual lands and ordinary cantrips are not credited on their own. Win rates use paired matches; mirrors and list-only events stay out of the rates.
 - `sideboard_against`: opponent registered sideboard cards in paired matches
   against the archetype. Each row has the opponent's match record, win rate,
   Wilson CI, sample size `n`, card colors, and `lift` (that opponent win rate

@@ -108,6 +108,20 @@ export interface CardCensus {
   cards: CardCensusRow[]
 }
 
+export interface HighImpactExportRow {
+  card: string
+  board: 'main' | 'side'
+  archetype_id: string
+  without_rate: number | null
+  without_n: number
+  without_decks: number
+  with_rate: number | null
+  with_n: number
+  with_decks: number
+  gap: number | null
+  package: string[] | null
+}
+
 export interface DatasetBlock {
   window?: { since?: string; until?: string; min_players?: number | null; source?: string }
   prior_window?: { since?: string; until?: string } | null
@@ -116,6 +130,7 @@ export interface DatasetBlock {
   unclassified_share?: number
   archetypes?: Archetype[]
   card_census?: CardCensus
+  high_impact?: HighImpactExportRow[]
 }
 
 export interface PresetData extends DatasetBlock {

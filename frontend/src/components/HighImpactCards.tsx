@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { imageFor } from '../cardImages'
 import { highImpactRows, IMPACT_MIN_DECKS, IMPACT_MIN_GAP, IMPACT_MIN_GAMES, type HighImpactRow } from '../features/high-impact'
 import { pct } from '../lib'
-import type { Archetype } from '../types'
+import type { Archetype, HighImpactExportRow } from '../types'
 import CardPreview, { type CardHover, type PreviewCard } from './CardPreview'
 
 const BLAST_PAIR_ROWS = new Set([
@@ -13,7 +13,7 @@ const BLAST_PAIR_ROWS = new Set([
 const SHOW = 20
 
 function previewCards(card: string, images: Record<string, string>): PreviewCard[] {
-  const names = BLAST_PAIR_ROWS.has(card) ? card.split(' / ') : [card]
+  const names = BLAST_PAIR_ROWS.has(card) ? card.split(' / ') : card.split(' + ')
   return names.map((name) => ({ name, image_uri: imageFor(name, images) }))
 }
 
@@ -22,21 +22,31 @@ function hoverPreviewEnabled() {
 }
 
 export default function HighImpactCards({
+  rows: exported,
   archetypes,
   images,
 }: {
+  rows: HighImpactExportRow[] | undefined
   archetypes: Archetype[]
   images: Record<string, string>
 }) {
   const { search } = useLocation()
   const [hover, setHover] = useState<CardHover | null>(null)
-  const rows = highImpactRows(archetypes)
+  const rows = highImpactRows(exported, archetypes)
   const shown = rows.slice(0, SHOW)
+
+  if (exported === undefined) {
+    return (
+      <p className="text-sm text-dim" data-testid="high-impact-missing">
+        This window file does not include package-checked high-impact cards yet.
+      </p>
+    )
+  }
 
   if (shown.length === 0) {
     return (
       <p className="text-sm text-dim" data-testid="high-impact-empty">
-        No varying card has a {pct(IMPACT_MIN_GAP, 0)} win-rate gap with at least {IMPACT_MIN_GAMES} games and {IMPACT_MIN_DECKS} decks on both the 0-copy and with-copies sides.
+        No card still wins at least {pct(IMPACT_MIN_GAP, 0)} more often when lists that are otherwise the same play it, with at least {IMPACT_MIN_GAMES} games and {IMPACT_MIN_DECKS} decks on each side.
       </p>
     )
   }
@@ -95,7 +105,9 @@ function ImpactRow({
         onMouseLeave={onLeave}
       >
         {row.card}
-        <span className="ml-1 text-[11px] font-normal text-dim">{row.board === 'side' ? 'side' : 'main'}</span>
+        <span className="ml-1 text-[11px] font-normal text-dim">
+          {row.packageCards ? 'package' : row.board === 'side' ? 'side' : 'main'}
+        </span>
       </td>
       <td className="px-3 py-2">
         <Link to={{ pathname: `/archetype/${row.archetypeId}`, search }} className="text-accent hover:underline">
