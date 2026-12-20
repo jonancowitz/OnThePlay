@@ -41,6 +41,7 @@ interface LabelPlace {
   dy: number
   left: boolean
   lines: string[]
+  extra?: boolean
 }
 
 interface Box {
@@ -189,6 +190,39 @@ function leaderFor(cx: number, cy: number, box: Box, left: boolean): Leader {
   return { x1: cx + (vx / len) * 7, y1: cy + (vy / len) * 7, x2: anchorX, y2: anchorY }
 }
 
+function distToSegment(px: number, py: number, line: Leader) {
+  const vx = line.x2 - line.x1
+  const vy = line.y2 - line.y1
+  const len2 = vx * vx + vy * vy || 1
+  const t = Math.max(0, Math.min(1, ((px - line.x1) * vx + (py - line.y1) * vy) / len2))
+  return Math.hypot(px - (line.x1 + t * vx), py - (line.y1 + t * vy))
+}
+
+function extraSlots(): [number, number, boolean][] {
+  const out: [number, number, boolean][] = []
+  const seen = new Set<string>()
+  const add = (dx: number, dy: number, left: boolean) => {
+    const key = `${dx},${dy},${left ? 1 : 0}`
+    if (seen.has(key)) return
+    seen.add(key)
+    out.push([dx, dy, left])
+  }
+  for (const dist of [56, 70, 84, 98]) {
+    for (let deg = 0; deg < 360; deg += 20) {
+      const rad = (deg * Math.PI) / 180
+      const dx = Math.round(Math.cos(rad) * dist)
+      const dy = Math.round(Math.sin(rad) * dist)
+      if (dx > 4) add(dx, dy, false)
+      else if (dx < -4) add(dx, dy, true)
+      else {
+        add(8, dy, false)
+        add(-8, dy, true)
+      }
+    }
+  }
+  return out
+}
+
 function layoutLabels(svg: SVGSVGElement, points: Point[], fontSize: number): Record<string, LabelPlace> {
   const origin = svg.getBoundingClientRect()
   const placed: { box: Box; line: Leader }[] = []
@@ -277,33 +311,140 @@ function layoutLabels(svg: SVGSVGElement, points: Point[], fontSize: number): Re
     next[p.id] = chosen.place
     placed.push({ box: chosen.box, line: chosen.line })
   }
-
-  if (Object.keys(next).length < 16) {
-    for (const p of ranked) {
-      if (next[p.id]) continue
-      const center = centers.get(p.id)
-      if (!center) continue
-      const { cx, cy } = center
-      const wrapped = wrapName(p.name)
-      const variants = (wrapped && p.name.length > 14 ? [wrapped, [p.name]] : [[p.name], wrapped]).filter((lines): lines is string[] => !!lines)
-      let placedNow = false
-      for (const lines of variants) {
-        const text = measureLabel(lines, fontSize)
-        for (const [dx, dy, left] of slots) {
-          const box = labelBox(cx, cy, dx, dy, left, text.width, text.height, lines.length)
-          const line = leaderFor(cx, cy, box, left)
-          if (!fits(box, line)) continue
-          next[p.id] = { dx, dy, left, lines }
-          placed.push({ box, line })
-          placedNow = true
-          break
-        }
-        if (placedNow) break
-      }
-      if (Object.keys(next).length >= 16) break
-    }
-  }
   return next
+}
+
+function readLeader(svg: SVGSVGElement, leader: Element, origin: DOMRect): Leader {
+  const ctm = (leader as SVGGraphicsElement).getScreenCTM()
+  const toScreen = (x: number, y: number) => {
+    if (!ctm) return { x, y }
+    const pt = svg.createSVGPoint()
+    pt.x = x
+    pt.y = y
+    const mapped = pt.matrixTransform(ctm)
+    return { x: mapped.x - origin.left, y: mapped.y - origin.top }
+  }
+  const start = toScreen(Number(leader.getAttribute('x1')), Number(leader.getAttribute('y1')))
+  const end = toScreen(Number(leader.getAttribute('x2')), Number(leader.getAttribute('y2')))
+  return { x1: start.x, y1: start.y, x2: end.x, y2: end.y }
+}
+
+function placeFromBox(cx: number, cy: number, left: number, top: number, width: number, height: number, lines: number, onLeft: boolean): LabelPlace {
+  const y = top + height - 2 - (lines - 1) * 13
+  return {
+    dx: onLeft ? left + width - cx : left - cx,
+    dy: y - cy,
+    left: onLeft,
+    lines: [],
+    extra: true,
+  }
+}
+
+function placeKey(id: string, place: LabelPlace) {
+  return `${id}:${place.dx.toFixed(1)}:${place.dy.toFixed(1)}:${place.left ? 1 : 0}:${place.lines.join('|')}`
+}
+
+function layoutExtraLabels(svg: SVGSVGElement, points: Point[], fontSize: number, kept: Record<string, LabelPlace>, banned = new Set<string>()): Record<string, LabelPlace> {
+  const origin = svg.getBoundingClientRect()
+  const placed: { box: Box; line: Leader }[] = []
+  const obstacles: Box[] = []
+  const centers = new Map<string, { cx: number; cy: number }>()
+  const width = origin.width
+  const height = origin.height
+
+  for (const line of svg.querySelectorAll('.recharts-errorBar line')) {
+    const box = screenBox(line, origin)
+    const vertical = box.b - box.t >= box.r - box.l
+    obstacles.push(
+      vertical
+        ? { l: box.l - 3, t: box.t - 1, r: box.r + 3, b: box.b + 1 }
+        : { l: box.l - 1, t: box.t - 3, r: box.r + 1, b: box.b + 3 },
+    )
+  }
+  for (const mark of svg.querySelectorAll('[data-point-id]')) {
+    const id = mark.getAttribute('data-point-id')
+    const circle = mark.querySelector('circle:last-child')
+    if (!id || !circle) continue
+    const box = screenBox(circle, origin)
+    centers.set(id, { cx: (box.l + box.r) / 2, cy: (box.t + box.b) / 2 })
+    obstacles.push({ l: box.l - 2, t: box.t - 2, r: box.r + 2, b: box.b + 2 })
+  }
+  for (const label of svg.querySelectorAll('.recharts-label')) {
+    obstacles.push(screenBox(label, origin))
+  }
+  for (const node of svg.querySelectorAll('[data-label-id]')) {
+    const id = node.getAttribute('data-label-id')
+    const leader = id ? svg.querySelector(`[data-leader-id="${CSS.escape(id)}"]`) : null
+    if (!id || !leader || !kept[id]) continue
+    placed.push({ box: screenBox(node, origin), line: readLeader(svg, leader, origin) })
+  }
+
+  const ranked = [...points].sort((a, b) => b.src.meta_share - a.src.meta_share || b.src.n - a.src.n)
+  const extra: Record<string, LabelPlace> = {}
+
+  const fits = (id: string, cx: number, cy: number, box: Box, line: Leader) => {
+    if (box.l < 3 || box.r > width - 3 || box.t < 3 || box.b > height - 8) return false
+    const hit = { l: box.l - 2, t: box.t - 1, r: box.r + 2, b: box.b + 1 }
+    if (placed.some((other) => overlaps(hit, other.box, 2))) return false
+    if (obstacles.some((other) => overlaps(hit, other, 2))) return false
+    const len = Math.hypot(line.x2 - line.x1, line.y2 - line.y1)
+    if (len < 14 || len > 112) return false
+    if (placed.some((other) => segmentsCross(line, other.line) || segmentHitsBox(line, other.box))) return false
+    if (placed.some((other) => segmentHitsBox(other.line, hit))) return false
+    for (const [otherId, other] of centers) {
+      if (otherId === id) continue
+      if (distToSegment(other.cx, other.cy, line) < 7) return false
+    }
+    const lx = (box.l + box.r) / 2
+    const ly = (box.t + box.b) / 2
+    const own = Math.hypot(lx - cx, ly - cy)
+    for (const [otherId, other] of centers) {
+      if (otherId === id) continue
+      if (Math.hypot(lx - other.cx, ly - other.cy) + 8 < own) return false
+    }
+    return true
+  }
+
+  for (const p of ranked) {
+    if (kept[p.id]) continue
+    const center = centers.get(p.id)
+    if (!center) continue
+    const { cx, cy } = center
+    const wrapped = wrapName(p.name)
+    const variants = (wrapped ? [wrapped, [p.name]] : [[p.name]]).filter((lines): lines is string[] => !!lines)
+    let chosen: { place: LabelPlace; box: Box; line: Leader; score: number } | null = null
+    for (const lines of variants) {
+      const text = measureLabel(lines, fontSize)
+      const candidates: { box: Box; left: boolean }[] = []
+      for (const [dx, dy, left] of extraSlots()) {
+        candidates.push({ box: labelBox(cx, cy, dx, dy, left, text.width, text.height, lines.length), left })
+      }
+      for (let top = 4; top <= height - text.height - 8; top += 7) {
+        for (let leftEdge = 4; leftEdge <= width - text.width - 4; leftEdge += 7) {
+          const box = { l: leftEdge, t: top, r: leftEdge + text.width, b: top + text.height }
+          const nearestX = Math.max(box.l, Math.min(cx, box.r))
+          const nearestY = Math.max(box.t, Math.min(cy, box.b))
+          if (Math.hypot(nearestX - cx, nearestY - cy) > 112) continue
+          const mid = (box.l + box.r) / 2
+          candidates.push({ box, left: mid < cx })
+        }
+      }
+      for (const candidate of candidates) {
+        const place = placeFromBox(cx, cy, candidate.box.l, candidate.box.t, text.width, text.height, lines.length, candidate.left)
+        const box = labelBox(cx, cy, place.dx, place.dy, place.left, text.width, text.height, lines.length)
+        const line = leaderFor(cx, cy, box, place.left)
+        if (banned.has(placeKey(p.id, { ...place, lines }))) continue
+        if (!fits(p.id, cx, cy, box, line)) continue
+        const len = Math.hypot(line.x2 - line.x1, line.y2 - line.y1)
+        const score = len + (lines.length > 1 ? 0 : 6)
+        if (!chosen || score < chosen.score) chosen = { place: { ...place, lines }, box, line, score }
+      }
+    }
+    if (!chosen) continue
+    extra[p.id] = chosen.place
+    placed.push({ box: chosen.box, line: chosen.line })
+  }
+  return extra
 }
 
 export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype[] }) {
@@ -376,41 +517,64 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
       }
       const next = layoutLabels(svg, points, fontSize)
       setLabelPos((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (cancelled) return
-        const live = root.querySelector('svg')
-        if (!live) return
+      const prune = (live: SVGSVGElement, current: Record<string, LabelPlace>) => {
         const origin = live.getBoundingClientRect()
         const stems = [...live.querySelectorAll('.recharts-errorBar line')].map((line) => screenBox(line, origin))
         const kept: { box: Box; line: Leader }[] = []
         const pruned: Record<string, LabelPlace> = {}
         const ranked = [...points].sort((a, b) => b.src.meta_share - a.src.meta_share || b.src.n - a.src.n)
-        for (const p of ranked) {
+        const order = [...ranked.filter((p) => current[p.id] && !current[p.id].extra), ...ranked.filter((p) => current[p.id]?.extra)]
+        for (const p of order) {
           const node = live.querySelector(`[data-label-id="${CSS.escape(p.id)}"]`)
           const leader = live.querySelector(`[data-leader-id="${CSS.escape(p.id)}"]`)
-          if (!node || !leader || !next[p.id]) continue
+          if (!node || !leader || !current[p.id]) continue
           const box = screenBox(node, origin)
           const padded = { l: box.l - 1, t: box.t - 1, r: box.r + 1, b: box.b + 1 }
-          const svg = live as SVGSVGElement
-          const ctm = (leader as SVGGraphicsElement).getScreenCTM()
-          const toScreen = (x: number, y: number) => {
-            if (!ctm) return { x, y }
-            const pt = svg.createSVGPoint()
-            pt.x = x
-            pt.y = y
-            const mapped = pt.matrixTransform(ctm)
-            return { x: mapped.x - origin.left, y: mapped.y - origin.top }
-          }
-          const start = toScreen(Number(leader.getAttribute('x1')), Number(leader.getAttribute('y1')))
-          const end = toScreen(Number(leader.getAttribute('x2')), Number(leader.getAttribute('y2')))
-          const line = { x1: start.x, y1: start.y, x2: end.x, y2: end.y }
+          const line = readLeader(live, leader, origin)
           if (kept.some((other) => overlaps(padded, other.box, 2))) continue
           if (stems.some((stem) => overlaps(padded, { l: stem.l - 3, t: stem.t - 1, r: stem.r + 3, b: stem.b + 1 }, 1))) continue
           if (kept.some((other) => segmentsCross(line, other.line) || segmentHitsBox(line, other.box) || segmentHitsBox(other.line, padded))) continue
-          pruned[p.id] = next[p.id]
+          pruned[p.id] = current[p.id]
           kept.push({ box: padded, line })
         }
+        return pruned
+      }
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (cancelled) return
+        const live = root.querySelector('svg')
+        if (!live) return
+        const pruned = prune(live as SVGSVGElement, next)
         setLabelPos((prev) => (JSON.stringify(prev) === JSON.stringify(pruned) ? prev : pruned))
+        const banned = new Set<string>()
+        const attemptExtra = (current: Record<string, LabelPlace>, round: number) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (cancelled) return
+            const again = root.querySelector('svg')
+            if (!again) return
+            const extra = layoutExtraLabels(again as SVGSVGElement, points, fontSize, current, banned)
+            if (!Object.keys(extra).length || round >= 4) {
+              setLabelPos((prev) => (JSON.stringify(prev) === JSON.stringify(current) ? prev : current))
+              return
+            }
+            const merged = { ...current, ...extra }
+            setLabelPos(merged)
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+              if (cancelled) return
+              const last = root.querySelector('svg')
+              if (!last) return
+              const settled = prune(last as SVGSVGElement, merged)
+              let dropped = false
+              for (const [id, place] of Object.entries(extra)) {
+                if (settled[id]) continue
+                banned.add(placeKey(id, place))
+                dropped = true
+              }
+              if (dropped && round < 3) attemptExtra(settled, round + 1)
+              else setLabelPos((prev) => (JSON.stringify(prev) === JSON.stringify(settled) ? prev : settled))
+            }))
+          }))
+        }
+        attemptExtra(pruned, 0)
       }))
     }
     run()
