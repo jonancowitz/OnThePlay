@@ -137,6 +137,8 @@ def test_payload_matches_contract(ready):
         assert all(row["n"] >= 15 for row in a["sideboard_against"])
         for row in a["sideboard_against"]:
             assert {"card", "colors", "color_group", "n", "win_rate", "lift"} <= set(row)
+    assert payload["card_census"]["lists"] == payload["total_decks"]
+    assert isinstance(payload["card_census"]["cards"], list)
     burn = arch(payload, "mono-red-burn")
     assert burn["color_identity"] == "R"
     assert burn["win_rate"] == pytest.approx(2 / 3, abs=1e-4)

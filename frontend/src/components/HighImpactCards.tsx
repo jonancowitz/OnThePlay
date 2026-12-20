@@ -1,0 +1,116 @@
+import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { imageFor } from '../cardImages'
+import { highImpactRows, IMPACT_MIN_DECKS, IMPACT_MIN_GAP, IMPACT_MIN_GAMES, type HighImpactRow } from '../features/high-impact'
+import { pct } from '../lib'
+import type { Archetype } from '../types'
+import CardPreview, { type CardHover, type PreviewCard } from './CardPreview'
+
+const BLAST_PAIR_ROWS = new Set([
+  'Pyroblast / Red Elemental Blast',
+  'Hydroblast / Blue Elemental Blast',
+])
+const SHOW = 20
+
+function previewCards(card: string, images: Record<string, string>): PreviewCard[] {
+  const names = BLAST_PAIR_ROWS.has(card) ? card.split(' / ') : [card]
+  return names.map((name) => ({ name, image_uri: imageFor(name, images) }))
+}
+
+function hoverPreviewEnabled() {
+  return window.matchMedia('(hover: hover) and (pointer: fine)').matches
+}
+
+export default function HighImpactCards({
+  archetypes,
+  images,
+}: {
+  archetypes: Archetype[]
+  images: Record<string, string>
+}) {
+  const { search } = useLocation()
+  const [hover, setHover] = useState<CardHover | null>(null)
+  const rows = highImpactRows(archetypes)
+  const shown = rows.slice(0, SHOW)
+
+  if (shown.length === 0) {
+    return (
+      <p className="text-sm text-dim" data-testid="high-impact-empty">
+        No varying card has a {pct(IMPACT_MIN_GAP, 0)} win-rate gap with at least {IMPACT_MIN_GAMES} games and {IMPACT_MIN_DECKS} decks on both the 0-copy and with-copies sides.
+      </p>
+    )
+  }
+
+  const show = (card: string, x: number, y: number) => {
+    if (!hoverPreviewEnabled()) return
+    setHover({ x, y, cards: previewCards(card, images) })
+  }
+
+  return (
+    <div className="relative" data-testid="high-impact-cards">
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-line text-left text-xs uppercase tracking-wider text-dim">
+              <th className="px-3 py-2 font-medium">Card</th>
+              <th className="px-3 py-2 font-medium">Deck</th>
+              <th className="px-3 py-2 font-medium">Without</th>
+              <th className="px-3 py-2 font-medium">With copies</th>
+              <th className="px-3 py-2 font-medium">Gap</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((row) => (
+              <ImpactRow key={`${row.archetypeId}-${row.card}-${row.board}`} row={row} search={search} onHover={show} onLeave={() => setHover(null)} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {rows.length > SHOW && (
+        <p className="mt-2 px-3 text-xs text-dim">Showing the {SHOW} largest gaps of {rows.length}.</p>
+      )}
+      <CardPreview hover={hover} />
+    </div>
+  )
+}
+
+function ImpactRow({
+  row,
+  search,
+  onHover,
+  onLeave,
+}: {
+  row: HighImpactRow
+  search: string
+  onHover: (card: string, x: number, y: number) => void
+  onLeave: () => void
+}) {
+  return (
+    <tr className="border-b border-line/60">
+      <td
+        className="cursor-default px-3 py-2 font-medium hover:bg-panel-2"
+        data-testid="high-impact-card"
+        onMouseEnter={(e) => onHover(row.card, e.clientX, e.clientY)}
+        onMouseMove={(e) => onHover(row.card, e.clientX, e.clientY)}
+        onMouseLeave={onLeave}
+      >
+        {row.card}
+        <span className="ml-1 text-[11px] font-normal text-dim">{row.board === 'side' ? 'side' : 'main'}</span>
+      </td>
+      <td className="px-3 py-2">
+        <Link to={{ pathname: `/archetype/${row.archetypeId}`, search }} className="text-accent hover:underline">
+          {row.archetypeName}
+        </Link>
+      </td>
+      <td className="whitespace-nowrap px-3 py-2 tabular-nums">
+        {pct(row.withoutRate)}
+        <div className="text-[11px] text-dim">n={row.withoutN} · {row.withoutDecks} decks</div>
+      </td>
+      <td className="whitespace-nowrap px-3 py-2 tabular-nums">
+        {pct(row.withRate)}
+        <div className="text-[11px] text-dim">n={row.withN} · {row.withDecks} decks</div>
+      </td>
+      <td className="whitespace-nowrap px-3 py-2 tabular-nums text-good">+{(row.gap * 100).toFixed(1)} pts</td>
+    </tr>
+  )
+}

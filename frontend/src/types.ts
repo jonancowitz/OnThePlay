@@ -84,6 +84,30 @@ export interface Archetype extends Record3 {
   representative_list: RepresentativeList
 }
 
+export interface CardCensusArchetype {
+  id: string
+  decks: number
+  play_rate: number | null
+}
+
+export interface CardCensusRow {
+  card: string
+  decks: number
+  play_rate: number | null
+  prior_decks: number | null
+  prior_play_rate: number | null
+  avg_copies: number | null
+  main_decks: number
+  side_decks: number
+  archetypes: CardCensusArchetype[]
+}
+
+export interface CardCensus {
+  lists: number
+  prior_lists: number | null
+  cards: CardCensusRow[]
+}
+
 export interface DatasetBlock {
   window?: { since?: string; until?: string; min_players?: number | null; source?: string }
   prior_window?: { since?: string; until?: string } | null
@@ -91,6 +115,7 @@ export interface DatasetBlock {
   total_decks?: number
   unclassified_share?: number
   archetypes?: Archetype[]
+  card_census?: CardCensus
 }
 
 export interface PresetData extends DatasetBlock {

@@ -1,4 +1,7 @@
 import { useSearchParams } from 'react-router-dom'
+import { useCardImages } from '../cardImages'
+import FormatStaples from '../components/FormatStaples'
+import HighImpactCards from '../components/HighImpactCards'
 import PageAppendix from '../components/PageAppendix'
 import Panel from '../components/Panel'
 import ScatterPlot from '../components/ScatterPlot'
@@ -36,6 +39,9 @@ export default function Overview({ data }: { data: View }) {
   const sampled = hideSmall && big.length > 0 ? big : data.archetypes
   const shown = sampled.filter((a) => matchesArchetypeQuery(a, query))
   const hidden = data.archetypes.length - sampled.length
+  const images = useCardImages()
+  const names = Object.fromEntries(data.archetypes.map((a) => [a.id, a.name]))
+  const priorKnown = Boolean(data.block.card_census?.prior_lists)
 
   const toggle = (
     <div className="flex w-full flex-wrap items-center justify-end gap-3 sm:w-auto">
@@ -60,6 +66,8 @@ export default function Overview({ data }: { data: View }) {
       sections={[
         { id: 'section-scatter', label: 'Meta share vs win rate' },
         { id: 'section-tier-table', label: 'Tier and EV table' },
+        { id: 'section-staples', label: 'Format staples' },
+        { id: 'section-high-impact', label: 'High-impact cards' },
       ]}
     >
     <div className="flex flex-col gap-5">
@@ -88,6 +96,24 @@ export default function Overview({ data }: { data: View }) {
         ) : (
           <p className="p-6 text-sm text-dim">No archetypes match this search.</p>
         )}
+      </Panel>
+      <Panel
+        id="section-staples"
+        title="Format staples"
+        subtitle={
+          priorKnown
+            ? 'Cards in at least 15% of stored lists in this window and in the prior window of the same length. Copy count is not the test: a common 1-of such as Bojuka Bog still counts. Pyroblast counts with Red Elemental Blast, and Hydroblast with Blue Elemental Blast. Click a card to see which decks play it.'
+            : 'Cards in at least 15% of stored lists in this window. The prior window is not in this export, so the long-run check is left blank. Copy count is not the test. Click a card to see which decks play it.'
+        }
+      >
+        <FormatStaples census={data.block.card_census} names={names} images={images} />
+      </Panel>
+      <Panel
+        id="section-high-impact"
+        title="High-impact cards"
+        subtitle="Varying cards where lists with 0 copies win at least 5 points less often than lists with copies, inside one archetype. Both sides need at least 40 games and 20 decks. These are associations from registered 75s, not proof that the card caused the result, and they are not split by matchup. Core cards that almost every list plays do not appear. Click a deck to open its flex-slot tables. The same small-sample and search filters as the chart apply."
+      >
+        <HighImpactCards archetypes={shown} images={images} />
       </Panel>
     </div>
     </PageAppendix>

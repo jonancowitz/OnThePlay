@@ -226,6 +226,7 @@ rates and matchups.
   copy total, including counts above 8. The dashboard shows blast columns through
   8, or higher when a published list has more combined copies. Representative 75s
   and classification still use the printed names.
+- `card_census`: how often each nonbasic card appears in stored 75s in the window, with play rate, average copies, mainboard and sideboard deck counts, and the same play rate in the prior window of equal length. Pyroblast counts with Red Elemental Blast, and Hydroblast with Blue Elemental Blast. Cards below 5% of lists are omitted. The overview treats a card as a staple when it is in at least 15% of lists now and, when the prior window is present, in the prior window too.
 - `sideboard_against`: opponent registered sideboard cards in paired matches
   against the archetype. Each row has the opponent's match record, win rate,
   Wilson CI, sample size `n`, card colors, and `lift` (that opponent win rate
