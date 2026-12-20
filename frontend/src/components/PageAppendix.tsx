@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 export interface AppendixSection {
   id: string
@@ -27,7 +28,12 @@ export default function PageAppendix({
 }) {
   const sectionKey = useMemo(() => sections.map((s) => `${s.id}:${s.label}`).join('|'), [sections])
   const [activeId, setActiveId] = useState(sections[0]?.id ?? '')
+  const [desktopSlot, setDesktopSlot] = useState<HTMLElement | null>(null)
   const navRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    setDesktopSlot(document.getElementById('page-appendix-desktop-slot'))
+  }, [])
 
   useEffect(() => {
     const update = () => setActiveId(currentSectionId(sections))
@@ -54,7 +60,7 @@ export default function PageAppendix({
       window.removeEventListener('scroll', fit)
       window.removeEventListener('resize', fit)
     }
-  }, [])
+  }, [desktopSlot])
 
   const jump = (id: string) => {
     const el = document.getElementById(id)
@@ -65,38 +71,45 @@ export default function PageAppendix({
 
   const current = sections.find((s) => s.id === activeId) ?? sections[0]
 
-  return (
-    <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch lg:gap-5">
-      <div className="min-w-0 flex-1">{children}</div>
+  const rail = (
+    <aside className="hidden h-full lg:block" data-testid="page-appendix">
+      <nav
+        ref={navRef}
+        aria-label="On this page"
+        className="sticky top-5 flex flex-col overflow-y-auto rounded-xl border border-line bg-panel p-3"
+      >
+        <p className="text-[11px] font-medium uppercase tracking-wider text-dim">On this page</p>
+        <p className="mt-1 text-sm font-medium text-ink" data-testid="appendix-current">
+          {current?.label ?? '—'}
+        </p>
+        <ol className="mt-3 flex flex-col gap-0.5">
+          {sections.map((section) => {
+            const active = section.id === current?.id
+            return (
+              <li key={section.id}>
+                <button
+                  type="button"
+                  data-testid={`appendix-link-${section.id}`}
+                  aria-current={active ? 'location' : undefined}
+                  onClick={() => jump(section.id)}
+                  className={`w-full rounded-md px-2 py-1.5 text-left text-xs transition-colors ${
+                    active ? 'bg-panel-2 font-medium text-ink' : 'text-dim hover:bg-panel-2/70 hover:text-ink'
+                  }`}
+                >
+                  {section.label}
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      </nav>
+    </aside>
+  )
 
-      <aside className="hidden w-52 shrink-0 self-stretch lg:block" data-testid="page-appendix">
-        <nav ref={navRef} aria-label="On this page" className="sticky top-5 flex flex-col overflow-y-auto rounded-xl border border-line bg-panel p-3">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-dim">On this page</p>
-          <p className="mt-1 text-sm font-medium text-ink" data-testid="appendix-current">
-            {current?.label ?? '—'}
-          </p>
-          <ol className="mt-3 flex flex-col gap-0.5">
-            {sections.map((section) => {
-              const active = section.id === current?.id
-              return (
-                <li key={section.id}>
-                  <button
-                    type="button"
-                    data-testid={`appendix-link-${section.id}`}
-                    aria-current={active ? 'location' : undefined}
-                    onClick={() => jump(section.id)}
-                    className={`w-full rounded-md px-2 py-1.5 text-left text-xs transition-colors ${
-                      active ? 'bg-panel-2 font-medium text-ink' : 'text-dim hover:bg-panel-2/70 hover:text-ink'
-                    }`}
-                  >
-                    {section.label}
-                  </button>
-                </li>
-              )
-            })}
-          </ol>
-        </nav>
-      </aside>
-    </div>
+  return (
+    <>
+      {children}
+      {desktopSlot ? createPortal(rail, desktopSlot) : null}
+    </>
   )
 }
