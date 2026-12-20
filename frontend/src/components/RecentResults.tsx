@@ -194,7 +194,7 @@ export default function RecentResults({ archetypeId, data }: { archetypeId: stri
           )}
           <div className="flex flex-col gap-2 md:hidden" data-testid="results-cards">
             {rows.map((row) => (
-              <article key={row.decklist_id} className="rounded-lg border border-line bg-panel-2/40 px-3 py-2 text-sm" data-testid="results-row">
+              <article key={`${row.event_id}-${row.decklist_id}`} className="rounded-lg border border-line bg-panel-2/40 px-3 py-2 text-sm" data-testid="results-row">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="font-medium">{row.player || 'Player not published'}</span>
                   <span className={`tabular-nums ${row.standing === null ? 'text-dim' : ''}`}>{finishText(row.standing)}</span>
@@ -244,7 +244,7 @@ export default function RecentResults({ archetypeId, data }: { archetypeId: stri
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.decklist_id} className="border-b border-line/60" data-testid="results-row">
+                  <tr key={`${row.event_id}-${row.decklist_id}`} className="border-b border-line/60" data-testid="results-row">
                     <td className="whitespace-nowrap px-3 py-2 tabular-nums text-dim">{row.date ?? 'Date not published'}</td>
                     <td className="px-3 py-2">
                       {row.event_name ? (

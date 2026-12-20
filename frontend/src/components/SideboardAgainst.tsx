@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { imageFor } from '../cardImages'
-import { MIN_N, hasRate, pct } from '../lib'
+import { MIN_N, hasRate, hoverPreviewEnabled, pct } from '../lib'
 import type { ColorGroup, SideboardAgainstRow } from '../types'
 import CardPreview, { type CardHover, type PreviewCard } from './CardPreview'
 
@@ -81,7 +81,10 @@ export default function SideboardAgainst({
   }
 
   const usualOpp = usualWinRate === null ? null : 1 - usualWinRate
-  const show = (card: string, x: number, y: number) => setHover({ x, y, cards: previewCards(card, images) })
+  const show = (card: string, x: number, y: number) => {
+    if (!hoverPreviewEnabled()) return
+    setHover({ x, y, cards: previewCards(card, images) })
+  }
 
   return (
     <div className="relative flex flex-col gap-5" data-testid="sideboard-against">

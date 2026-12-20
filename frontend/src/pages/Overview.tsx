@@ -94,7 +94,12 @@ export default function Overview({ data }: { data: View }) {
         {shown.length > 0 ? (
           <TierTable archetypes={shown} source={data.source} />
         ) : (
-          <p className="p-6 text-sm text-dim">No archetypes match this search.</p>
+          <div className="p-6 text-sm text-dim">
+            <p>No archetypes match this search.</p>
+            <button type="button" onClick={clearLocalFilters} className="mt-3 rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs text-ink hover:border-accent">
+              Clear search
+            </button>
+          </div>
         )}
       </Panel>
       <Panel

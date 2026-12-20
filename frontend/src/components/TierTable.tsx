@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { MIN_N, money, pct, tierFor, trendLabel, winRateWithCi } from '../lib'
 import type { Archetype, Source } from '../types'
+import ScrollHint from './ScrollHint'
 
 type Row = Archetype & { tier: number }
 const col = createColumnHelper<Row>()
@@ -293,7 +294,7 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
       <div className="relative z-30 mb-2 flex justify-end px-1">
         <ColumnMenu visible={visible} onToggle={setColumnVisible} />
       </div>
-      <p className="mb-2 px-1 text-[11px] text-dim md:hidden">Scroll sideways to see every column.</p>
+      <ScrollHint />
       <div className="overflow-x-auto">
         <table className="w-full text-sm" data-testid="tier-table">
           <thead>

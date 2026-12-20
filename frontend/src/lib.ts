@@ -2,6 +2,10 @@ import { toPng } from 'html-to-image'
 import type { Archetype, DatasetBlock, EventSize, Filters, MinPlayers, PresetData, PresetId, Record3, Source } from './types'
 
 export const MIN_N = 15
+
+export function hoverPreviewEnabled() {
+  return window.matchMedia('(hover: hover) and (pointer: fine)').matches
+}
 export const BUY_URL = 'https://example.com/buy-this-75'
 
 export const NA = '–'

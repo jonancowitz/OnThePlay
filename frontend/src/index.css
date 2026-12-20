@@ -69,6 +69,11 @@ body {
   scroll-margin-top: 1.5rem;
 }
 
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 #page-appendix-desktop-slot:empty {
   display: none;
 }
