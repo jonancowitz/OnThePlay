@@ -93,6 +93,23 @@ export default function PageAppendix({
 
   return (
     <>
+      {sections.length > 1 && (
+        <label className="flex flex-col gap-1 lg:hidden" data-testid="page-appendix-mobile">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-dim">On this page</span>
+          <select
+            aria-label="On this page"
+            value={current?.id ?? ''}
+            onChange={(e) => jump(e.target.value)}
+            className="rounded-lg border border-line bg-panel-2 px-3 py-1.5 text-sm text-ink"
+          >
+            {sections.map((section) => (
+              <option key={section.id} value={section.id}>
+                {section.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {children}
       {desktopSlot ? createPortal(rail, desktopSlot) : null}
     </>

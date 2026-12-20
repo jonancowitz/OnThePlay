@@ -33,13 +33,15 @@ export default function CardPreview({ hover }: { hover: CardHover | null }) {
   const cardW = stacked ? width : CARD_W
   const height = stacked ? cards.length * Math.round(cardW * 1.4) + (cards.length - 1) * GAP : Math.round(cardW * 1.4)
   const flip = hover.x > window.innerWidth - width - 56
+  const unclampedLeft = flip ? hover.x - width - 16 : hover.x + 16
+  const left = Math.max(8, Math.min(unclampedLeft, window.innerWidth - width - 8))
 
   return (
     <div
       data-testid="card-preview"
       className={`pointer-events-none fixed z-50 overflow-hidden ${stacked ? 'flex flex-col' : 'flex'}`}
       style={{
-        left: flip ? hover.x - width - 16 : hover.x + 16,
+        left,
         top: Math.max(8, Math.min(hover.y - 40, window.innerHeight - height - 8)),
         width,
         gap: cards.length > 1 ? GAP : 0,

@@ -77,6 +77,7 @@ function FlexTable({
   const show = (card: string, x: number, y: number) => setHover({ x, y, cards: previewCards(card, images) })
   return (
     <div className="relative">
+      <p className="mb-2 text-[11px] text-dim">Hover a card name to preview it. Scroll sideways if a copy count is cut off.</p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm" data-testid={testId}>
           <thead>
@@ -108,8 +109,10 @@ function FlexTable({
             ))}
             {slots.length === 0 && (
               <tr>
-                <td colSpan={columns.length + 1} className="px-3 py-4 text-dim">
-                  No flex slots for this board.
+                <td colSpan={columns.length + 1} className="px-3 py-4">
+                  <div role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-center text-sm text-dim">
+                    No flex slots for this board.
+                  </div>
                 </td>
               </tr>
             )}
@@ -157,9 +160,15 @@ export default function ArchetypeDetail({ data }: { data: View }) {
 
   if (!a) {
     return (
-      <div className="rounded-xl border border-line bg-panel p-6">
-        <p className="mb-2">No archetype “{id}” in this dataset.</p>
-        <Link to={{ pathname: '/', search }} className="text-accent hover:underline">
+      <div role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-10 text-center">
+        <h2 className="text-base font-semibold">No archetype “{id}” in this dataset</h2>
+        <p className="mx-auto mt-2 max-w-md text-sm text-dim">
+          This deck is not in the current time window, event size, or source. Try another filter, or go back to the overview.
+        </p>
+        <Link
+          to={{ pathname: '/', search }}
+          className="mt-4 inline-block rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink hover:border-accent"
+        >
           Back to overview
         </Link>
       </div>
@@ -220,7 +229,7 @@ export default function ArchetypeDetail({ data }: { data: View }) {
         </a>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         <Stat label="Meta share" value={pct(a.meta_share)} />
         <Stat label="Win rate" value={winRateWithCi(a)} sub={`n = ${a.n.toLocaleString()}`} />
         <Stat label="Field-weighted EV" value={pct(a.ev)} sub={`Tier ${tierFor(a.ev)}`} />
@@ -229,7 +238,9 @@ export default function ArchetypeDetail({ data }: { data: View }) {
           value={`${a.bad_matchups_45} under 45%`}
           sub={`${a.bad_matchups_40} under 40% · top 10 decks only`}
         />
-        <Stat label="Matchup spread" value={`σ ${pct(a.matchup_stdev)}`} sub={a.matchup_stdev === null ? 'Too few matchups' : a.matchup_stdev > 0.1 ? 'Polarized' : 'Flat'} />
+        <div className="col-span-2 md:col-span-1">
+          <Stat label="Matchup spread" value={`σ ${pct(a.matchup_stdev)}`} sub={a.matchup_stdev === null ? 'Too few matchups' : a.matchup_stdev > 0.1 ? 'Polarized' : 'Flat'} />
+        </div>
       </div>
       </div>
 

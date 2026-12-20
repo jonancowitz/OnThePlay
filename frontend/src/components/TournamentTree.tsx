@@ -29,7 +29,8 @@ export default function TournamentTree({
 
   return (
     <div data-testid="tournament-tree">
-      <p className="mb-3 text-xs text-dim">{swissNote.trim()}</p>
+      <p className="mb-2 text-xs text-dim">{swissNote.trim()}</p>
+      <p className="mb-3 text-[11px] text-dim">Scroll sideways if a round is cut off.</p>
       <div className="overflow-x-auto pb-2">
         <div className="flex min-w-max items-stretch gap-4">
           {tree.rounds.map((round) => (
