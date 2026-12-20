@@ -35,8 +35,15 @@ function FlexCell({ s }: { s?: CopyStat }) {
   )
 }
 
+const BLAST_PAIR_ROWS = new Set([
+  'Pyroblast / Red Elemental Blast',
+  'Hydroblast / Blue Elemental Blast',
+])
+
 function copyColumns(slots: Archetype['flex_slots']) {
-  const maxCopy = Math.max(4, ...slots.flatMap((s) => Object.keys(s.copies).map(Number)), 4)
+  const observed = slots.flatMap((s) => Object.keys(s.copies).map(Number))
+  const blastFloor = slots.some((s) => BLAST_PAIR_ROWS.has(s.card)) ? 8 : 4
+  const maxCopy = Math.max(blastFloor, 4, ...observed)
   return Array.from({ length: maxCopy + 1 }, (_, i) => i)
 }
 
@@ -135,7 +142,7 @@ export default function ArchetypeDetail({ data }: { data: View }) {
   const flagged = rows.filter((r) => r.designation)
   const mainSlots = a.flex_slots.filter((s) => s.board === 'main')
   const sideSlots = a.flex_slots.filter((s) => s.board === 'side')
-  const flexSubtitle = `Win rate by number of copies played, with 95% Wilson interval and sample size. Hatched cells have n < ${MIN_N}. Ordinary cards use copy counts 0-4. Pyroblast counts with Red Elemental Blast, and Hydroblast with Blue Elemental Blast; those combined pairs use copy counts 0-8, because a list can hold four copies of each printed name.`
+  const flexSubtitle = `Win rate by number of copies played, with 95% Wilson interval and sample size. Hatched cells have n < ${MIN_N}. Ordinary cards use copy counts 0-4. Pyroblast counts with Red Elemental Blast, and Hydroblast with Blue Elemental Blast; those combined pairs show columns through 8, or higher if a list has more combined copies.`
 
   return (
     <div className="flex flex-col gap-5">

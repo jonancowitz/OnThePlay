@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
   CartesianGrid,
@@ -33,11 +33,13 @@ interface Point {
   y: number
   err: [number, number]
   quad: Quadrant
-  left: boolean
-  labeled: boolean
-  labelDx: number
-  labelDy: number
   src: Archetype
+}
+
+interface LabelPlace {
+  dx: number
+  dy: number
+  left: boolean
 }
 
 interface Box {
@@ -64,11 +66,11 @@ function TooltipBody({ active, payload }: TooltipContentProps) {
 const HOVER_COLOR = '#ff8a1f'
 const Y_PAD = 2
 
-type DotProps = { cx?: number; cy?: number; fill?: string }
+type DotProps = { cx?: number; cy?: number; fill?: string; payload?: Point }
 
-function Dot({ cx = 0, cy = 0, fill }: DotProps) {
+function Dot({ cx = 0, cy = 0, fill, payload }: DotProps) {
   return (
-    <g>
+    <g data-point-id={payload?.id}>
       <circle cx={cx} cy={cy} r={11} fill="transparent" />
       <circle cx={cx} cy={cy} r={4.5} fill={fill} />
     </g>
@@ -101,60 +103,92 @@ function axisTicks(yMin: number, yMax: number) {
   return ticks
 }
 
-function placeLabels(points: Point[], width: number, height: number, xMax: number, yMin: number, yMax: number) {
-  const phone = width < 640
-  const fontSize = phone ? 10 : 11
-  const charW = fontSize * 0.56
-  const lineH = fontSize + 3
-  const left = phone ? 46 : 58
-  const right = width - (phone ? 8 : 18)
-  const top = 16
-  const bottom = height - 30
-  const plotW = Math.max(1, right - left)
-  const plotH = Math.max(1, bottom - top)
-  const xOf = (x: number) => left + (x / Math.max(xMax, 1)) * plotW
-  const yOf = (y: number) => top + ((yMax - y) / Math.max(yMax - yMin, 1)) * plotH
+function screenBox(el: Element, origin: DOMRect): Box {
+  const box = el.getBoundingClientRect()
+  return { l: box.left - origin.left, t: box.top - origin.top, r: box.right - origin.left, b: box.bottom - origin.top }
+}
 
-  const placed: Box[] = phone
-    ? []
-    : [
-        { l: left, t: top, r: left + 148, b: top + 18 },
-        { l: right - 132, t: top, r: right, b: top + 18 },
-        { l: right - 78, t: bottom - 18, r: right, b: bottom },
-        { l: left, t: bottom - 18, r: left + 52, b: bottom },
-      ]
-  for (const p of points) {
-    const cx = xOf(p.x)
-    const cy = yOf(p.y)
-    placed.push({ l: cx - 7, t: cy - 7, r: cx + 7, b: cy + 7 })
+function measureText(name: string, fontSize: number) {
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return { width: name.length * fontSize * 0.62, height: fontSize + 2 }
+  ctx.font = `${fontSize}px Inter, ui-sans-serif, system-ui, sans-serif`
+  return { width: Math.ceil(ctx.measureText(name).width) + 8, height: fontSize + 6 }
+}
+
+function layoutLabels(svg: SVGSVGElement, points: Point[], fontSize: number): Record<string, LabelPlace> {
+  const origin = svg.getBoundingClientRect()
+  const placed: Box[] = []
+  const obstacles: Box[] = []
+
+  for (const line of svg.querySelectorAll('.recharts-errorBar line')) {
+    const box = screenBox(line, origin)
+    const vertical = box.b - box.t >= box.r - box.l
+    obstacles.push(
+      vertical
+        ? { l: box.l - 4, t: box.t - 2, r: box.r + 4, b: box.b + 2 }
+        : { l: box.l - 2, t: box.t - 4, r: box.r + 2, b: box.b + 4 },
+    )
+  }
+  for (const mark of svg.querySelectorAll('[data-point-id] circle:last-child')) {
+    const box = screenBox(mark, origin)
+    obstacles.push({ l: box.l - 2, t: box.t - 2, r: box.r + 2, b: box.b + 2 })
+  }
+  for (const label of svg.querySelectorAll('.recharts-label')) {
+    obstacles.push(screenBox(label, origin))
   }
 
+  const offsets: [number, number, boolean][] = [
+    [11, 4, false], [-11, 4, true],
+    [11, -10, false], [-11, -10, true],
+    [11, 16, false], [-11, 16, true],
+    [11, -20, false], [-11, -20, true],
+    [11, 26, false], [-11, 26, true],
+    [11, -30, false], [-11, -30, true],
+    [11, 36, false], [-11, 36, true],
+    [11, -40, false], [-11, -40, true],
+    [18, 4, false], [-18, 4, true],
+    [24, -8, false], [-24, -8, true],
+    [24, 12, false], [-24, 12, true],
+  ]
   const ranked = [...points].sort((a, b) => b.src.meta_share - a.src.meta_share || b.src.n - a.src.n)
-  const offsets: [number, number, boolean][] = phone
-    ? [[8, 3, false], [-8, 3, true], [8, -12, false], [-8, -12, true], [8, 14, false], [-8, 14, true], [8, -22, false], [-8, -22, true], [8, 24, false], [-8, 24, true]]
-    : [[9, 4, false], [-9, 4, true], [9, -12, false], [-9, -12, true], [9, 16, false], [-9, 16, true], [9, -22, false], [-9, -22, true]]
+  const next: Record<string, LabelPlace> = {}
+  const width = origin.width
+  const height = origin.height
 
   for (const p of ranked) {
-    p.labeled = false
-    const textW = Math.max(24, p.name.length * charW)
-    const cx = xOf(p.x)
-    const cy = yOf(p.y)
-    for (const [dx, dy, leftSide] of offsets) {
+    const mark = svg.querySelector(`[data-point-id="${CSS.escape(p.id)}"] circle:last-child`)
+    if (!mark) continue
+    const point = screenBox(mark, origin)
+    const cx = (point.l + point.r) / 2
+    const cy = (point.t + point.b) / 2
+    const text = measureText(p.name, fontSize)
+    const ownStem = obstacles
+      .filter((box) => box.b - box.t > box.r - box.l && Math.abs((box.l + box.r) / 2 - cx) < 8)
+      .sort((a, b) => (b.b - b.t) - (a.b - a.t))[0]
+    const stemOffsets: [number, number, boolean][] = ownStem
+      ? [
+          [11, ownStem.t - cy - 6, false],
+          [-11, ownStem.t - cy - 6, true],
+          [11, ownStem.b - cy + 12, false],
+          [-11, ownStem.b - cy + 12, true],
+        ]
+      : []
+    for (const [dx, dy, left] of [...offsets, ...stemOffsets]) {
       const x = cx + dx
       const y = cy + dy
-      const box: Box = leftSide
-        ? { l: x - textW, t: y - lineH + 2, r: x, b: y + 3 }
-        : { l: x, t: y - lineH + 2, r: x + textW, b: y + 3 }
-      if (box.l < 2 || box.r > width - 2 || box.t < 2 || box.b > height - 8) continue
+      const box: Box = left
+        ? { l: x - text.width, t: y - text.height + 2, r: x, b: y + 3 }
+        : { l: x, t: y - text.height + 2, r: x + text.width, b: y + 3 }
+      if (box.l < 4 || box.r > width - 4 || box.t < 4 || box.b > height - 10) continue
       if (placed.some((other) => overlaps(box, other, 3))) continue
-      p.labeled = true
-      p.left = leftSide
-      p.labelDx = dx
-      p.labelDy = dy
+      if (obstacles.some((other) => overlaps(box, other, 3))) continue
+      next[p.id] = { dx, dy, left }
       placed.push(box)
       break
     }
   }
+  return next
 }
 
 export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype[] }) {
@@ -163,6 +197,7 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
   const [hoverId, setHoverId] = useState<string | null>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ width: 960, height: 540 })
+  const [labelPos, setLabelPos] = useState<Record<string, LabelPlace>>({})
   const archetypes = all.filter(hasRate)
   const avgShare = 1 / all.length
   const points: Point[] = archetypes.map((a) => {
@@ -175,10 +210,6 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
       y: a.win_rate * 100,
       err: [(a.win_rate - a.ci_low) * 100, (a.ci_high - a.win_rate) * 100],
       quad: hi ? (strong ? 'tier1' : 'over') : strong ? 'under' : 'fringe',
-      left: false,
-      labeled: false,
-      labelDx: 9,
-      labelDy: 4,
       src: a,
     }
   })
@@ -206,10 +237,51 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
     return () => obs.disconnect()
   }, [])
 
-  placeLabels(points, size.width, size.height, xMax, yMin, yMax)
-
   const byId = new Map(points.map((p) => [p.id, p]))
   const hovered = points.find((p) => p.id === hoverId)
+  const fontSize = size.width < 640 ? 10 : 11
+  const pointKey = points.map((p) => `${p.id}:${p.x}:${p.y}:${p.err[0]}:${p.err[1]}:${p.name}`).join('|')
+
+  useLayoutEffect(() => {
+    const root = wrapRef.current
+    if (!root) return
+    let cancelled = false
+    const run = () => {
+      if (cancelled) return
+      const svg = root.querySelector('svg')
+      if (!svg || !root.querySelector('[data-point-id]')) {
+        requestAnimationFrame(run)
+        return
+      }
+      const next = layoutLabels(svg, points, fontSize)
+      setLabelPos((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (cancelled) return
+        const live = root.querySelector('svg')
+        if (!live) return
+        const origin = live.getBoundingClientRect()
+        const stems = [...live.querySelectorAll('.recharts-errorBar line')].map((line) => screenBox(line, origin))
+        const kept: Box[] = []
+        const pruned: Record<string, LabelPlace> = {}
+        const ranked = [...points].sort((a, b) => b.src.meta_share - a.src.meta_share || b.src.n - a.src.n)
+        for (const p of ranked) {
+          const node = live.querySelector(`[data-label-id="${CSS.escape(p.id)}"]`)
+          if (!node || !next[p.id]) continue
+          const box = screenBox(node, origin)
+          const padded = { l: box.l - 1, t: box.t - 1, r: box.r + 1, b: box.b + 1 }
+          if (kept.some((other) => overlaps(padded, other, 2))) continue
+          if (stems.some((stem) => overlaps(padded, { l: stem.l - 3, t: stem.t - 1, r: stem.r + 3, b: stem.b + 1 }, 1))) continue
+          pruned[p.id] = next[p.id]
+          kept.push(padded)
+        }
+        setLabelPos((prev) => (JSON.stringify(prev) === JSON.stringify(pruned) ? prev : pruned))
+      }))
+    }
+    run()
+    return () => {
+      cancelled = true
+    }
+  }, [pointKey, fontSize, size.width, size.height, yMin, yMax, xMax])
 
   const quadLabel = (text: string, color: string) => ({
     value: text,
@@ -347,18 +419,20 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
               content={(props) => {
                 const { x, y, value } = props as { x: number; y: number; value: string }
                 const pt = byId.get(String(value))
-                if (!pt?.labeled) return null
+                const place = pt ? labelPos[pt.id] : undefined
+                if (!pt || !place) return null
                 return (
                   <text
-                    x={Number(x) + pt.labelDx}
-                    y={Number(y) + pt.labelDy}
-                    textAnchor={pt.left ? 'end' : 'start'}
+                    x={Number(x) + place.dx}
+                    y={Number(y) + place.dy}
+                    textAnchor={place.left ? 'end' : 'start'}
                     fill="#e6ebf5"
-                    fontSize={size.width < 640 ? 10 : 11}
+                    fontSize={fontSize}
                     stroke="#0a0e16"
                     strokeWidth={3}
                     paintOrder="stroke"
                     data-testid="scatter-label"
+                    data-label-id={pt.id}
                   >
                     {pt.name}
                   </text>
@@ -377,7 +451,7 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
               style={{ pointerEvents: 'none' }}
             >
               <ErrorBar dataKey="err" direction="y" stroke={HOVER_COLOR} strokeWidth={2.5} width={9} isAnimationActive={false} />
-              {!hovered.labeled && (
+              {!labelPos[hovered.id] && (
                 <LabelList
                   dataKey="name"
                   content={(props) => {

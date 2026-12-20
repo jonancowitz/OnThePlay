@@ -262,7 +262,7 @@ def test_flex_slots_keep_ordinary_cards_on_the_four_copy_cap():
     assert copies["4"]["decks"] == 2
 
 
-def test_flex_slots_bucket_eight_blast_copies_and_cap_above_eight():
+def test_flex_slots_keep_blast_counts_above_eight():
     decks = [
         _blast_deck(1, hydro=4, beb=4),
         _blast_deck(2, hydro=4, beb=5),
@@ -272,8 +272,8 @@ def test_flex_slots_bucket_eight_blast_copies_and_cap_above_eight():
     slots = flex_slots(decks, {1: Record(2, 0), 2: Record(1, 1), 3: Record(0, 2), 4: Record(1, 1)})
     hydro = next(s for s in slots if s["card"] == "Hydroblast / Blue Elemental Blast")
     pyro = next(s for s in slots if s["card"] == "Pyroblast / Red Elemental Blast")
-    assert hydro["copies"]["8"]["decks"] == 2
-    assert "9" not in hydro["copies"]
+    assert hydro["copies"]["8"]["decks"] == 1
+    assert hydro["copies"]["9"]["decks"] == 1
     assert pyro["copies"]["8"]["decks"] == 1
     assert pyro["copies"]["0"]["decks"] == 3
 
