@@ -223,7 +223,11 @@ export default function RecentResults({ archetypeId, data }: { archetypeId: stri
                 </div>
               </article>
             ))}
-            {rows.length === 0 && <p className="px-1 py-4 text-center text-sm text-dim">No stored appearances match these filters.</p>}
+            {rows.length === 0 && (
+              <div role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-center text-sm text-dim">
+                No stored appearances match these filters.
+              </div>
+            )}
           </div>
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-sm" data-testid="results-table">
@@ -263,8 +267,10 @@ export default function RecentResults({ archetypeId, data }: { archetypeId: stri
                 ))}
                 {rows.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="px-3 py-6 text-center text-dim">
-                      No stored appearances match these filters.
+                    <td colSpan={7} className="px-3 py-4">
+                      <div role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-center text-sm text-dim">
+                        No stored appearances match these filters.
+                      </div>
                     </td>
                   </tr>
                 )}

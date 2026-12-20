@@ -178,10 +178,14 @@ export default function EventMatchupFlags({
       )}
       {!error && rows === null && <p className="text-sm text-dim">Checking stored event pairings…</p>}
       {rows && rows.length === 0 && (
-        <p className="text-sm text-dim" data-testid="event-flag-empty">
+        <div
+          role="status"
+          data-testid="event-flag-empty"
+          className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim"
+        >
           No event in this window stored enough pairings for this deck and showed a clearly higher share of its best or
           worst matchups than those decks held in that event&apos;s field.
-        </p>
+        </div>
       )}
       {rows && rows.length > 0 && (
         <ul className="flex flex-col gap-3 text-sm" data-testid="event-flag-list">

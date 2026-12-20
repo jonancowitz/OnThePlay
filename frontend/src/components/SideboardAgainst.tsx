@@ -57,18 +57,26 @@ export default function SideboardAgainst({
 
   if (rows === undefined) {
     return (
-      <p className="text-sm text-dim" data-testid="sideboard-against-missing">
+      <div
+        role="status"
+        className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim"
+        data-testid="sideboard-against-missing"
+      >
         This window file does not include opponent sideboard results.
-      </p>
+      </div>
     )
   }
 
   if (shown.length === 0) {
     return (
-      <p className="text-sm text-dim" data-testid="sideboard-against-empty">
+      <div
+        role="status"
+        className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim"
+        data-testid="sideboard-against-empty"
+      >
         No opponent sideboard card has n ≥ {MIN_N} paired matches against this deck
         {hidden ? ` (${hidden} thinner samples hidden)` : ''}.
-      </p>
+      </div>
     )
   }
 

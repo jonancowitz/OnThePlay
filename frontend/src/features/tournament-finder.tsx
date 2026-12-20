@@ -32,6 +32,17 @@ export function useTournamentFinder() {
     setQuery: (value: string) => update('eventq', value, ''),
     setPairings: (value: PairingFilter) => update('pairings', value, 'all'),
     setSort: (value: EventSort) => update('esort', value, 'date'),
+    clear: () =>
+      setParams(
+        (prev) => {
+          const next = new URLSearchParams(prev)
+          next.delete('eventq')
+          next.delete('pairings')
+          next.delete('esort')
+          return next
+        },
+        { replace: true },
+      ),
   }
 }
 
@@ -65,6 +76,7 @@ export default function TournamentFinder({
   onQuery,
   onPairings,
   onSort,
+  onClear,
 }: {
   query: string
   pairings: PairingFilter
@@ -72,43 +84,55 @@ export default function TournamentFinder({
   onQuery: (value: string) => void
   onPairings: (value: PairingFilter) => void
   onSort: (value: EventSort) => void
+  onClear: () => void
 }) {
+  const filtered = Boolean(query.trim()) || pairings !== 'all' || sort !== 'date'
   return (
-    <div className="mt-3 flex flex-wrap items-end gap-3" data-testid="tournament-finder">
-      <label className="flex flex-col gap-1 text-xs text-dim">
-        Find event
+    <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end" data-testid="tournament-finder">
+      <label className="flex min-w-0 w-full flex-col gap-1 sm:w-auto">
+        <span className="text-[11px] font-medium uppercase tracking-wider text-dim">Find event</span>
         <input
           type="search"
           value={query}
           onChange={(e) => onQuery(e.target.value)}
           placeholder="Name, source, or date"
-          className="w-52 rounded-md border border-line bg-panel-2 px-2 py-1.5 text-sm text-ink placeholder:text-dim/70"
+          className="w-full rounded-lg border border-line bg-panel-2 px-3 py-1.5 text-sm text-ink placeholder:text-dim/70 sm:w-56"
         />
       </label>
-      <label className="flex flex-col gap-1 text-xs text-dim">
-        Pairings
+      <label className="flex flex-col gap-1">
+        <span className="text-[11px] font-medium uppercase tracking-wider text-dim">Pairings</span>
         <select
           value={pairings}
           onChange={(e) => onPairings(e.target.value as PairingFilter)}
-          className="rounded-md border border-line bg-panel-2 px-2 py-1.5 text-sm text-ink"
+          className="rounded-lg border border-line bg-panel-2 px-3 py-1.5 text-sm text-ink"
         >
           <option value="all">All events</option>
           <option value="pairings">Pairings only</option>
           <option value="lists">Lists only</option>
         </select>
       </label>
-      <label className="flex flex-col gap-1 text-xs text-dim">
-        Sort
+      <label className="flex flex-col gap-1">
+        <span className="text-[11px] font-medium uppercase tracking-wider text-dim">Sort</span>
         <select
           value={sort}
           onChange={(e) => onSort(e.target.value as EventSort)}
-          className="rounded-md border border-line bg-panel-2 px-2 py-1.5 text-sm text-ink"
+          className="rounded-lg border border-line bg-panel-2 px-3 py-1.5 text-sm text-ink"
         >
           <option value="date">Newest first</option>
           <option value="players">Most players</option>
           <option value="name">Name</option>
         </select>
       </label>
+      {filtered && (
+        <button
+          type="button"
+          data-testid="event-finder-clear"
+          onClick={onClear}
+          className="rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink hover:border-accent"
+        >
+          Clear search
+        </button>
+      )}
     </div>
   )
 }

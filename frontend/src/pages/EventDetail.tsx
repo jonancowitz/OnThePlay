@@ -20,7 +20,7 @@ function PlayerList({ player, images, open, onToggle }: { player: EventPlayer; i
   const place = player.standing !== null ? `#${player.standing}` : null
   return (
     <article className="rounded-lg border border-line bg-panel-2/40" data-testid="event-player">
-      <button type="button" onClick={onToggle} className="w-full px-4 py-3 text-left">
+      <button type="button" onClick={onToggle} aria-expanded={open} className="w-full px-4 py-3 text-left">
         {place && <span className="mb-0.5 block text-[11px] tabular-nums text-dim">{place}</span>}
         <span className="flex items-start justify-between gap-3">
           <span className="min-w-0">
@@ -118,9 +118,13 @@ export default function EventDetail() {
 
   if (error) {
     return (
-      <div className="rounded-xl border border-line bg-panel p-6">
-        <p className="mb-2">Could not load this event ({error}).</p>
-        <Link to={{ pathname: '/events', search }} className="text-accent hover:underline">
+      <div role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-10 text-center">
+        <h2 className="text-base font-semibold">Could not load this event</h2>
+        <p className="mx-auto mt-2 max-w-md text-sm text-dim">{error}.</p>
+        <Link
+          to={{ pathname: '/events', search }}
+          className="mt-4 inline-block rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink hover:border-accent"
+        >
           Back to tournaments
         </Link>
       </div>
@@ -151,7 +155,7 @@ export default function EventDetail() {
           {event.uri ? (
             <>
               {' · '}
-              <a href={event.uri} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+              <a href={event.uri} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap text-accent hover:underline">
                 Source page
               </a>
             </>
@@ -162,13 +166,13 @@ export default function EventDetail() {
       <Panel
         id="section-player-75s"
         title="Player 75s"
-        subtitle="Each list is the deck that player registered. Deck type is listed first, then the win-loss record under it, with the pilot on the right. Standing is shown when the event published it."
+        subtitle="Each list is the deck that player registered. Standing and record are shown when the event published them."
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-wrap items-end gap-2 sm:w-auto">
             <PlayerSearch query={playerQuery} onChange={setPlayerQuery} />
             <button
               type="button"
-              className="rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs"
+              className="rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink hover:border-accent"
               onClick={() => setExpandAll((v) => !v)}
             >
               {expandAll ? 'Collapse lists' : 'Show every 75'}
@@ -176,8 +180,24 @@ export default function EventDetail() {
           </div>
         }
       >
+        <p className="mb-2 text-xs text-dim" data-testid="player-count">
+          {visiblePlayers.length.toLocaleString()} of {namedPlayers.length.toLocaleString()}{' '}
+          {namedPlayers.length === 1 ? 'list' : 'lists'}
+        </p>
         <div className="flex flex-col gap-2" data-testid="event-players">
-          {visiblePlayers.length === 0 && <p className="text-sm text-dim">No players match this search.</p>}
+          {visiblePlayers.length === 0 && (
+            <div role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-6 text-center">
+              <h3 className="text-base font-semibold">No players match this search</h3>
+              <p className="mx-auto mt-2 max-w-md text-sm text-dim">Try a player name or a deck name from this event.</p>
+              <button
+                type="button"
+                onClick={() => setPlayerQuery('')}
+                className="mt-4 rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink hover:border-accent"
+              >
+                Clear search
+              </button>
+            </div>
+          )}
           {visiblePlayers.map((p) => (
             <PlayerList
               key={p.decklist_id}
@@ -202,9 +222,10 @@ export default function EventDetail() {
         <div
           id="section-bracket-missing"
           data-testid="no-bracket"
-          className="appendix-target rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim"
+          className="appendix-target rounded-xl border border-dashed border-line bg-panel/60 p-4"
         >
-          {treeCheck.reason}
+          <h2 className="text-base font-semibold">Bracket</h2>
+          <p className="mt-1 text-sm text-dim">{treeCheck.reason}</p>
         </div>
       ) : null}
 
@@ -222,8 +243,11 @@ export default function EventDetail() {
           )}
         </Panel>
       ) : (
-        <div id="section-event-matrix" data-testid="no-pairings" className="appendix-target rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim">
-          {event.pairing_note ?? 'This event published decklists without round pairings, so no matchup matrix is shown.'}
+        <div id="section-event-matrix" data-testid="no-pairings" className="appendix-target rounded-xl border border-dashed border-line bg-panel/60 p-4">
+          <h2 className="text-base font-semibold">Pairings</h2>
+          <p className="mt-1 text-sm text-dim">
+            {event.pairing_note ?? 'This event published decklists without round pairings, so no matchup matrix is shown.'}
+          </p>
         </div>
       )}
     </div>
