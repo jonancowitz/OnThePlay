@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { imageFor } from '../cardImages'
 import { highImpactRows, IMPACT_MIN_DECKS, IMPACT_MIN_GAP, IMPACT_MIN_GAMES, type HighImpactRow } from '../features/high-impact'
-import { pct } from '../lib'
+import { hoverPreviewEnabled, pct } from '../lib'
 import type { Archetype, HighImpactExportRow } from '../types'
 import CardPreview, { type CardHover, type PreviewCard } from './CardPreview'
+import ScrollHint from './ScrollHint'
 
 const BLAST_PAIR_ROWS = new Set([
   'Pyroblast / Red Elemental Blast',
@@ -15,10 +16,6 @@ const SHOW = 20
 function previewCards(card: string, images: Record<string, string>): PreviewCard[] {
   const names = BLAST_PAIR_ROWS.has(card) ? card.split(' / ') : card.split(' + ')
   return names.map((name) => ({ name, image_uri: imageFor(name, images) }))
-}
-
-function hoverPreviewEnabled() {
-  return window.matchMedia('(hover: hover) and (pointer: fine)').matches
 }
 
 export default function HighImpactCards({
@@ -37,17 +34,17 @@ export default function HighImpactCards({
 
   if (exported === undefined) {
     return (
-      <p className="text-sm text-dim" data-testid="high-impact-missing">
+      <div role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim" data-testid="high-impact-missing">
         This window file does not include package-checked high-impact cards yet.
-      </p>
+      </div>
     )
   }
 
   if (shown.length === 0) {
     return (
-      <p className="text-sm text-dim" data-testid="high-impact-empty">
+      <div role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim" data-testid="high-impact-empty">
         No card still wins at least {pct(IMPACT_MIN_GAP, 0)} more often when lists that are otherwise the same play it, with at least {IMPACT_MIN_GAMES} games and {IMPACT_MIN_DECKS} decks on each side.
-      </p>
+      </div>
     )
   }
 
@@ -58,15 +55,16 @@ export default function HighImpactCards({
 
   return (
     <div className="relative" data-testid="high-impact-cards">
+      <ScrollHint />
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-line text-left text-xs uppercase tracking-wider text-dim">
-              <th className="px-3 py-2 font-medium">Card</th>
-              <th className="px-3 py-2 font-medium">Deck</th>
-              <th className="px-3 py-2 font-medium">Without</th>
-              <th className="px-3 py-2 font-medium">With copies</th>
-              <th className="px-3 py-2 font-medium">Gap</th>
+              <th scope="col" className="px-3 py-2 font-medium">Card</th>
+              <th scope="col" className="px-3 py-2 font-medium">Deck</th>
+              <th scope="col" className="px-3 py-2 font-medium">Without</th>
+              <th scope="col" className="px-3 py-2 font-medium">With</th>
+              <th scope="col" className="px-3 py-2 font-medium">Gap</th>
             </tr>
           </thead>
           <tbody>
@@ -105,7 +103,7 @@ function ImpactRow({
         onMouseLeave={onLeave}
       >
         {row.card}
-        <span className="ml-1 text-[11px] font-normal text-dim">
+        <span className="ml-1 whitespace-nowrap text-[11px] font-normal text-dim">
           {row.packageCards ? 'package' : row.board === 'side' ? 'side' : 'main'}
         </span>
       </td>

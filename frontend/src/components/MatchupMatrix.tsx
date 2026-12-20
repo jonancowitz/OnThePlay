@@ -15,9 +15,9 @@ export default function MatchupMatrix({ archetypes, minN = MIN_N }: { archetypes
   const { search } = useLocation()
   const [hover, setHover] = useState<Hover | null>(null)
   const ordered = [...archetypes].sort((a, b) => b.meta_share - a.meta_share)
-  const compact = ordered.length > 16
+  const compact = ordered.length >= 16
   const cellW = compact ? 'w-[52px]' : 'w-[64px]'
-  const showN = !compact || minN <= 1
+  const showN = !compact || minN <= 1 || ordered.length <= 16
 
   return (
     <div className="relative">

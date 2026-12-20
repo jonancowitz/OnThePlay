@@ -23,7 +23,7 @@ function previewWidth(count: number) {
 }
 
 export default function CardPreview({ hover }: { hover: CardHover | null }) {
-  const [failed, setFailed] = useState<string | null>(null)
+  const [failed, setFailed] = useState<string[]>([])
   if (!hover) return null
   const cards = hover.cards.filter((c) => c.image_uri)
   if (cards.length === 0) return null
@@ -53,7 +53,7 @@ export default function CardPreview({ hover }: { hover: CardHover | null }) {
           className="overflow-hidden rounded-[14px] border border-line bg-bg shadow-2xl"
           style={{ width: cardW }}
         >
-          {failed === card.name ? (
+          {failed.includes(card.name) ? (
             <div className="p-4 text-xs text-dim">Preview unavailable for {card.name}.</div>
           ) : (
             <img
@@ -61,7 +61,7 @@ export default function CardPreview({ hover }: { hover: CardHover | null }) {
               alt={card.name}
               className="block h-auto w-full"
               referrerPolicy="no-referrer"
-              onError={() => setFailed(card.name)}
+              onError={() => setFailed((prev) => (prev.includes(card.name) ? prev : [...prev, card.name]))}
             />
           )}
         </div>
