@@ -21,9 +21,11 @@ function currentSectionId(sections: AppendixSection[]): string {
 
 export default function PageAppendix({
   sections,
+  spread = 'full',
   children,
 }: {
   sections: AppendixSection[]
+  spread?: 'full' | 'half'
   children: ReactNode
 }) {
   const sectionKey = useMemo(() => sections.map((s) => `${s.id}:${s.label}`).join('|'), [sections])
@@ -82,7 +84,7 @@ export default function PageAppendix({
         <p className="mt-1 text-sm font-medium text-ink" data-testid="appendix-current">
           {current?.label ?? '—'}
         </p>
-        <ol className="mt-3 flex min-h-0 flex-1 flex-col justify-evenly">
+        <ol className={`mt-3 flex flex-col justify-evenly ${spread === 'half' ? 'h-1/2' : 'min-h-0 flex-1'}`}>
           {sections.map((section) => {
             const active = section.id === current?.id
             return (

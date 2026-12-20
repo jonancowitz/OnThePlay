@@ -57,6 +57,7 @@ export default function Overview({ data }: { data: View }) {
 
   return (
     <PageAppendix
+      spread="half"
       sections={[
         { id: 'section-scatter', label: 'Meta share vs win rate' },
         { id: 'section-tier-table', label: 'Tier and EV table' },
