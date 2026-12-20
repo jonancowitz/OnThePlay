@@ -14,6 +14,8 @@ Rules (see README):
     matches against the archetype by how much those opponents beat the
     archetype's usual win rate. Thin samples stay in the export; the UI hides
     n < 15.
+  * `card_census` counts how often each nonbasic card appears in stored 75s,
+    with the same rate in the prior window of equal length.
 """
 
 from __future__ import annotations
@@ -648,6 +650,7 @@ def _build_payload(
 
     prior_shares = None
     prior_window = None
+    prior_decks: list[Deck] = []
     if preset.days and since:
         prior_until = (date.fromisoformat(since) - timedelta(days=1)).isoformat()
         prior_since = (date.fromisoformat(prior_until) - timedelta(days=preset.days - 1)).isoformat()
@@ -668,7 +671,9 @@ def _build_payload(
         else:
             prior_shares = None
 
-    return compute_preset(
+    from .card_census import card_census
+
+    payload = compute_preset(
         preset=preset.name,
         format_key=format_key,
         decks=decks,
@@ -694,6 +699,8 @@ def _build_payload(
             "tournaments_list_only": n_tournaments - n_pairings,
         },
     )
+    payload["card_census"] = card_census(decks, deck_arch, prior_decks or None, deck_arch)
+    return payload
 
 
 def export_presets(
