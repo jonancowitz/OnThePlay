@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { TYPE_GROUPS, groupFor, useCardTypes, type TypeGroup } from '../cardTypes'
 import type { CardEntry } from '../types'
+import CardPreview, { type CardHover } from './CardPreview'
 
 interface Hover {
   x: number
@@ -86,8 +87,7 @@ function groupMain(cards: CardEntry[], typeOf: (c: CardEntry) => string | undefi
 
 export default function DeckList({ main, side }: { main: CardEntry[]; side: CardEntry[] }) {
   const [hover, setHover] = useState<Hover | null>(null)
-  const [failed, setFailed] = useState<string | null>(null)
-  const flip = hover ? hover.x > window.innerWidth - 300 : false
+  const preview: CardHover | null = hover ? { x: hover.x, y: hover.y, cards: [hover.card] } : null
   const { typeOf, state } = useCardTypes(main)
   const groups = state === 'ready' ? groupMain(main, typeOf) : undefined
   const note = state === 'loading' ? 'grouping by type…' : state === 'unavailable' ? 'card types unavailable' : undefined
@@ -96,28 +96,7 @@ export default function DeckList({ main, side }: { main: CardEntry[]; side: Card
     <div className="relative grid gap-6 lg:grid-cols-[2fr_1fr]">
       <Section title="Mainboard" cards={main} groups={groups} note={note} onHover={setHover} />
       <Section title="Sideboard" cards={side} onHover={setHover} />
-      {hover && hover.card.image_uri && (
-        <div
-          data-testid="card-preview"
-          className="pointer-events-none fixed z-50 w-[244px] overflow-hidden rounded-[14px] border border-line bg-bg shadow-2xl"
-          style={{
-            left: flip ? hover.x - 244 - 16 : hover.x + 16,
-            top: Math.max(8, Math.min(hover.y - 40, window.innerHeight - 350)),
-          }}
-        >
-          {failed === hover.card.name ? (
-            <div className="p-4 text-xs text-dim">Preview unavailable for {hover.card.name}.</div>
-          ) : (
-            <img
-              src={hover.card.image_uri}
-              alt={hover.card.name}
-              className="block h-auto w-full"
-              referrerPolicy="no-referrer"
-              onError={() => setFailed(hover.card.name)}
-            />
-          )}
-        </div>
-      )}
+      <CardPreview hover={preview} />
     </div>
   )
 }

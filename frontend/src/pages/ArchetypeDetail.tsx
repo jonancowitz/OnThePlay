@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
+import { imageFor, useCardImages } from '../cardImages'
+import CardPreview, { type CardHover, type PreviewCard } from '../components/CardPreview'
 import DeckList from '../components/DeckList'
 import EventMatchupFlags from '../components/EventMatchupFlags'
 import MatchupBars, { type BarRow } from '../components/MatchupBars'
@@ -48,39 +51,65 @@ function copyColumns(slots: Archetype['flex_slots']) {
   return Array.from({ length: maxCopy + 1 }, (_, i) => i)
 }
 
-function FlexTable({ slots, testId }: { slots: Archetype['flex_slots']; testId: string }) {
+function previewCards(card: string, images: Record<string, string>): PreviewCard[] {
+  const names = BLAST_PAIR_ROWS.has(card) ? card.split(' / ') : [card]
+  return names.map((name) => ({ name, image_uri: imageFor(name, images) }))
+}
+
+function FlexTable({
+  slots,
+  testId,
+  images,
+}: {
+  slots: Archetype['flex_slots']
+  testId: string
+  images: Record<string, string>
+}) {
   const columns = copyColumns(slots)
+  const [hover, setHover] = useState<CardHover | null>(null)
+  const show = (card: string, x: number, y: number) => setHover({ x, y, cards: previewCards(card, images) })
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm" data-testid={testId}>
-        <thead>
-          <tr className="border-b border-line text-left text-xs uppercase tracking-wider text-dim">
-            <th className="px-3 py-2 font-medium">Card</th>
-            {columns.map((c) => (
-              <th key={c} className="whitespace-nowrap px-3 py-2 font-medium">
-                {c} {c === 1 ? 'copy' : 'copies'}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {slots.map((s) => (
-            <tr key={`${s.card}-${s.board}`} className="border-b border-line/60">
-              <td className="px-3 py-2 font-medium">{s.card}</td>
+    <div className="relative">
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm" data-testid={testId}>
+          <thead>
+            <tr className="border-b border-line text-left text-xs uppercase tracking-wider text-dim">
+              <th className="px-3 py-2 font-medium">Card</th>
               {columns.map((c) => (
-                <FlexCell key={c} s={s.copies[String(c)]} />
+                <th key={c} className="whitespace-nowrap px-3 py-2 font-medium">
+                  {c} {c === 1 ? 'copy' : 'copies'}
+                </th>
               ))}
             </tr>
-          ))}
-          {slots.length === 0 && (
-            <tr>
-              <td colSpan={columns.length + 1} className="px-3 py-4 text-dim">
-                No flex slots for this board.
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {slots.map((s) => (
+              <tr key={`${s.card}-${s.board}`} className="border-b border-line/60">
+                <td
+                  className="cursor-default px-3 py-2 font-medium hover:bg-panel-2"
+                  data-testid="flex-card"
+                  onMouseEnter={(e) => show(s.card, e.clientX, e.clientY)}
+                  onMouseMove={(e) => show(s.card, e.clientX, e.clientY)}
+                  onMouseLeave={() => setHover(null)}
+                >
+                  {s.card}
+                </td>
+                {columns.map((c) => (
+                  <FlexCell key={c} s={s.copies[String(c)]} />
+                ))}
+              </tr>
+            ))}
+            {slots.length === 0 && (
+              <tr>
+                <td colSpan={columns.length + 1} className="px-3 py-4 text-dim">
+                  No flex slots for this board.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <CardPreview hover={hover} />
     </div>
   )
 }
@@ -116,6 +145,7 @@ function Provenance({ list }: { list: RepresentativeList }) {
 export default function ArchetypeDetail({ data }: { data: View }) {
   const { id } = useParams()
   const { search } = useLocation()
+  const images = useCardImages()
   const a: Archetype | undefined = data.archetypes.find((x) => x.id === id)
 
   if (!a) {
@@ -140,7 +170,7 @@ export default function ArchetypeDetail({ data }: { data: View }) {
   const ignored = Object.keys(a.matchups).filter((k) => k !== a.id && a.matchups[k].n < MIN_N).length
   const mainSlots = a.flex_slots.filter((s) => s.board === 'main')
   const sideSlots = a.flex_slots.filter((s) => s.board === 'side')
-  const flexSubtitle = `Win rate by number of copies played, with 95% Wilson interval and sample size. Hatched cells have n < ${MIN_N}. Ordinary cards use copy counts 0-4. Pyroblast counts with Red Elemental Blast, and Hydroblast with Blue Elemental Blast; those combined pairs show columns through 8, or higher if a list has more combined copies.`
+  const flexSubtitle = `Win rate by number of copies played, with 95% Wilson interval and sample size. Hatched cells have n < ${MIN_N}. Ordinary cards use copy counts 0-4. Pyroblast counts with Red Elemental Blast, and Hydroblast with Blue Elemental Blast; those combined pairs show columns through 8, or higher if a list has more combined copies. Hover a card name to preview it.`
 
   return (
     <div className="flex flex-col gap-5">
@@ -200,11 +230,11 @@ export default function ArchetypeDetail({ data }: { data: View }) {
       </Panel>
 
       <Panel title="Flex-slot impact: Mainboard" subtitle={flexSubtitle}>
-        <FlexTable slots={mainSlots} testId="flex-table-main" />
+        <FlexTable slots={mainSlots} testId="flex-table-main" images={images} />
       </Panel>
 
       <Panel title="Flex-slot impact: Sideboard" subtitle={flexSubtitle}>
-        <FlexTable slots={sideSlots} testId="flex-table-side" />
+        <FlexTable slots={sideSlots} testId="flex-table-side" images={images} />
       </Panel>
 
       <RecentResults archetypeId={a.id} data={data} />
