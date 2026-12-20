@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import MatchupMatrix from '../components/MatchupMatrix'
+import PageAppendix from '../components/PageAppendix'
 import Panel from '../components/Panel'
 import type { View } from '../types'
 
@@ -40,13 +41,16 @@ export default function Matchups({ data }: { data: View }) {
   )
 
   return (
-    <Panel
-      title="Matchup matrix"
-      subtitle="Each cell is the row deck's win rate against the column deck (draws excluded). Hover for the exact record and Wilson interval. Decks are ordered by meta share."
-      exportName={`onetheplay-matrix-${data.preset}-${data.size}`}
-      actions={picker}
-    >
-      <MatchupMatrix archetypes={shown} />
-    </Panel>
+    <PageAppendix sections={[{ id: 'section-matrix', label: 'Matchup matrix' }]}>
+      <Panel
+        id="section-matrix"
+        title="Matchup matrix"
+        subtitle="Each cell is the row deck's win rate against the column deck (draws excluded). Hover for the exact record and Wilson interval. Decks are ordered by meta share."
+        exportName={`onetheplay-matrix-${data.preset}-${data.size}`}
+        actions={picker}
+      >
+        <MatchupMatrix archetypes={shown} />
+      </Panel>
+    </PageAppendix>
   )
 }

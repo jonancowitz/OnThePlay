@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import PageAppendix from '../components/PageAppendix'
 import TournamentFinder, { filterAndSortEvents, useTournamentFinder } from '../features/tournament-finder'
 import { minPlayersOf, sourceLabel } from '../lib'
 import type { EventIndexRow, EventsIndex, Filters } from '../types'
@@ -53,7 +54,8 @@ export default function Events({ filters, since, until }: { filters: Filters; si
   if (!index) return <div className="p-8 text-center text-dim">Loading events…</div>
 
   return (
-    <section className="rounded-xl border border-line bg-panel p-4">
+    <PageAppendix sections={[{ id: 'section-tournaments', label: 'Tournaments' }]}>
+    <section id="section-tournaments" className="appendix-target rounded-xl border border-line bg-panel p-4">
       <h2 className="text-base font-semibold">Tournaments</h2>
       <p className="mt-0.5 text-xs text-dim">
         Open an event to see every player&apos;s full 75. Events with pairings also show that event&apos;s matchup matrix.
@@ -106,5 +108,6 @@ export default function Events({ filters, since, until }: { filters: Filters; si
         </table>
       </div>
     </section>
+    </PageAppendix>
   )
 }

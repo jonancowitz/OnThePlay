@@ -24,7 +24,7 @@ export default function App() {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-[1760px] flex-col gap-5 px-4 py-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header data-testid="app-header" className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-baseline gap-3">
           <h1 className="text-xl font-semibold tracking-tight">
             On<span className="text-accent">The</span>Play
@@ -47,6 +47,8 @@ export default function App() {
         </div>
       </header>
 
+      <div className="flex items-stretch gap-5">
+        <div className="flex min-w-0 flex-1 flex-col gap-5">
       <FilterBar filters={filters} setFilter={setFilter} file={file} generatedAt={data?.generated_at} block={view?.block} />
 
       {error && (
@@ -79,6 +81,9 @@ export default function App() {
       <footer className="mt-auto pt-6 text-xs text-dim">
         Win rates exclude draws. Intervals are 95% Wilson score. Mirrors are excluded from every aggregate.
       </footer>
+        </div>
+        <div id="page-appendix-desktop-slot" className="relative hidden w-52 shrink-0 lg:block" />
+      </div>
     </div>
   )
 }

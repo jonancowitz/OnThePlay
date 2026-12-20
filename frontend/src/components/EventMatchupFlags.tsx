@@ -166,7 +166,7 @@ export default function EventMatchupFlags({
   )
 
   return (
-    <Panel title="Events with over-represented best or worst matchups" subtitle={subtitle}>
+    <Panel id="section-event-flags" title="Events with over-represented best or worst matchups" subtitle={subtitle}>
       <p className="mb-3 text-xs text-dim" data-testid="event-flag-groups">
         Best: {bestNames.length ? bestNames.join(', ') : 'none with enough games'}. Worst:{' '}
         {worstNames.length ? worstNames.join(', ') : 'none with enough games'}.
