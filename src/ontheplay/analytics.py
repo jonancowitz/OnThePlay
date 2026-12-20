@@ -10,6 +10,10 @@ Rules (see README):
     are reported per archetype as `mirror_matches`.
   * Matches against decks the classifier left Unclassified count toward the
     archetype's overall record but never appear in the matrix.
+  * `sideboard_against` ranks opponent registered sideboard cards in paired
+    matches against the archetype by how much those opponents beat the
+    archetype's usual win rate. Thin samples stay in the export; the UI hides
+    n < 15.
 """
 
 from __future__ import annotations
@@ -417,6 +421,7 @@ def compute_preset(
     prior_shares: dict[str, float] | None = None,
     prices_usd: dict[str, float] | None = None,
     prices_tix: dict[str, float] | None = None,
+    card_colors: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     total_decks = len(decks)
     by_arch: dict[str, list[Deck]] = defaultdict(list)
@@ -428,7 +433,11 @@ def compute_preset(
     ranked = sorted(by_arch, key=lambda a: (-len(by_arch[a]), a))
     top12, top10 = ranked[:TOP_EV], ranked[:TOP_BAD]
 
+    from .sideboard_against import sideboard_against
+
     per_deck, cells, mirrors = deck_records(matches, deck_arch)
+    decks_by_id = {d.id: d for d in decks}
+    colors = card_colors or {}
 
     out_arches = []
     for arch in ranked:
@@ -446,6 +455,10 @@ def compute_preset(
         }
         lt45, lt40, stdev = bad_matchups(arch, top10, cells, min_matchup_n)
         block = stat_block(overall)
+        against = sideboard_against(
+            arch, decks_by_id, matches, deck_arch, colors, block["win_rate"]
+        )
+        shown_against = [row for row in against if row["n"] >= 15]
         rep = representative_list(members, image_uris)
         prior = None if prior_shares is None else prior_shares.get(arch, 0.0)
         share = shares[arch]
@@ -469,6 +482,8 @@ def compute_preset(
                 "mirror_matches": mirrors.get(arch, 0),
                 "matchups": matchups,
                 "flex_slots": flex_slots(members, per_deck),
+                "sideboard_against": shown_against,
+                "sideboard_against_hidden": len(against) - len(shown_against),
                 "representative_list": rep,
             }
         )
@@ -619,6 +634,10 @@ def _build_payload(
         normalize_name(r["name"]): r["image_uri"] or ""
         for r in conn.execute("SELECT name, image_uri FROM cards")
     }
+    card_colors = {
+        normalize_name(r["name"]): r["colors"] or ""
+        for r in conn.execute("SELECT name, colors FROM cards")
+    }
     prices_usd, prices_tix = {}, {}
     for r in conn.execute("SELECT name, price_usd, price_tix FROM cards"):
         key = normalize_name(r["name"])
@@ -663,6 +682,7 @@ def _build_payload(
         prior_shares=prior_shares,
         prices_usd=prices_usd,
         prices_tix=prices_tix,
+        card_colors=card_colors,
         extra={
             "window": {
                 "since": since, "until": until, "min_players": preset.min_players,

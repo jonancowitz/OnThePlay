@@ -8,6 +8,7 @@ import MatchupBars, { type BarRow } from '../components/MatchupBars'
 import PageAppendix from '../components/PageAppendix'
 import Panel from '../components/Panel'
 import RecentResults from '../components/RecentResults'
+import SideboardAgainst from '../components/SideboardAgainst'
 import { BUY_URL, MIN_N, flexImpactColor, hasRate, pct, tierFor, winRateWithCi } from '../lib'
 import type { Archetype, CopyStat, RepresentativeList, View } from '../types'
 
@@ -188,6 +189,7 @@ export default function ArchetypeDetail({ data }: { data: View }) {
         { id: 'section-representative-75', label: 'Representative 75' },
         { id: 'section-flex-main', label: 'Flex-slot impact: Mainboard' },
         { id: 'section-flex-side', label: 'Flex-slot impact: Sideboard' },
+        { id: 'section-sideboard-against', label: 'Sideboard cards against' },
         { id: 'section-recent-results', label: 'Recent results' },
       ]}
     >
@@ -256,6 +258,14 @@ export default function ArchetypeDetail({ data }: { data: View }) {
 
       <Panel id="section-flex-side" title="Flex-slot impact: Sideboard" subtitle={flexSubtitle}>
         <FlexTable slots={sideSlots} testId="flex-table-side" images={images} deckWinRate={a.win_rate} />
+      </Panel>
+
+      <Panel
+        id="section-sideboard-against"
+        title="Sideboard cards against this deck"
+        subtitle={`Opponent registered sideboard cards in paired matches against ${a.name}, grouped by card color. Effectiveness is the opponent's match win rate with that card, ranked by how much those matches beat this deck's usual win rate. Draws count in n and stay out of the win rate. Mirrors and list-only events are excluded. These are registered 75s, not the cards brought in after sideboarding.`}
+      >
+        <SideboardAgainst rows={a.sideboard_against} hiddenCount={a.sideboard_against_hidden} usualWinRate={a.win_rate} images={images} />
       </Panel>
 
       <RecentResults archetypeId={a.id} data={data} />

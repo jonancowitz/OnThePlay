@@ -226,6 +226,14 @@ rates and matchups.
   copy total, including counts above 8. The dashboard shows blast columns through
   8, or higher when a published list has more combined copies. Representative 75s
   and classification still use the printed names.
+- `sideboard_against`: opponent registered sideboard cards in paired matches
+  against the archetype. Each row has the opponent's match record, win rate,
+  Wilson CI, sample size `n`, card colors, and `lift` (that opponent win rate
+  minus opponents' usual win rate against the archetype, i.e. 1 minus the
+  archetype's usual win rate). Ranked by lift. Pyroblast counts with Red
+  Elemental Blast, and Hydroblast with Blue Elemental Blast. Mirrors and
+  list-only events are excluded. The dashboard groups rows by color and hides
+  `n < 15`.
 - Archetypes with fewer than 3 decks in a window (or size block) are omitted
   (`--min-decks`).
 - `meta_share_delta` is current meta share minus the same archetype's share in the

@@ -125,12 +125,18 @@ def test_payload_matches_contract(ready):
     assert payload["generated_at"] == "2026-11-15T00:00:00+00:00"
     required = {"id", "name", "color_identity", "meta_share", "wins", "losses", "draws", "n",
                 "win_rate", "ci_low", "ci_high", "ev", "bad_matchups_45", "bad_matchups_40",
-                "matchup_stdev", "matchups", "flex_slots", "representative_list"}
+                "matchup_stdev", "matchups", "flex_slots", "sideboard_against",
+                "representative_list"}
     for a in payload["archetypes"]:
         assert required <= set(a)
         assert {"mainboard", "sideboard", "player", "event", "decklist_id"} <= set(a["representative_list"])
         for cell in a["matchups"].values():
             assert {"wins", "losses", "draws", "n", "win_rate", "ci_low", "ci_high"} <= set(cell)
+        assert isinstance(a["sideboard_against"], list)
+        assert isinstance(a["sideboard_against_hidden"], int)
+        assert all(row["n"] >= 15 for row in a["sideboard_against"])
+        for row in a["sideboard_against"]:
+            assert {"card", "colors", "color_group", "n", "win_rate", "lift"} <= set(row)
     burn = arch(payload, "mono-red-burn")
     assert burn["color_identity"] == "R"
     assert burn["win_rate"] == pytest.approx(2 / 3, abs=1e-4)

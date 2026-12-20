@@ -24,6 +24,15 @@ export interface FlexSlot {
   copies: Record<string, CopyStat>
 }
 
+export type ColorGroup = 'W' | 'U' | 'B' | 'R' | 'G' | 'M' | 'C'
+
+export interface SideboardAgainstRow extends Record3 {
+  card: string
+  colors: string
+  color_group: ColorGroup
+  lift: number | null
+}
+
 export interface CardEntry {
   name: string
   quantity: number
@@ -70,6 +79,8 @@ export interface Archetype extends Record3 {
   mirror_matches?: number
   matchups: Record<string, Record3>
   flex_slots: FlexSlot[]
+  sideboard_against?: SideboardAgainstRow[]
+  sideboard_against_hidden?: number
   representative_list: RepresentativeList
 }
 
