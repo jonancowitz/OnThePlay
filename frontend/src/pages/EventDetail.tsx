@@ -4,9 +4,11 @@ import DeckList from '../components/DeckList'
 import MatchupMatrix from '../components/MatchupMatrix'
 import PageAppendix from '../components/PageAppendix'
 import Panel from '../components/Panel'
+import TournamentTree from '../components/TournamentTree'
 import { useDisplayNames } from '../displayNames'
 import PlayerSearch, { matchesPlayer } from '../features/player-search'
 import { uniqueDisplayNames } from '../features/unique-display-names'
+import { checkEliminationTree } from '../features/elim-tree'
 import { sourceLabel } from '../lib'
 import type { CardEntry, EventDetailData, EventPlayer } from '../types'
 
@@ -18,15 +20,25 @@ function PlayerList({ player, images, open, onToggle }: { player: EventPlayer; i
   const place = player.standing !== null ? `#${player.standing}` : null
   return (
     <article className="rounded-lg border border-line bg-panel-2/40" data-testid="event-player">
-      <button type="button" onClick={onToggle} className="flex w-full flex-wrap items-baseline justify-between gap-2 px-4 py-3 text-left">
-        <span className="font-medium">
-          {place && <span className="mr-2 tabular-nums text-dim">{place}</span>}
-          {player.player}
+      <button type="button" onClick={onToggle} className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left">
+        <span className="min-w-0">
+          {place && <span className="mb-0.5 block text-[11px] tabular-nums text-dim">{place}</span>}
+          <span className="block text-lg font-semibold tracking-tight" data-testid="event-player-deck">
+            {player.archetype}
+          </span>
+          <span className="mt-1 block text-sm text-dim" data-testid="event-player-pilot">
+            {player.player}
+            {` · ${player.mainboard_count}+${player.sideboard_count}`}
+          </span>
         </span>
-        <span className="text-xs text-dim">
-          {player.archetype}
-          {player.record ? ` · ${player.record}` : ''}
-          {` · ${player.mainboard_count}+${player.sideboard_count}`}
+        <span className="shrink-0 text-right">
+          {player.record ? (
+            <span className="block text-base font-semibold tabular-nums" data-testid="event-player-record">
+              {player.record}
+            </span>
+          ) : (
+            <span className="block text-sm text-dim">No record</span>
+          )}
         </span>
       </button>
       {open && (
@@ -89,14 +101,21 @@ export default function EventDetail() {
     )
   }, [event, labels])
 
+  const namedPlayers = useMemo(() => {
+    return (event?.players ?? []).map((p) => ({
+      ...p,
+      archetype: (p.archetype_id && labels[p.archetype_id]?.label) || p.archetype,
+    }))
+  }, [event, labels])
+
   const visiblePlayers = useMemo(() => {
-    return (event?.players ?? [])
-      .map((p) => ({
-        ...p,
-        archetype: (p.archetype_id && labels[p.archetype_id]?.label) || p.archetype,
-      }))
-      .filter((p) => matchesPlayer(p, playerQuery))
-  }, [event, labels, playerQuery])
+    return namedPlayers.filter((p) => matchesPlayer(p, playerQuery))
+  }, [namedPlayers, playerQuery])
+
+  const treeCheck = useMemo(
+    () => checkEliminationTree(event?.pairings, event?.match_count ?? 0),
+    [event],
+  )
 
   if (error) {
     return (
@@ -110,14 +129,16 @@ export default function EventDetail() {
   }
   if (!event) return <div className="p-8 text-center text-dim">Loading event…</div>
 
+  const tree = treeCheck.tree
+  const sections = [
+    { id: 'section-event', label: 'Event' },
+    { id: 'section-player-75s', label: 'Player 75s' },
+    ...(tree ? [{ id: 'section-bracket', label: 'Bracket' }] : []),
+    { id: 'section-event-matrix', label: event.has_pairings ? 'Event matchup matrix' : 'Pairings' },
+  ]
+
   return (
-    <PageAppendix
-      sections={[
-        { id: 'section-event', label: 'Event' },
-        { id: 'section-event-matrix', label: event.has_pairings ? 'Event matchup matrix' : 'Pairings' },
-        { id: 'section-player-75s', label: 'Player 75s' },
-      ]}
-    >
+    <PageAppendix sections={sections}>
     <div className="flex flex-col gap-5">
       <div id="section-event" className="appendix-target">
         <Link to={{ pathname: '/events', search }} className="text-xs text-dim hover:text-ink">
@@ -139,29 +160,10 @@ export default function EventDetail() {
         </p>
       </div>
 
-      {event.has_pairings ? (
-        <Panel
-          id="section-event-matrix"
-          title="Event matchup matrix"
-          subtitle="Win rates from this event's published pairings only. Mirrors are marked and excluded from the other cells. Cells with fewer than 3 games are hatched."
-          exportName={`onetheplay-event-${event.id}-matrix`}
-        >
-          {archetypes.length > 0 ? (
-            <MatchupMatrix archetypes={archetypes} minN={1} />
-          ) : (
-            <p className="text-sm text-dim">No classified decks in this event.</p>
-          )}
-        </Panel>
-      ) : (
-        <div id="section-event-matrix" data-testid="no-pairings" className="appendix-target rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim">
-          {event.pairing_note ?? 'This event published decklists without round pairings, so no matchup matrix is shown.'}
-        </div>
-      )}
-
       <Panel
         id="section-player-75s"
         title="Player 75s"
-        subtitle="Each list is the deck that player registered. Standing and record are shown when the event published them."
+        subtitle="Each list is the deck that player registered. Deck type is listed first, then the win-loss record, then the pilot. Standing is shown when the event published it."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <PlayerSearch query={playerQuery} onChange={setPlayerQuery} />
@@ -188,6 +190,43 @@ export default function EventDetail() {
           ))}
         </div>
       </Panel>
+
+      {tree ? (
+        <Panel
+          id="section-bracket"
+          title="Bracket"
+          subtitle="Single-elimination rounds rebuilt only from stored pairings. Missing matches are left blank rather than filled in."
+        >
+          <TournamentTree tree={tree} players={namedPlayers} />
+        </Panel>
+      ) : event.has_pairings ? (
+        <div
+          id="section-bracket-missing"
+          data-testid="no-bracket"
+          className="appendix-target rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim"
+        >
+          {treeCheck.reason}
+        </div>
+      ) : null}
+
+      {event.has_pairings ? (
+        <Panel
+          id="section-event-matrix"
+          title="Event matchup matrix"
+          subtitle="Win rates from this event's published pairings only. Mirrors are marked and excluded from the other cells. Cells with fewer than 3 games are hatched."
+          exportName={`onetheplay-event-${event.id}-matrix`}
+        >
+          {archetypes.length > 0 ? (
+            <MatchupMatrix archetypes={archetypes} minN={1} />
+          ) : (
+            <p className="text-sm text-dim">No classified decks in this event.</p>
+          )}
+        </Panel>
+      ) : (
+        <div id="section-event-matrix" data-testid="no-pairings" className="appendix-target rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim">
+          {event.pairing_note ?? 'This event published decklists without round pairings, so no matchup matrix is shown.'}
+        </div>
+      )}
     </div>
     </PageAppendix>
   )

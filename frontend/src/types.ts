@@ -174,6 +174,14 @@ export interface AppearancesIndex {
 
 export type PlacementFilter = 'all' | 'win' | 'top4' | 'top8' | 'top16' | 'top32' | 'unpublished'
 
+export interface EventPairing {
+  round: number
+  player_a: string | null
+  player_b: string | null
+  winner: string | null
+  is_draw: boolean
+}
+
 export interface EventDetailData {
   id: number
   name: string
@@ -184,6 +192,7 @@ export interface EventDetailData {
   uri?: string | null
   pairing_note: string | null
   match_count: number
+  pairings?: EventPairing[]
   players: EventPlayer[]
   archetypes: Archetype[]
 }
