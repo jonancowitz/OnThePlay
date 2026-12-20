@@ -239,12 +239,17 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
 
   const byId = new Map(points.map((p) => [p.id, p]))
   const hovered = points.find((p) => p.id === hoverId)
-  const fontSize = size.width < 640 ? 10 : 11
+  const narrow = size.width < 640
+  const fontSize = narrow ? 10 : 11
   const pointKey = points.map((p) => `${p.id}:${p.x}:${p.y}:${p.err[0]}:${p.err[1]}:${p.name}`).join('|')
 
   useLayoutEffect(() => {
     const root = wrapRef.current
     if (!root) return
+    if (narrow) {
+      setLabelPos((prev) => (Object.keys(prev).length ? {} : prev))
+      return
+    }
     let cancelled = false
     const run = () => {
       if (cancelled) return
@@ -281,7 +286,7 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
     return () => {
       cancelled = true
     }
-  }, [pointKey, fontSize, size.width, size.height, yMin, yMax, xMax])
+  }, [pointKey, fontSize, narrow, size.width, size.height, yMin, yMax, xMax])
 
   const quadLabel = (text: string, color: string) => ({
     value: text,
@@ -420,7 +425,7 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
                 const { x, y, value } = props as { x: number; y: number; value: string }
                 const pt = byId.get(String(value))
                 const place = pt ? labelPos[pt.id] : undefined
-                if (!pt || !place) return null
+                if (narrow || !pt || !place) return null
                 const labelX = Number(x) + place.dx
                 const labelY = Number(y) + place.dy
                 const anchorX = place.left ? labelX + 3 : labelX - 3
@@ -474,7 +479,7 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
               style={{ pointerEvents: 'none' }}
             >
               <ErrorBar dataKey="err" direction="y" stroke={HOVER_COLOR} strokeWidth={2.5} width={9} isAnimationActive={false} />
-              {!labelPos[hovered.id] && (
+              {!narrow && !labelPos[hovered.id] && (
                 <LabelList
                   dataKey="name"
                   content={(props) => {

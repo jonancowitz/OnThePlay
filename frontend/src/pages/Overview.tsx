@@ -59,7 +59,7 @@ export default function Overview({ data }: { data: View }) {
       <LowSampleBanner total={data.archetypes.length} large={big.length} hideSmall={hideSmall} />
       <Panel
         title="Meta share vs win rate"
-        subtitle="Vertical bars are 95% Wilson intervals. Quadrants split at average meta share and 50% win rate. Green is above-average share and a winning record; blue is strong but less played; red is popular and below 50%; grey is the rest. The y-axis starts just above the highest confidence-interval stem; use Y-axis zoom to change it. Names are placed where they fit without covering the chart, with a faint line back to the point; hover any point. Click a point to open the archetype."
+        subtitle="Vertical bars are 95% Wilson intervals. Quadrants split at average meta share and 50% win rate. Green is above-average share and a winning record; blue is strong but less played; red is popular and below 50%; grey is the rest. The y-axis starts just above the highest confidence-interval stem; use Y-axis zoom to change it. On a wide screen, names are placed where they fit without covering the chart, with a faint line back to the point. Narrow screens leave the names off. Hover or tap a point for its name. Click a point to open the archetype."
         exportName={`onetheplay-scatter-${data.preset}-${data.size}`}
         actions={toggle}
       >
