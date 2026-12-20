@@ -191,46 +191,80 @@ function layoutLabels(svg: SVGSVGElement, points: Point[], fontSize: number): Re
     obstacles.push(screenBox(label, origin))
   }
 
-  const radii = [14, 20, 28, 36]
-  const angles = [0, 180, -35, 35, -145, 145, -70, 70, -110, 110, -90, 90]
-  const ranked = [...points].sort((a, b) => {
-    const ca = centers.get(a.id)
-    const cb = centers.get(b.id)
-    const crowd = (id: string, c?: { cx: number; cy: number }) =>
-      c ? [...centers.entries()].filter(([other, p]) => other !== id && Math.hypot(p.cx - c.cx, p.cy - c.cy) < 46).length : 0
-    return crowd(b.id, cb) - crowd(a.id, ca) || b.src.meta_share - a.src.meta_share
-  })
+  const slots: [number, number, boolean][] = [
+    [18, 4, false], [-18, 4, true],
+    [18, -14, false], [-18, -14, true],
+    [18, 16, false], [-18, 16, true],
+    [10, -20, false], [-10, -20, true],
+    [10, 22, false], [-10, 22, true],
+    [0, -22, false], [0, 24, false],
+    [26, -18, false], [-26, -18, true],
+    [26, 20, false], [-26, 20, true],
+    [28, 4, false], [-28, 4, true],
+    [16, -30, false], [-16, -30, true],
+    [16, 32, false], [-16, 32, true],
+    [22, -40, false], [-22, -40, true],
+    [22, 42, false], [-22, 42, true],
+    [36, -24, false], [-36, -24, true],
+    [36, 26, false], [-36, 26, true],
+    [40, 4, false], [-40, 4, true],
+    [12, -48, false], [-12, -48, true],
+    [12, 50, false], [-12, 50, true],
+    [28, -52, false], [-28, -52, true],
+    [28, 54, false], [-28, 54, true],
+    [48, -16, false], [-48, -16, true],
+    [48, 18, false], [-48, 18, true],
+  ]
+  const ranked = [...points].sort((a, b) => b.src.meta_share - a.src.meta_share || b.src.n - a.src.n)
   const next: Record<string, LabelPlace> = {}
   const width = origin.width
   const height = origin.height
+
+  const fits = (box: Box, line: Leader) => {
+    if (box.l < 4 || box.r > width - 4 || box.t < 4 || box.b > height - 10) return false
+    if (placed.some((other) => overlaps(box, other.box, 4))) return false
+    if (obstacles.some((other) => overlaps(box, other, 3))) return false
+    if (Math.hypot(line.x2 - line.x1, line.y2 - line.y1) < 12) return false
+    if (placed.some((other) => segmentsCross(line, other.line) || segmentHitsBox(line, other.box))) return false
+    if (placed.some((other) => segmentHitsBox(other.line, box))) return false
+    return true
+  }
 
   for (const p of ranked) {
     const center = centers.get(p.id)
     if (!center) continue
     const { cx, cy } = center
     const text = measureText(p.name, fontSize)
-    let best: { place: LabelPlace; box: Box; line: Leader; dist: number } | null = null
-    for (const radius of radii) {
-      for (const angle of angles) {
-        const rad = (angle * Math.PI) / 180
-        const left = Math.cos(rad) < 0
-        const dx = Math.cos(rad) * radius
-        const dy = Math.sin(rad) * radius + 3
-        const box = labelBox(cx, cy, dx, dy, left, text.width, text.height)
-        if (box.l < 4 || box.r > width - 4 || box.t < 4 || box.b > height - 10) continue
-        if (placed.some((other) => overlaps(box, other.box, 3))) continue
-        if (obstacles.some((other) => overlaps(box, other, 2))) continue
-        const line = leaderFor(cx, cy, box, left)
-        if (placed.some((other) => segmentsCross(line, other.line) || segmentHitsBox(line, other.box))) continue
-        if (placed.some((other) => segmentHitsBox(other.line, box))) continue
-        const dist = Math.hypot(line.x2 - cx, line.y2 - cy)
-        if (!best || dist < best.dist) best = { place: { dx, dy, left }, box, line, dist }
-      }
-      if (best) break
+    let chosen: { place: LabelPlace; box: Box; line: Leader } | null = null
+    for (const [dx, dy, left] of slots) {
+      const box = labelBox(cx, cy, dx, dy, left, text.width, text.height)
+      const line = leaderFor(cx, cy, box, left)
+      if (!fits(box, line)) continue
+      chosen = { place: { dx, dy, left }, box, line }
+      break
     }
-    if (!best) continue
-    next[p.id] = best.place
-    placed.push({ box: best.box, line: best.line })
+    if (!chosen) continue
+    next[p.id] = chosen.place
+    placed.push({ box: chosen.box, line: chosen.line })
+  }
+
+  if (Object.keys(next).length < 16) {
+    for (const p of ranked) {
+      if (next[p.id]) continue
+      const center = centers.get(p.id)
+      if (!center) continue
+      const { cx, cy } = center
+      const text = measureText(p.name, fontSize)
+      for (const [dx, dy, left] of slots) {
+        const box = labelBox(cx, cy, dx, dy, left, text.width, text.height)
+        const line = leaderFor(cx, cy, box, left)
+        if (!fits(box, line)) continue
+        next[p.id] = { dx, dy, left }
+        placed.push({ box, line })
+        break
+      }
+      if (Object.keys(next).length >= 16) break
+    }
   }
   return next
 }
