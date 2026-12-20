@@ -421,21 +421,39 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
                 const pt = byId.get(String(value))
                 const place = pt ? labelPos[pt.id] : undefined
                 if (!pt || !place) return null
+                const labelX = Number(x) + place.dx
+                const labelY = Number(y) + place.dy
+                const anchorX = place.left ? labelX + 2 : labelX - 2
+                const anchorY = labelY - 3
                 return (
-                  <text
-                    x={Number(x) + place.dx}
-                    y={Number(y) + place.dy}
-                    textAnchor={place.left ? 'end' : 'start'}
-                    fill="#e6ebf5"
-                    fontSize={fontSize}
-                    stroke="#0a0e16"
-                    strokeWidth={3}
-                    paintOrder="stroke"
-                    data-testid="scatter-label"
-                    data-label-id={pt.id}
-                  >
-                    {pt.name}
-                  </text>
+                  <g>
+                    <line
+                      x1={Number(x)}
+                      y1={Number(y)}
+                      x2={anchorX}
+                      y2={anchorY}
+                      stroke="#93a0ba"
+                      strokeWidth={1}
+                      opacity={0.5}
+                      pointerEvents="none"
+                      data-testid="scatter-leader"
+                      data-leader-id={pt.id}
+                    />
+                    <text
+                      x={labelX}
+                      y={labelY}
+                      textAnchor={place.left ? 'end' : 'start'}
+                      fill="#e6ebf5"
+                      fontSize={fontSize}
+                      stroke="#0a0e16"
+                      strokeWidth={3}
+                      paintOrder="stroke"
+                      data-testid="scatter-label"
+                      data-label-id={pt.id}
+                    >
+                      {pt.name}
+                    </text>
+                  </g>
                 )
               }}
             />
