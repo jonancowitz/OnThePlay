@@ -20,23 +20,24 @@ function PlayerList({ player, images, open, onToggle }: { player: EventPlayer; i
   const place = player.standing !== null ? `#${player.standing}` : null
   return (
     <article className="rounded-lg border border-line bg-panel-2/40" data-testid="event-player">
-      <button type="button" onClick={onToggle} className="flex w-full items-start px-4 py-3 text-left">
-        <span className="min-w-0">
-          {place && <span className="mb-0.5 block text-[11px] tabular-nums text-dim">{place}</span>}
-          <span className="block text-lg font-semibold tracking-tight" data-testid="event-player-deck">
-            {player.archetype}
-          </span>
-          <span className="mt-0.5 block text-base text-ink" data-testid="event-player-pilot">
-            {player.player}
-            {` · ${player.mainboard_count}+${player.sideboard_count}`}
-          </span>
-          {player.record ? (
-            <span className="mt-0.5 block text-sm tabular-nums text-dim" data-testid="event-player-record">
-              {player.record}
+      <button type="button" onClick={onToggle} className="w-full px-4 py-3 text-left">
+        {place && <span className="mb-0.5 block text-[11px] tabular-nums text-dim">{place}</span>}
+        <span className="flex items-start justify-between gap-3">
+          <span className="min-w-0">
+            <span className="block text-lg font-semibold tracking-tight" data-testid="event-player-deck">
+              {player.archetype}
             </span>
-          ) : (
-            <span className="mt-0.5 block text-sm text-dim">No record</span>
-          )}
+            {player.record ? (
+              <span className="mt-0.5 block text-base font-semibold tabular-nums" data-testid="event-player-record">
+                {player.record}
+              </span>
+            ) : (
+              <span className="mt-0.5 block text-sm text-dim">No record</span>
+            )}
+          </span>
+          <span className="shrink-0 pt-1 text-right text-sm text-dim" data-testid="event-player-pilot">
+            {player.player}
+          </span>
         </span>
       </button>
       {open && (
@@ -161,7 +162,7 @@ export default function EventDetail() {
       <Panel
         id="section-player-75s"
         title="Player 75s"
-        subtitle="Each list is the deck that player registered. Deck type is listed first, then the pilot, then the win-loss record. Standing is shown when the event published it."
+        subtitle="Each list is the deck that player registered. Deck type is listed first, then the win-loss record under it, with the pilot on the right. Standing is shown when the event published it."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <PlayerSearch query={playerQuery} onChange={setPlayerQuery} />
