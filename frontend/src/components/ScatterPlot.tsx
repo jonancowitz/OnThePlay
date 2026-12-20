@@ -139,17 +139,17 @@ function layoutLabels(svg: SVGSVGElement, points: Point[], fontSize: number): Re
   }
 
   const offsets: [number, number, boolean][] = [
-    [11, 4, false], [-11, 4, true],
-    [11, -10, false], [-11, -10, true],
-    [11, 16, false], [-11, 16, true],
-    [11, -20, false], [-11, -20, true],
-    [11, 26, false], [-11, 26, true],
-    [11, -30, false], [-11, -30, true],
-    [11, 36, false], [-11, 36, true],
-    [11, -40, false], [-11, -40, true],
-    [18, 4, false], [-18, 4, true],
-    [24, -8, false], [-24, -8, true],
-    [24, 12, false], [-24, 12, true],
+    [24, 4, false], [-24, 4, true],
+    [24, -12, false], [-24, -12, true],
+    [24, 16, false], [-24, 16, true],
+    [24, -22, false], [-24, -22, true],
+    [24, 28, false], [-24, 28, true],
+    [24, -32, false], [-24, -32, true],
+    [24, 38, false], [-24, 38, true],
+    [24, -42, false], [-24, -42, true],
+    [32, 4, false], [-32, 4, true],
+    [32, -10, false], [-32, -10, true],
+    [32, 14, false], [-32, 14, true],
   ]
   const ranked = [...points].sort((a, b) => b.src.meta_share - a.src.meta_share || b.src.n - a.src.n)
   const next: Record<string, LabelPlace> = {}
@@ -168,10 +168,10 @@ function layoutLabels(svg: SVGSVGElement, points: Point[], fontSize: number): Re
       .sort((a, b) => (b.b - b.t) - (a.b - a.t))[0]
     const stemOffsets: [number, number, boolean][] = ownStem
       ? [
-          [11, ownStem.t - cy - 6, false],
-          [-11, ownStem.t - cy - 6, true],
-          [11, ownStem.b - cy + 12, false],
-          [-11, ownStem.b - cy + 12, true],
+          [24, ownStem.t - cy - 6, false],
+          [-24, ownStem.t - cy - 6, true],
+          [24, ownStem.b - cy + 12, false],
+          [-24, ownStem.b - cy + 12, true],
         ]
       : []
     for (const [dx, dy, left] of [...offsets, ...stemOffsets]) {
@@ -423,18 +423,23 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
                 if (!pt || !place) return null
                 const labelX = Number(x) + place.dx
                 const labelY = Number(y) + place.dy
-                const anchorX = place.left ? labelX + 2 : labelX - 2
-                const anchorY = labelY - 3
+                const anchorX = place.left ? labelX + 3 : labelX - 3
+                const anchorY = labelY - fontSize * 0.35
+                const vx = anchorX - Number(x)
+                const vy = anchorY - Number(y)
+                const len = Math.hypot(vx, vy) || 1
+                const startX = Number(x) + (vx / len) * 7
+                const startY = Number(y) + (vy / len) * 7
                 return (
                   <g>
                     <line
-                      x1={Number(x)}
-                      y1={Number(y)}
+                      x1={startX}
+                      y1={startY}
                       x2={anchorX}
                       y2={anchorY}
-                      stroke="#93a0ba"
-                      strokeWidth={1}
-                      opacity={0.5}
+                      stroke="#c5d0e4"
+                      strokeWidth={1.15}
+                      opacity={0.9}
                       pointerEvents="none"
                       data-testid="scatter-leader"
                       data-leader-id={pt.id}
