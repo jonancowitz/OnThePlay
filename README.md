@@ -218,11 +218,14 @@ rates and matchups.
   and `matchup_stdev` is the spread of those win rates; only cells with at least 10
   decided games count (`--min-matchup-n`).
 - `flex_slots`: per archetype, main and side cards whose most common copy count
-  (0-4) covers under 90% of decks, with `n`, win rate and Wilson CI per copy count.
+  covers under 90% of decks, with `n`, win rate and Wilson CI per copy count.
+  Ordinary cards use copy buckets 0-4; a count above 4 shares the 4-copy bucket.
   Each board keeps up to 15 rows. For this card analysis only, Pyroblast is counted
   with Red Elemental Blast and Hydroblast with Blue Elemental Blast; the combined
-  row is named so both prints are clear. Representative 75s and classification
-  still use the printed names.
+  row is named so both prints are clear. Those combined pairs keep every observed
+  copy total, including counts above 8. The dashboard shows blast columns through
+  8, or higher when a published list has more combined copies. Representative 75s
+  and classification still use the printed names.
 - Archetypes with fewer than 3 decks in a window (or size block) are omitted
   (`--min-decks`).
 - `meta_share_delta` is current meta share minus the same archetype's share in the

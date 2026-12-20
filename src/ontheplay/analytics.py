@@ -240,18 +240,30 @@ def _flex_copy_count(board: dict[str, int], analysis_key: str) -> int:
     return sum(board.get(member, 0) for member in members)
 
 
+def _flex_bucket_count(board: dict[str, int], analysis_key: str) -> int:
+    """Copy bucket for one deck. Ordinary cards share a 4-copy ceiling.
+
+    Combined blast pairs keep the actual total, including counts above 8.
+    """
+    count = _flex_copy_count(board, analysis_key)
+    if analysis_key in _FLEX_GROUP_MEMBERS:
+        return count
+    return min(count, MAX_COPIES)
+
+
 def flex_slots(
     decks: list[Deck],
     records: dict[int, Record],
     max_slots: int = MAX_FLEX_SLOTS,
     core_share: float = CORE_SHARE,
 ) -> list[dict[str, Any]]:
-    """Cards whose copy count varies within an archetype, bucketed by copies 0-4.
+    """Cards whose copy count varies within an archetype, bucketed by copies.
 
     Pyroblast is counted with Red Elemental Blast, and Hydroblast with Blue
-    Elemental Blast. Copy totals are per board. Combined counts above 4 share
-    the 4-copy bucket, matching every other card. Each board keeps up to
-    `max_slots` rows so the mainboard and sideboard tables can be shown apart.
+    Elemental Blast. Copy totals are per board. Ordinary cards bucket at 0-4;
+    a count above 4 shares the 4-copy bucket. Combined blast pairs keep every
+    observed total, including counts above 8. Each board keeps up to `max_slots`
+    rows so the mainboard and sideboard tables can be shown apart.
     """
     n = len(decks)
     if n == 0:
@@ -269,7 +281,7 @@ def flex_slots(
             buckets: dict[int, list[Deck]] = defaultdict(list)
             for d in decks:
                 board = d.main if board_name == "main" else d.side
-                buckets[min(_flex_copy_count(board, key), MAX_COPIES)].append(d)
+                buckets[_flex_bucket_count(board, key)].append(d)
             modal = max(len(v) for v in buckets.values())
             if modal / n >= core_share:
                 continue

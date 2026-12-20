@@ -35,14 +35,27 @@ function FlexCell({ s }: { s?: CopyStat }) {
   )
 }
 
+const BLAST_PAIR_ROWS = new Set([
+  'Pyroblast / Red Elemental Blast',
+  'Hydroblast / Blue Elemental Blast',
+])
+
+function copyColumns(slots: Archetype['flex_slots']) {
+  const observed = slots.flatMap((s) => Object.keys(s.copies).map(Number))
+  const blastFloor = slots.some((s) => BLAST_PAIR_ROWS.has(s.card)) ? 8 : 4
+  const maxCopy = Math.max(blastFloor, 4, ...observed)
+  return Array.from({ length: maxCopy + 1 }, (_, i) => i)
+}
+
 function FlexTable({ slots, testId }: { slots: Archetype['flex_slots']; testId: string }) {
+  const columns = copyColumns(slots)
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm" data-testid={testId}>
         <thead>
           <tr className="border-b border-line text-left text-xs uppercase tracking-wider text-dim">
             <th className="px-3 py-2 font-medium">Card</th>
-            {[0, 1, 2, 3, 4].map((c) => (
+            {columns.map((c) => (
               <th key={c} className="whitespace-nowrap px-3 py-2 font-medium">
                 {c} {c === 1 ? 'copy' : 'copies'}
               </th>
@@ -53,14 +66,14 @@ function FlexTable({ slots, testId }: { slots: Archetype['flex_slots']; testId: 
           {slots.map((s) => (
             <tr key={`${s.card}-${s.board}`} className="border-b border-line/60">
               <td className="px-3 py-2 font-medium">{s.card}</td>
-              {[0, 1, 2, 3, 4].map((c) => (
+              {columns.map((c) => (
                 <FlexCell key={c} s={s.copies[String(c)]} />
               ))}
             </tr>
           ))}
           {slots.length === 0 && (
             <tr>
-              <td colSpan={6} className="px-3 py-4 text-dim">
+              <td colSpan={columns.length + 1} className="px-3 py-4 text-dim">
                 No flex slots for this board.
               </td>
             </tr>
@@ -129,7 +142,7 @@ export default function ArchetypeDetail({ data }: { data: View }) {
   const flagged = rows.filter((r) => r.designation)
   const mainSlots = a.flex_slots.filter((s) => s.board === 'main')
   const sideSlots = a.flex_slots.filter((s) => s.board === 'side')
-  const flexSubtitle = `Win rate by number of copies played, with 95% Wilson interval and sample size. Hatched cells have n < ${MIN_N}. Pyroblast counts with Red Elemental Blast, and Hydroblast with Blue Elemental Blast.`
+  const flexSubtitle = `Win rate by number of copies played, with 95% Wilson interval and sample size. Hatched cells have n < ${MIN_N}. Ordinary cards use copy counts 0-4. Pyroblast counts with Red Elemental Blast, and Hydroblast with Blue Elemental Blast; those combined pairs show columns through 8, or higher if a list has more combined copies.`
 
   return (
     <div className="flex flex-col gap-5">
