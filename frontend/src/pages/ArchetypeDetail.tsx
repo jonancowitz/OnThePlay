@@ -1,9 +1,10 @@
 import { Link, useLocation, useParams } from 'react-router-dom'
 import DeckList from '../components/DeckList'
+import EventMatchupFlags from '../components/EventMatchupFlags'
 import MatchupBars, { type BarRow } from '../components/MatchupBars'
 import Panel from '../components/Panel'
 import RecentResults from '../components/RecentResults'
-import { BUY_URL, MIN_N, hasRate, pct, representationFlag, representationLabel, tierFor, winRateWithCi } from '../lib'
+import { BUY_URL, MIN_N, hasRate, pct, tierFor, winRateWithCi } from '../lib'
 import type { Archetype, CopyStat, RepresentativeList, View } from '../types'
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
@@ -128,18 +129,15 @@ export default function ArchetypeDetail({ data }: { data: View }) {
     )
   }
 
-  const byId = Object.fromEntries(data.archetypes.map((x) => [x.id, x]))
   const names = Object.fromEntries(data.archetypes.map((x) => [x.id, x.name]))
   const rows: BarRow[] = Object.entries(a.matchups)
     .flatMap(([oid, m]) => {
       if (oid === a.id || m.n < MIN_N || !hasRate(m)) return []
-      const flag = representationFlag(a, byId[oid], m)
-      return [{ ...m, id: oid, name: names[oid] ?? oid, value: m.win_rate * 100, designation: flag ? representationLabel(flag) : undefined }]
+      return [{ ...m, id: oid, name: names[oid] ?? oid, value: m.win_rate * 100 }]
     })
   const best = [...rows].sort((x, y) => y.value - x.value).slice(0, 5)
   const worst = [...rows].sort((x, y) => x.value - y.value).slice(0, 5)
   const ignored = Object.keys(a.matchups).filter((k) => k !== a.id && a.matchups[k].n < MIN_N).length
-  const flagged = rows.filter((r) => r.designation)
   const mainSlots = a.flex_slots.filter((s) => s.board === 'main')
   const sideSlots = a.flex_slots.filter((s) => s.board === 'side')
   const flexSubtitle = `Win rate by number of copies played, with 95% Wilson interval and sample size. Hatched cells have n < ${MIN_N}. Ordinary cards use copy counts 0-4. Pyroblast counts with Red Elemental Blast, and Hydroblast with Blue Elemental Blast; those combined pairs show columns through 8, or higher if a list has more combined copies.`
@@ -195,31 +193,7 @@ export default function ArchetypeDetail({ data }: { data: View }) {
         </Panel>
       </div>
 
-      <Panel
-        title="Matchup field share"
-        subtitle="A notably good matchup is 55% or better, and a notably bad one is 45% or worse, with n at least 15. The flag compares how often this deck faced that opponent with the opponent's meta share in the current window, source, and event size. A flag appears only when the 95% Wilson interval for that observed share leaves the opponent's meta share outside the interval."
-      >
-        {flagged.length === 0 ? (
-          <p className="text-sm text-dim" data-testid="representation-empty">
-            No notably good or bad matchup has a field share that clearly differs from that opponent&apos;s meta share in this sample.
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-2 text-sm" data-testid="representation-list">
-            {flagged
-              .slice()
-              .sort((x, y) => y.n - x.n)
-              .map((r) => (
-                <li key={r.id} data-testid={`representation-${r.id}`}>
-                  <span className="font-medium">vs {r.name}</span>
-                  <span className="text-dim"> · {pct(r.win_rate)} · n={r.n}</span>
-                  <div className="text-xs text-warn">{r.designation}</div>
-                </li>
-              ))}
-          </ul>
-        )}
-      </Panel>
-
-      <RecentResults archetypeId={a.id} data={data} />
+      <EventMatchupFlags archetype={a} data={data} names={names} />
 
       <Panel title="Representative 75" subtitle={<Provenance list={a.representative_list} />}>
         <DeckList main={a.representative_list.mainboard} side={a.representative_list.sideboard} />
@@ -232,6 +206,8 @@ export default function ArchetypeDetail({ data }: { data: View }) {
       <Panel title="Flex-slot impact: Sideboard" subtitle={flexSubtitle}>
         <FlexTable slots={sideSlots} testId="flex-table-side" />
       </Panel>
+
+      <RecentResults archetypeId={a.id} data={data} />
     </div>
   )
 }

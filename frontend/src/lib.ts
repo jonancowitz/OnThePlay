@@ -16,9 +16,6 @@ export const hasRate = <T extends Rated>(r: T): r is T & { win_rate: number; ci_
 
 export const winRateWithCi = (r: Rated) => (hasRate(r) ? `${pct(r.win_rate)} ± ${pct((r.ci_high - r.ci_low) / 2)}` : NA)
 
-export const NOTABLE_GOOD = 0.55
-export const NOTABLE_BAD = 0.45
-
 export function wilsonInterval(successes: number, n: number, z = 1.96): { low: number; high: number } | null {
   if (n <= 0) return null
   const p = successes / n
@@ -29,42 +26,88 @@ export function wilsonInterval(successes: number, n: number, z = 1.96): { low: n
   return { low: Math.max(0, center - margin), high: Math.min(1, center + margin) }
 }
 
-export type Representation = 'over' | 'under'
+export const EVENT_FLAG_MIN_N = MIN_N
+export const BEST_WORST_COUNT = 5
 
-export interface RepresentationFlag {
-  kind: Representation
+export type MatchupGroup = 'best' | 'worst'
+
+export interface RankedMatchup {
+  id: string
+  win_rate: number
+  n: number
+}
+
+export interface EventGroupFlag {
+  group: MatchupGroup
   observed: number
   expected: number
   games: number
   fieldGames: number
+  opponentIds: string[]
 }
 
-export function matchupFieldGames(archetype: Archetype): number {
-  return Object.entries(archetype.matchups).reduce((sum, [oid, m]) => (oid === archetype.id ? sum : sum + m.n), 0)
+export function rankedMatchups(archetype: Archetype, minN = MIN_N): RankedMatchup[] {
+  return Object.entries(archetype.matchups).flatMap(([oid, m]) => {
+    if (oid === archetype.id || m.n < minN || !hasRate(m)) return []
+    return [{ id: oid, win_rate: m.win_rate, n: m.n }]
+  })
 }
 
-export function representationFlag(
-  archetype: Archetype,
-  opponent: Archetype | undefined,
-  matchup: Record3,
-): RepresentationFlag | null {
-  if (!opponent || matchup.n < MIN_N || !hasRate(matchup)) return null
-  if (matchup.win_rate < NOTABLE_GOOD && matchup.win_rate > NOTABLE_BAD) return null
-  const fieldGames = matchupFieldGames(archetype)
-  if (fieldGames < MIN_N) return null
-  const expected = opponent.meta_share
-  if (expected === null || expected === undefined) return null
-  const interval = wilsonInterval(matchup.n, fieldGames)
+export function bestAndWorstMatchupIds(archetype: Archetype, count = BEST_WORST_COUNT): { best: string[]; worst: string[] } {
+  const rows = rankedMatchups(archetype)
+  return {
+    best: [...rows].sort((x, y) => y.win_rate - x.win_rate).slice(0, count).map((r) => r.id),
+    worst: [...rows].sort((x, y) => x.win_rate - y.win_rate).slice(0, count).map((r) => r.id),
+  }
+}
+
+function storedGroupGames(matchups: Record<string, Record3>, opponentIds: string[]): number {
+  return opponentIds.reduce((sum, oid) => sum + (matchups[oid]?.n ?? 0), 0)
+}
+
+function eventFieldShare(
+  eventArchetypes: { id: string; deck_count?: number }[],
+  opponentIds: string[],
+): number | null {
+  const total = eventArchetypes.reduce((sum, a) => sum + (a.deck_count ?? 0), 0)
+  if (total <= 0) return null
+  const group = opponentIds.reduce((sum, oid) => {
+    const found = eventArchetypes.find((a) => a.id === oid)
+    return sum + (found?.deck_count ?? 0)
+  }, 0)
+  return group / total
+}
+
+export function eventGroupFlag(
+  group: MatchupGroup,
+  opponentIds: string[],
+  eventMatchups: Record<string, Record3>,
+  eventArchetypes: { id: string; deck_count?: number }[],
+  deckId: string,
+  minN = EVENT_FLAG_MIN_N,
+): EventGroupFlag | null {
+  if (opponentIds.length === 0) return null
+  const fieldGames = Object.entries(eventMatchups).reduce((sum, [oid, m]) => (oid === deckId ? sum : sum + m.n), 0)
+  if (fieldGames < minN) return null
+  const expected = eventFieldShare(eventArchetypes, opponentIds)
+  if (expected === null) return null
+  const games = storedGroupGames(eventMatchups, opponentIds)
+  const interval = wilsonInterval(games, fieldGames)
   if (!interval) return null
-  const observed = matchup.n / fieldGames
-  if (interval.high < expected) return { kind: 'under', observed, expected, games: matchup.n, fieldGames }
-  if (interval.low > expected) return { kind: 'over', observed, expected, games: matchup.n, fieldGames }
-  return null
+  if (interval.low <= expected) return null
+  return {
+    group,
+    observed: games / fieldGames,
+    expected,
+    games,
+    fieldGames,
+    opponentIds,
+  }
 }
 
-export function representationLabel(flag: RepresentationFlag): string {
-  const side = flag.kind === 'over' ? 'Over-represented' : 'Under-represented'
-  return `${side}: ${pct(flag.observed)} of games vs ${pct(flag.expected)} meta share`
+export function eventGroupFlagLabel(flag: EventGroupFlag): string {
+  const group = flag.group === 'best' ? 'Best matchups' : 'Worst matchups'
+  return `${group} over-represented: ${pct(flag.observed)} of this deck's stored games vs ${pct(flag.expected)} of the event field`
 }
 
 export const record = (r: Record3) => `${r.wins}-${r.losses}-${r.draws}`
