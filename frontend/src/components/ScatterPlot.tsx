@@ -116,77 +116,121 @@ function measureText(name: string, fontSize: number) {
   return { width: Math.ceil(ctx.measureText(name).width) + 8, height: fontSize + 6 }
 }
 
+interface Leader {
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+}
+
+function orient(ax: number, ay: number, bx: number, by: number, cx: number, cy: number) {
+  return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+}
+
+function segmentsCross(a: Leader, b: Leader) {
+  const d1 = orient(a.x1, a.y1, a.x2, a.y2, b.x1, b.y1)
+  const d2 = orient(a.x1, a.y1, a.x2, a.y2, b.x2, b.y2)
+  const d3 = orient(b.x1, b.y1, b.x2, b.y2, a.x1, a.y1)
+  const d4 = orient(b.x1, b.y1, b.x2, b.y2, a.x2, a.y2)
+  return d1 * d2 < 0 && d3 * d4 < 0
+}
+
+function segmentHitsBox(line: Leader, box: Box) {
+  const inside = (x: number, y: number) => x >= box.l && x <= box.r && y >= box.t && y <= box.b
+  if (inside(line.x1, line.y1) || inside(line.x2, line.y2)) return true
+  const edges: Leader[] = [
+    { x1: box.l, y1: box.t, x2: box.r, y2: box.t },
+    { x1: box.r, y1: box.t, x2: box.r, y2: box.b },
+    { x1: box.r, y1: box.b, x2: box.l, y2: box.b },
+    { x1: box.l, y1: box.b, x2: box.l, y2: box.t },
+  ]
+  return edges.some((edge) => segmentsCross(line, edge))
+}
+
+function labelBox(cx: number, cy: number, dx: number, dy: number, left: boolean, width: number, height: number): Box {
+  const x = cx + dx
+  const y = cy + dy
+  return left
+    ? { l: x - width, t: y - height + 2, r: x, b: y + 3 }
+    : { l: x, t: y - height + 2, r: x + width, b: y + 3 }
+}
+
+function leaderFor(cx: number, cy: number, box: Box, left: boolean): Leader {
+  const anchorX = left ? box.r + 3 : box.l - 3
+  const anchorY = (box.t + box.b) / 2
+  const vx = anchorX - cx
+  const vy = anchorY - cy
+  const len = Math.hypot(vx, vy) || 1
+  return { x1: cx + (vx / len) * 7, y1: cy + (vy / len) * 7, x2: anchorX, y2: anchorY }
+}
+
 function layoutLabels(svg: SVGSVGElement, points: Point[], fontSize: number): Record<string, LabelPlace> {
   const origin = svg.getBoundingClientRect()
-  const placed: Box[] = []
+  const placed: { box: Box; line: Leader }[] = []
   const obstacles: Box[] = []
+  const centers = new Map<string, { cx: number; cy: number }>()
 
   for (const line of svg.querySelectorAll('.recharts-errorBar line')) {
     const box = screenBox(line, origin)
     const vertical = box.b - box.t >= box.r - box.l
     obstacles.push(
       vertical
-        ? { l: box.l - 4, t: box.t - 2, r: box.r + 4, b: box.b + 2 }
-        : { l: box.l - 2, t: box.t - 4, r: box.r + 2, b: box.b + 4 },
+        ? { l: box.l - 3, t: box.t - 1, r: box.r + 3, b: box.b + 1 }
+        : { l: box.l - 1, t: box.t - 3, r: box.r + 1, b: box.b + 3 },
     )
   }
-  for (const mark of svg.querySelectorAll('[data-point-id] circle:last-child')) {
-    const box = screenBox(mark, origin)
+  for (const mark of svg.querySelectorAll('[data-point-id]')) {
+    const id = mark.getAttribute('data-point-id')
+    const circle = mark.querySelector('circle:last-child')
+    if (!id || !circle) continue
+    const box = screenBox(circle, origin)
+    centers.set(id, { cx: (box.l + box.r) / 2, cy: (box.t + box.b) / 2 })
     obstacles.push({ l: box.l - 2, t: box.t - 2, r: box.r + 2, b: box.b + 2 })
   }
   for (const label of svg.querySelectorAll('.recharts-label')) {
     obstacles.push(screenBox(label, origin))
   }
 
-  const offsets: [number, number, boolean][] = [
-    [24, 4, false], [-24, 4, true],
-    [24, -12, false], [-24, -12, true],
-    [24, 16, false], [-24, 16, true],
-    [24, -22, false], [-24, -22, true],
-    [24, 28, false], [-24, 28, true],
-    [24, -32, false], [-24, -32, true],
-    [24, 38, false], [-24, 38, true],
-    [24, -42, false], [-24, -42, true],
-    [32, 4, false], [-32, 4, true],
-    [32, -10, false], [-32, -10, true],
-    [32, 14, false], [-32, 14, true],
-  ]
-  const ranked = [...points].sort((a, b) => b.src.meta_share - a.src.meta_share || b.src.n - a.src.n)
+  const radii = [14, 20, 28, 36]
+  const angles = [0, 180, -35, 35, -145, 145, -70, 70, -110, 110, -90, 90]
+  const ranked = [...points].sort((a, b) => {
+    const ca = centers.get(a.id)
+    const cb = centers.get(b.id)
+    const crowd = (id: string, c?: { cx: number; cy: number }) =>
+      c ? [...centers.entries()].filter(([other, p]) => other !== id && Math.hypot(p.cx - c.cx, p.cy - c.cy) < 46).length : 0
+    return crowd(b.id, cb) - crowd(a.id, ca) || b.src.meta_share - a.src.meta_share
+  })
   const next: Record<string, LabelPlace> = {}
   const width = origin.width
   const height = origin.height
 
   for (const p of ranked) {
-    const mark = svg.querySelector(`[data-point-id="${CSS.escape(p.id)}"] circle:last-child`)
-    if (!mark) continue
-    const point = screenBox(mark, origin)
-    const cx = (point.l + point.r) / 2
-    const cy = (point.t + point.b) / 2
+    const center = centers.get(p.id)
+    if (!center) continue
+    const { cx, cy } = center
     const text = measureText(p.name, fontSize)
-    const ownStem = obstacles
-      .filter((box) => box.b - box.t > box.r - box.l && Math.abs((box.l + box.r) / 2 - cx) < 8)
-      .sort((a, b) => (b.b - b.t) - (a.b - a.t))[0]
-    const stemOffsets: [number, number, boolean][] = ownStem
-      ? [
-          [24, ownStem.t - cy - 6, false],
-          [-24, ownStem.t - cy - 6, true],
-          [24, ownStem.b - cy + 12, false],
-          [-24, ownStem.b - cy + 12, true],
-        ]
-      : []
-    for (const [dx, dy, left] of [...offsets, ...stemOffsets]) {
-      const x = cx + dx
-      const y = cy + dy
-      const box: Box = left
-        ? { l: x - text.width, t: y - text.height + 2, r: x, b: y + 3 }
-        : { l: x, t: y - text.height + 2, r: x + text.width, b: y + 3 }
-      if (box.l < 4 || box.r > width - 4 || box.t < 4 || box.b > height - 10) continue
-      if (placed.some((other) => overlaps(box, other, 3))) continue
-      if (obstacles.some((other) => overlaps(box, other, 3))) continue
-      next[p.id] = { dx, dy, left }
-      placed.push(box)
-      break
+    let best: { place: LabelPlace; box: Box; line: Leader; dist: number } | null = null
+    for (const radius of radii) {
+      for (const angle of angles) {
+        const rad = (angle * Math.PI) / 180
+        const left = Math.cos(rad) < 0
+        const dx = Math.cos(rad) * radius
+        const dy = Math.sin(rad) * radius + 3
+        const box = labelBox(cx, cy, dx, dy, left, text.width, text.height)
+        if (box.l < 4 || box.r > width - 4 || box.t < 4 || box.b > height - 10) continue
+        if (placed.some((other) => overlaps(box, other.box, 3))) continue
+        if (obstacles.some((other) => overlaps(box, other, 2))) continue
+        const line = leaderFor(cx, cy, box, left)
+        if (placed.some((other) => segmentsCross(line, other.line) || segmentHitsBox(line, other.box))) continue
+        if (placed.some((other) => segmentHitsBox(other.line, box))) continue
+        const dist = Math.hypot(line.x2 - cx, line.y2 - cy)
+        if (!best || dist < best.dist) best = { place: { dx, dy, left }, box, line, dist }
+      }
+      if (best) break
     }
+    if (!best) continue
+    next[p.id] = best.place
+    placed.push({ box: best.box, line: best.line })
   }
   return next
 }
@@ -267,18 +311,33 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
         if (!live) return
         const origin = live.getBoundingClientRect()
         const stems = [...live.querySelectorAll('.recharts-errorBar line')].map((line) => screenBox(line, origin))
-        const kept: Box[] = []
+        const kept: { box: Box; line: Leader }[] = []
         const pruned: Record<string, LabelPlace> = {}
         const ranked = [...points].sort((a, b) => b.src.meta_share - a.src.meta_share || b.src.n - a.src.n)
         for (const p of ranked) {
           const node = live.querySelector(`[data-label-id="${CSS.escape(p.id)}"]`)
-          if (!node || !next[p.id]) continue
+          const leader = live.querySelector(`[data-leader-id="${CSS.escape(p.id)}"]`)
+          if (!node || !leader || !next[p.id]) continue
           const box = screenBox(node, origin)
           const padded = { l: box.l - 1, t: box.t - 1, r: box.r + 1, b: box.b + 1 }
-          if (kept.some((other) => overlaps(padded, other, 2))) continue
+          const svg = live as SVGSVGElement
+          const ctm = (leader as SVGGraphicsElement).getScreenCTM()
+          const toScreen = (x: number, y: number) => {
+            if (!ctm) return { x, y }
+            const pt = svg.createSVGPoint()
+            pt.x = x
+            pt.y = y
+            const mapped = pt.matrixTransform(ctm)
+            return { x: mapped.x - origin.left, y: mapped.y - origin.top }
+          }
+          const start = toScreen(Number(leader.getAttribute('x1')), Number(leader.getAttribute('y1')))
+          const end = toScreen(Number(leader.getAttribute('x2')), Number(leader.getAttribute('y2')))
+          const line = { x1: start.x, y1: start.y, x2: end.x, y2: end.y }
+          if (kept.some((other) => overlaps(padded, other.box, 2))) continue
           if (stems.some((stem) => overlaps(padded, { l: stem.l - 3, t: stem.t - 1, r: stem.r + 3, b: stem.b + 1 }, 1))) continue
+          if (kept.some((other) => segmentsCross(line, other.line) || segmentHitsBox(line, other.box) || segmentHitsBox(other.line, padded))) continue
           pruned[p.id] = next[p.id]
-          kept.push(padded)
+          kept.push({ box: padded, line })
         }
         setLabelPos((prev) => (JSON.stringify(prev) === JSON.stringify(pruned) ? prev : pruned))
       }))
