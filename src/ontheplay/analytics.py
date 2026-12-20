@@ -37,6 +37,9 @@ MIN_ARCHETYPE_DECKS = 3
 CORE_SHARE = 0.9
 MAX_FLEX_SLOTS = 15
 MAX_COPIES = 4
+# A combined blast pair is two separately named cards, so a legal list can hold
+# 4 + 4 = 8 copies. Other cards stay on the 4-copy constructed cap.
+MAX_BLAST_PAIR_COPIES = 8
 DEFAULT_PRESETS_PATH = "analytics/presets.yaml"
 DEFAULT_OUT_DIR = "analytics/out"
 
@@ -240,18 +243,27 @@ def _flex_copy_count(board: dict[str, int], analysis_key: str) -> int:
     return sum(board.get(member, 0) for member in members)
 
 
+def _flex_copy_cap(analysis_key: str) -> int:
+    """Copy-count ceiling for one flex-slot analysis identity."""
+    if analysis_key in _FLEX_GROUP_MEMBERS:
+        return MAX_BLAST_PAIR_COPIES
+    return MAX_COPIES
+
+
 def flex_slots(
     decks: list[Deck],
     records: dict[int, Record],
     max_slots: int = MAX_FLEX_SLOTS,
     core_share: float = CORE_SHARE,
 ) -> list[dict[str, Any]]:
-    """Cards whose copy count varies within an archetype, bucketed by copies 0-4.
+    """Cards whose copy count varies within an archetype, bucketed by copies.
 
     Pyroblast is counted with Red Elemental Blast, and Hydroblast with Blue
-    Elemental Blast. Copy totals are per board. Combined counts above 4 share
-    the 4-copy bucket, matching every other card. Each board keeps up to
-    `max_slots` rows so the mainboard and sideboard tables can be shown apart.
+    Elemental Blast. Copy totals are per board. Ordinary cards bucket at 0-4;
+    a count above 4 shares the 4-copy bucket. Combined blast pairs bucket at
+    0-8, because each printed name can still appear four times. A combined
+    count above 8 shares the 8-copy bucket. Each board keeps up to `max_slots`
+    rows so the mainboard and sideboard tables can be shown apart.
     """
     n = len(decks)
     if n == 0:
@@ -269,7 +281,7 @@ def flex_slots(
             buckets: dict[int, list[Deck]] = defaultdict(list)
             for d in decks:
                 board = d.main if board_name == "main" else d.side
-                buckets[min(_flex_copy_count(board, key), MAX_COPIES)].append(d)
+                buckets[min(_flex_copy_count(board, key), _flex_copy_cap(key))].append(d)
             modal = max(len(v) for v in buckets.values())
             if modal / n >= core_share:
                 continue

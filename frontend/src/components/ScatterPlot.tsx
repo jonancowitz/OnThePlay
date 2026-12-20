@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
   CartesianGrid,
@@ -35,8 +35,16 @@ interface Point {
   quad: Quadrant
   left: boolean
   labeled: boolean
+  labelDx: number
   labelDy: number
   src: Archetype
+}
+
+interface Box {
+  l: number
+  t: number
+  r: number
+  b: number
 }
 
 function TooltipBody({ active, payload }: TooltipContentProps) {
@@ -53,8 +61,8 @@ function TooltipBody({ active, payload }: TooltipContentProps) {
   )
 }
 
-const LABELED = 6
 const HOVER_COLOR = '#ff8a1f'
+const Y_PAD = 2
 
 type DotProps = { cx?: number; cy?: number; fill?: string }
 
@@ -71,13 +79,92 @@ function HoverDot({ cx = 0, cy = 0 }: DotProps) {
   return <circle cx={cx} cy={cy} r={7} fill={HOVER_COLOR} stroke="#fff" strokeWidth={1.5} style={{ pointerEvents: 'none' }} />
 }
 
+function overlaps(a: Box, b: Box, pad = 2) {
+  return a.l < b.r + pad && a.r + pad > b.l && a.t < b.b + pad && a.b + pad > b.t
+}
+
+function fittedDomain(points: Point[]) {
+  const yLows = points.flatMap((p) => [p.y, p.y - p.err[0]])
+  const yHighs = points.flatMap((p) => [p.y, p.y + p.err[1]])
+  const yMin = Math.max(0, Math.floor(Math.min(...yLows, 45) / 5) * 5 - 5)
+  const peak = Math.max(...yHighs, 50)
+  const yMax = Math.min(100, Math.ceil(peak + Y_PAD))
+  return { yMin, yMax: Math.max(yMax, yMin + 10) }
+}
+
+function axisTicks(yMin: number, yMax: number) {
+  const start = Math.ceil(yMin / 5) * 5
+  const ticks: number[] = []
+  for (let v = start; v <= yMax; v += 5) ticks.push(v)
+  if (!ticks.includes(yMin)) ticks.unshift(yMin)
+  if (!ticks.includes(yMax)) ticks.push(yMax)
+  return ticks
+}
+
+function placeLabels(points: Point[], width: number, height: number, xMax: number, yMin: number, yMax: number) {
+  const phone = width < 640
+  const fontSize = phone ? 10 : 11
+  const charW = fontSize * 0.56
+  const lineH = fontSize + 3
+  const left = phone ? 46 : 58
+  const right = width - (phone ? 8 : 18)
+  const top = 16
+  const bottom = height - 30
+  const plotW = Math.max(1, right - left)
+  const plotH = Math.max(1, bottom - top)
+  const xOf = (x: number) => left + (x / Math.max(xMax, 1)) * plotW
+  const yOf = (y: number) => top + ((yMax - y) / Math.max(yMax - yMin, 1)) * plotH
+
+  const placed: Box[] = phone
+    ? []
+    : [
+        { l: left, t: top, r: left + 148, b: top + 18 },
+        { l: right - 132, t: top, r: right, b: top + 18 },
+        { l: right - 78, t: bottom - 18, r: right, b: bottom },
+        { l: left, t: bottom - 18, r: left + 52, b: bottom },
+      ]
+  for (const p of points) {
+    const cx = xOf(p.x)
+    const cy = yOf(p.y)
+    placed.push({ l: cx - 7, t: cy - 7, r: cx + 7, b: cy + 7 })
+  }
+
+  const ranked = [...points].sort((a, b) => b.src.meta_share - a.src.meta_share || b.src.n - a.src.n)
+  const offsets: [number, number, boolean][] = phone
+    ? [[8, 3, false], [-8, 3, true], [8, -12, false], [-8, -12, true], [8, 14, false], [-8, 14, true], [8, -22, false], [-8, -22, true], [8, 24, false], [-8, 24, true]]
+    : [[9, 4, false], [-9, 4, true], [9, -12, false], [-9, -12, true], [9, 16, false], [-9, 16, true], [9, -22, false], [-9, -22, true]]
+
+  for (const p of ranked) {
+    p.labeled = false
+    const textW = Math.max(24, p.name.length * charW)
+    const cx = xOf(p.x)
+    const cy = yOf(p.y)
+    for (const [dx, dy, leftSide] of offsets) {
+      const x = cx + dx
+      const y = cy + dy
+      const box: Box = leftSide
+        ? { l: x - textW, t: y - lineH + 2, r: x, b: y + 3 }
+        : { l: x, t: y - lineH + 2, r: x + textW, b: y + 3 }
+      if (box.l < 2 || box.r > width - 2 || box.t < 2 || box.b > height - 8) continue
+      if (placed.some((other) => overlaps(box, other, 3))) continue
+      p.labeled = true
+      p.left = leftSide
+      p.labelDx = dx
+      p.labelDy = dy
+      placed.push(box)
+      break
+    }
+  }
+}
+
 export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype[] }) {
   const navigate = useNavigate()
   const { search } = useLocation()
   const [hoverId, setHoverId] = useState<string | null>(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState({ width: 960, height: 540 })
   const archetypes = all.filter(hasRate)
   const avgShare = 1 / all.length
-  const labelShare = [...archetypes].sort((x, y) => y.meta_share - x.meta_share)[Math.min(LABELED, archetypes.length) - 1]?.meta_share ?? 0
   const points: Point[] = archetypes.map((a) => {
     const hi = a.meta_share >= avgShare
     const strong = a.win_rate >= 0.5
@@ -89,35 +176,59 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
       err: [(a.win_rate - a.ci_low) * 100, (a.ci_high - a.win_rate) * 100],
       quad: hi ? (strong ? 'tier1' : 'over') : strong ? 'under' : 'fringe',
       left: false,
-      labeled: a.meta_share >= labelShare,
+      labeled: false,
+      labelDx: 9,
       labelDy: 4,
       src: a,
     }
   })
-  const labeled = points.filter((p) => p.labeled).sort((a, b) => b.src.meta_share - a.src.meta_share)
-  labeled.forEach((p, i) => {
-    const close = labeled.filter((q, j) => j !== i && Math.abs(q.x - p.x) < 3.2 && Math.abs(q.y - p.y) < 3.2)
-    p.left = close.some((q) => q.x > p.x + 0.05)
-    if (close.length) p.labelDy = p.y >= 50 ? -16 : 18
-  })
 
-  const byName = new Map(points.map((p) => [p.name, p]))
-  const hovered = points.find((p) => p.id === hoverId)
-  const yLows = points.flatMap((p) => [p.y, p.y - p.err[0]])
-  const yMin = Math.max(0, Math.floor(Math.min(...yLows, 45) / 5) * 5 - 5)
-  const yMax = 103
-  const yTickMax = 100
-  const yTicks = Array.from({ length: (yTickMax - yMin) / 5 + 1 }, (_, i) => yMin + i * 5)
-  const xMax = Math.ceil(Math.max(...points.map((p) => p.x)) + 2)
+  const fitted = useMemo(
+    () => (points.length ? fittedDomain(points) : { yMin: 30, yMax: 70 }),
+    [points],
+  )
+  const [autoZoom, setAutoZoom] = useState(true)
+  const [yMinUser, setYMinUser] = useState(fitted.yMin)
+  const [yMaxUser, setYMaxUser] = useState(fitted.yMax)
+  const yMin = autoZoom ? fitted.yMin : Math.min(yMinUser, yMaxUser - 5)
+  const yMax = autoZoom ? fitted.yMax : Math.max(yMaxUser, yMin + 5)
+  const yTicks = axisTicks(yMin, yMax)
+  const xMax = Math.ceil(Math.max(...points.map((p) => p.x), 1) + 2)
   const xMid = avgShare * 100
+
+  useEffect(() => {
+    const el = wrapRef.current
+    if (!el) return
+    const update = () => setSize({ width: el.clientWidth, height: el.clientHeight })
+    update()
+    const obs = new ResizeObserver(update)
+    obs.observe(el)
+    return () => obs.disconnect()
+  }, [])
+
+  placeLabels(points, size.width, size.height, xMax, yMin, yMax)
+
+  const byId = new Map(points.map((p) => [p.id, p]))
+  const hovered = points.find((p) => p.id === hoverId)
 
   const quadLabel = (text: string, color: string) => ({
     value: text,
     fill: color,
-    fontSize: 13,
+    fontSize: size.width < 640 ? 11 : 13,
     fontWeight: 600,
     opacity: 0.85,
   })
+
+  const setManualMin = (value: number) => {
+    setAutoZoom(false)
+    setYMinUser(value)
+    setYMaxUser((prev) => Math.max(autoZoom ? fitted.yMax : prev, value + 5))
+  }
+  const setManualMax = (value: number) => {
+    setAutoZoom(false)
+    setYMaxUser(value)
+    setYMinUser((prev) => Math.min(autoZoom ? fitted.yMin : prev, value - 5))
+  }
 
   return (
     <div className="w-full" data-testid="scatter-chart">
@@ -127,14 +238,67 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
         <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-bad" />Overplayed</span>
         <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-dim" />Fringe</span>
       </div>
-      <div className="h-[max(540px,calc(100vh-330px))] w-full">
+      <div
+        className="mb-3 flex flex-col gap-2 rounded-lg border border-line bg-panel-2/40 px-3 py-2 sm:flex-row sm:flex-wrap sm:items-center"
+        data-testid="scatter-zoom"
+      >
+        <div className="flex items-center justify-between gap-2 sm:justify-start">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-dim">Y-axis zoom</span>
+          <button
+            type="button"
+            data-testid="scatter-zoom-auto"
+            aria-pressed={autoZoom}
+            onClick={() => {
+              setAutoZoom(true)
+              setYMinUser(fitted.yMin)
+              setYMaxUser(fitted.yMax)
+            }}
+            className={`rounded-md border px-2.5 py-1.5 text-xs ${
+              autoZoom ? 'border-accent bg-accent text-bg font-semibold' : 'border-line bg-panel text-dim hover:text-ink'
+            }`}
+          >
+            Auto
+          </button>
+        </div>
+        <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-dim">
+          <span className="w-10 shrink-0">Low</span>
+          <input
+            type="range"
+            min={0}
+            max={45}
+            step={1}
+            value={yMin}
+            data-testid="scatter-ymin"
+            aria-label="Win-rate axis minimum"
+            onChange={(e) => setManualMin(Number(e.target.value))}
+            className="h-8 w-full min-w-[8rem] accent-[#6ea8ff]"
+          />
+          <span className="w-10 shrink-0 tabular-nums text-ink">{yMin}%</span>
+        </label>
+        <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-dim">
+          <span className="w-10 shrink-0">High</span>
+          <input
+            type="range"
+            min={50}
+            max={100}
+            step={1}
+            value={yMax}
+            data-testid="scatter-ymax"
+            aria-label="Win-rate axis maximum"
+            onChange={(e) => setManualMax(Number(e.target.value))}
+            className="h-8 w-full min-w-[8rem] accent-[#6ea8ff]"
+          />
+          <span className="w-10 shrink-0 tabular-nums text-ink">{yMax}%</span>
+        </label>
+      </div>
+      <div ref={wrapRef} className="h-[max(540px,calc(100vh-330px))] w-full">
       <ResponsiveContainer width="100%" height="100%">
         <ScatterChart margin={{ top: 12, right: 24, bottom: 28, left: 8 }}>
           <CartesianGrid stroke="#263049" strokeDasharray="3 3" />
-          <ReferenceArea x1={xMid} x2={xMax} y1={50} y2={yMax} fill="#34c38f" fillOpacity={0.05} ifOverflow="hidden" label={{ ...quadLabel('Popular / Winning', '#34c38f'), position: 'insideTopRight' }} />
-          <ReferenceArea x1={0} x2={xMid} y1={50} y2={yMax} fill="#6ea8ff" fillOpacity={0.05} ifOverflow="hidden" label={{ ...quadLabel('Underplayed / Strong', '#6ea8ff'), position: 'insideTopLeft' }} />
-          <ReferenceArea x1={xMid} x2={xMax} y1={yMin} y2={50} fill="#ef5b6b" fillOpacity={0.05} ifOverflow="hidden" label={{ ...quadLabel('Overplayed', '#ef5b6b'), position: 'insideBottomRight' }} />
-          <ReferenceArea x1={0} x2={xMid} y1={yMin} y2={50} fill="#93a0ba" fillOpacity={0.04} ifOverflow="hidden" label={{ ...quadLabel('Fringe', '#93a0ba'), position: 'insideBottomLeft' }} />
+          <ReferenceArea x1={xMid} x2={xMax} y1={50} y2={yMax} fill="#34c38f" fillOpacity={0.05} ifOverflow="hidden" label={size.width < 640 ? undefined : { ...quadLabel('Popular / Winning', '#34c38f'), position: 'insideTopRight' }} />
+          <ReferenceArea x1={0} x2={xMid} y1={50} y2={yMax} fill="#6ea8ff" fillOpacity={0.05} ifOverflow="hidden" label={size.width < 640 ? undefined : { ...quadLabel('Underplayed / Strong', '#6ea8ff'), position: 'insideTopLeft' }} />
+          <ReferenceArea x1={xMid} x2={xMax} y1={yMin} y2={50} fill="#ef5b6b" fillOpacity={0.05} ifOverflow="hidden" label={size.width < 640 ? undefined : { ...quadLabel('Overplayed', '#ef5b6b'), position: 'insideBottomRight' }} />
+          <ReferenceArea x1={0} x2={xMid} y1={yMin} y2={50} fill="#93a0ba" fillOpacity={0.04} ifOverflow="hidden" label={size.width < 640 ? undefined : { ...quadLabel('Fringe', '#93a0ba'), position: 'insideBottomLeft' }} />
           <ReferenceLine y={50} stroke="#93a0ba" strokeDasharray="4 4" />
           <ReferenceLine x={xMid} stroke="#93a0ba" strokeDasharray="4 4" />
           <XAxis
@@ -179,21 +343,22 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
             ))}
             <ErrorBar dataKey="err" direction="y" stroke="#cbd5e8" strokeWidth={1.5} width={6} isAnimationActive={false} />
             <LabelList
-              dataKey="name"
+              dataKey="id"
               content={(props) => {
                 const { x, y, value } = props as { x: number; y: number; value: string }
-                const pt = byName.get(value)
+                const pt = byId.get(String(value))
                 if (!pt?.labeled) return null
                 return (
                   <text
-                    x={Number(x) + (pt.left ? -9 : 9)}
+                    x={Number(x) + pt.labelDx}
                     y={Number(y) + pt.labelDy}
                     textAnchor={pt.left ? 'end' : 'start'}
                     fill="#e6ebf5"
-                    fontSize={11}
+                    fontSize={size.width < 640 ? 10 : 11}
                     stroke="#0a0e16"
                     strokeWidth={3}
                     paintOrder="stroke"
+                    data-testid="scatter-label"
                   >
                     {pt.name}
                   </text>

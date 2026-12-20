@@ -3,7 +3,6 @@ import Panel from '../components/Panel'
 import ScatterPlot from '../components/ScatterPlot'
 import TierTable from '../components/TierTable'
 import ArchetypeSearch, { matchesArchetypeQuery, useArchetypeQuery } from '../features/archetype-search'
-import ColorFilter, { matchesColors, useColorFilter } from '../features/color-filter'
 import LowSampleBanner from '../features/low-sample-banner'
 import type { View } from '../types'
 
@@ -23,26 +22,23 @@ export default function Overview({ data }: { data: View }) {
       { replace: true },
     )
   const { query, setQuery } = useArchetypeQuery()
-  const { selected, setSelected } = useColorFilter()
   const clearLocalFilters = () =>
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev)
         next.delete('q')
-        next.delete('colors')
         return next
       },
       { replace: true },
     )
   const big = data.archetypes.filter((a) => a.n >= SMALL_N)
   const sampled = hideSmall && big.length > 0 ? big : data.archetypes
-  const shown = sampled.filter((a) => matchesArchetypeQuery(a, query) && matchesColors(a, selected))
+  const shown = sampled.filter((a) => matchesArchetypeQuery(a, query))
   const hidden = data.archetypes.length - sampled.length
 
   const toggle = (
     <div className="flex w-full flex-wrap items-center justify-end gap-3 sm:w-auto">
       <ArchetypeSearch query={query} onChange={setQuery} />
-      <ColorFilter selected={selected} onChange={setSelected} />
       <label className="flex items-center gap-2 text-xs text-dim">
         <input
           type="checkbox"
@@ -63,7 +59,7 @@ export default function Overview({ data }: { data: View }) {
       <LowSampleBanner total={data.archetypes.length} large={big.length} hideSmall={hideSmall} />
       <Panel
         title="Meta share vs win rate"
-        subtitle="Vertical bars are 95% Wilson intervals. Quadrants split at average meta share and 50% win rate. Green is above-average share and a winning record; blue is strong but less played; red is popular and below 50%; grey is the rest. Only the most-played decks are labeled; hover any point. Click a point to open the archetype."
+        subtitle="Vertical bars are 95% Wilson intervals. Quadrants split at average meta share and 50% win rate. Green is above-average share and a winning record; blue is strong but less played; red is popular and below 50%; grey is the rest. The y-axis starts just above the highest confidence-interval stem; use Y-axis zoom to change it. Names are placed where they fit without covering the chart; hover any point. Click a point to open the archetype."
         exportName={`onetheplay-scatter-${data.preset}-${data.size}`}
         actions={toggle}
       >
@@ -71,18 +67,18 @@ export default function Overview({ data }: { data: View }) {
           <ScatterPlot archetypes={shown} />
         ) : (
           <div className="p-6 text-sm text-dim">
-            <p>No archetypes match this search or color filter.</p>
+            <p>No archetypes match this search.</p>
             <button type="button" onClick={clearLocalFilters} className="mt-3 rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs text-ink hover:border-accent">
-              Clear search and colors
+              Clear search
             </button>
           </div>
         )}
       </Panel>
-      <Panel title="Tier and EV table" subtitle={`Click a column header to sort. Showing ${shown.length} of ${data.archetypes.length} archetypes (same small-sample, search, and color filters as the chart). Sample (n) is games, not decks.`}>
+      <Panel title="Tier and EV table" subtitle={`Click a column header to sort. Showing ${shown.length} of ${data.archetypes.length} archetypes (same small-sample and search filters as the chart). Sample (n) is games, not decks.`}>
         {shown.length > 0 ? (
           <TierTable archetypes={shown} source={data.source} />
         ) : (
-          <p className="p-6 text-sm text-dim">No archetypes match this search or color filter.</p>
+          <p className="p-6 text-sm text-dim">No archetypes match this search.</p>
         )}
       </Panel>
     </div>

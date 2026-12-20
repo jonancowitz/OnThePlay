@@ -237,14 +237,45 @@ def test_flex_slots_count_blast_reprints_together():
     hydro = next(s for s in slots if s["card"] == "Hydroblast / Blue Elemental Blast")
     pyro = next(s for s in slots if s["card"] == "Pyroblast / Red Elemental Blast")
     assert hydro["board"] == "side" and pyro["board"] == "side"
-    # Both 5-copy splits land in the 4-copy bucket, same as any other card over 4.
-    assert hydro["copies"]["4"]["decks"] == 2
-    assert hydro["copies"]["4"]["n"] == 6
-    assert hydro["copies"]["4"]["win_rate"] == pytest.approx(4 / 6, abs=1e-4)
+    # Combined blast pairs keep distinct buckets through 8 copies.
+    assert hydro["copies"]["5"]["decks"] == 2
+    assert hydro["copies"]["5"]["n"] == 6
+    assert hydro["copies"]["5"]["win_rate"] == pytest.approx(4 / 6, abs=1e-4)
+    assert "4" not in hydro["copies"]
     assert hydro["copies"]["2"]["decks"] == 1
     assert hydro["copies"]["0"]["decks"] == 2
     assert pyro["copies"]["3"]["decks"] == 1
     assert pyro["copies"]["0"]["decks"] == 4
+
+
+def test_flex_slots_keep_ordinary_cards_on_the_four_copy_cap():
+    decks = [
+        Deck(1, 1, "p1", {"lightning bolt": 5, "mountain": 20}, {},
+             {"lightning bolt": "Lightning Bolt", "mountain": "Mountain"}),
+        Deck(2, 1, "p2", {"lightning bolt": 4, "mountain": 20}, {},
+             {"lightning bolt": "Lightning Bolt", "mountain": "Mountain"}),
+        Deck(3, 1, "p3", {"mountain": 20}, {}, {"mountain": "Mountain"}),
+    ]
+    slots = flex_slots(decks, {1: Record(1, 0), 2: Record(1, 1), 3: Record(0, 1)})
+    copies = slots[0]["copies"]
+    assert set(copies) == {"0", "4"}
+    assert copies["4"]["decks"] == 2
+
+
+def test_flex_slots_bucket_eight_blast_copies_and_cap_above_eight():
+    decks = [
+        _blast_deck(1, hydro=4, beb=4),
+        _blast_deck(2, hydro=4, beb=5),
+        _blast_deck(3, pyro=4, reb=4),
+        _blast_deck(4),
+    ]
+    slots = flex_slots(decks, {1: Record(2, 0), 2: Record(1, 1), 3: Record(0, 2), 4: Record(1, 1)})
+    hydro = next(s for s in slots if s["card"] == "Hydroblast / Blue Elemental Blast")
+    pyro = next(s for s in slots if s["card"] == "Pyroblast / Red Elemental Blast")
+    assert hydro["copies"]["8"]["decks"] == 2
+    assert "9" not in hydro["copies"]
+    assert pyro["copies"]["8"]["decks"] == 1
+    assert pyro["copies"]["0"]["decks"] == 3
 
 
 def test_flex_slots_keep_main_and_side_blast_counts_apart():
