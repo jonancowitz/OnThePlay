@@ -20,6 +20,14 @@ body,
   min-height: 100%;
 }
 
+@media (max-width: 1023px) {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+}
+
 body {
   background: var(--color-bg);
   color: var(--color-ink);
