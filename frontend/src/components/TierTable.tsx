@@ -27,6 +27,7 @@ const POLARIZED_STDEV = 0.1
 const TIER_COLUMN_OPTIONS = [
   { id: 'name', label: 'Archetype', locked: true },
   { id: 'meta_share', label: 'Meta Share', locked: false },
+  { id: 'tier', label: 'Tier', locked: false },
   { id: 'win_rate', label: 'Win Rate', locked: false },
   { id: 'ev', label: 'Field-Weighted EV', locked: false },
   { id: 'conversion_rate', label: 'Top 8 conversion', locked: false },
@@ -35,10 +36,9 @@ const TIER_COLUMN_OPTIONS = [
   { id: 'n', label: 'Sample (n)', locked: false },
   { id: 'deck_count', label: 'Decks', locked: false },
   { id: 'price', label: 'Price (est.)', locked: false },
-  { id: 'tier', label: 'Tier', locked: false },
 ] as const
 
-const DEFAULT_VISIBLE = new Set(['name', 'meta_share', 'win_rate', 'ev', 'tier'])
+const DEFAULT_VISIBLE = new Set(['name', 'meta_share', 'tier', 'win_rate', 'ev'])
 const TOGGLEABLE_IDS = TIER_COLUMN_OPTIONS.filter((c) => !c.locked).map((c) => c.id)
 
 function parseVisibleColumns(raw: string | null): Set<string> {
@@ -182,6 +182,15 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
           </span>
         ),
       }),
+      col.accessor('tier', {
+        header: 'Tier',
+        sortDescFirst: false,
+        cell: (c) => (
+          <span className={`inline-block rounded px-2 py-0.5 text-xs font-semibold ${TIER_STYLE[c.getValue()]}`}>
+            T{c.getValue()}
+          </span>
+        ),
+      }),
       col.accessor((r) => r.win_rate ?? undefined, {
         id: 'win_rate',
         sortUndefined: 'last',
@@ -265,15 +274,6 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
           }
           return money(priceCurrency === 'tix' ? a.price_tix : a.price_usd, priceCurrency)
         },
-      }),
-      col.accessor('tier', {
-        header: 'Tier',
-        sortDescFirst: false,
-        cell: (c) => (
-          <span className={`inline-block rounded px-2 py-0.5 text-xs font-semibold ${TIER_STYLE[c.getValue()]}`}>
-            T{c.getValue()}
-          </span>
-        ),
       }),
     ],
     [search, source, priceCurrency],
