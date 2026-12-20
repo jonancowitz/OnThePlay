@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 export interface AppendixSection {
   id: string
@@ -27,6 +27,7 @@ export default function PageAppendix({
 }) {
   const sectionKey = useMemo(() => sections.map((s) => `${s.id}:${s.label}`).join('|'), [sections])
   const [activeId, setActiveId] = useState(sections[0]?.id ?? '')
+  const navRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const update = () => setActiveId(currentSectionId(sections))
@@ -38,6 +39,22 @@ export default function PageAppendix({
       window.removeEventListener('resize', update)
     }
   }, [sectionKey, sections])
+
+  useEffect(() => {
+    const fit = () => {
+      const nav = navRef.current
+      if (!nav) return
+      const top = Math.max(20, nav.getBoundingClientRect().top)
+      nav.style.height = `${Math.max(160, window.innerHeight - top - 20)}px`
+    }
+    fit()
+    window.addEventListener('scroll', fit, { passive: true })
+    window.addEventListener('resize', fit)
+    return () => {
+      window.removeEventListener('scroll', fit)
+      window.removeEventListener('resize', fit)
+    }
+  }, [])
 
   const jump = (id: string) => {
     const el = document.getElementById(id)
@@ -53,7 +70,7 @@ export default function PageAppendix({
       <div className="min-w-0 flex-1">{children}</div>
 
       <aside className="hidden w-52 shrink-0 self-stretch lg:block" data-testid="page-appendix">
-        <nav aria-label="On this page" className="sticky top-5 max-h-[calc(100vh-2.5rem)] overflow-y-auto rounded-xl border border-line bg-panel p-3">
+        <nav ref={navRef} aria-label="On this page" className="sticky top-5 flex flex-col overflow-y-auto rounded-xl border border-line bg-panel p-3">
           <p className="text-[11px] font-medium uppercase tracking-wider text-dim">On this page</p>
           <p className="mt-1 text-sm font-medium text-ink" data-testid="appendix-current">
             {current?.label ?? '—'}
