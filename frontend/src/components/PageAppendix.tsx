@@ -78,21 +78,21 @@ export default function PageAppendix({
         aria-label="On this page"
         className="sticky top-5 flex flex-col overflow-y-auto rounded-xl border border-line bg-panel p-3"
       >
-        <p className="text-[11px] font-medium uppercase tracking-wider text-dim">On this page</p>
-        <p className="mt-1 text-sm font-medium text-ink" data-testid="appendix-current">
+        <p className="text-center text-[11px] font-medium uppercase tracking-wider text-dim">On this page</p>
+        <p className="mt-1 text-center text-sm font-medium text-ink" data-testid="appendix-current">
           {current?.label ?? '—'}
         </p>
-        <ol className="mt-3 flex flex-col gap-0.5">
+        <ol className="mt-3 flex min-h-0 flex-1 flex-col items-center justify-evenly">
           {sections.map((section) => {
             const active = section.id === current?.id
             return (
-              <li key={section.id}>
+              <li key={section.id} className="w-full">
                 <button
                   type="button"
                   data-testid={`appendix-link-${section.id}`}
                   aria-current={active ? 'location' : undefined}
                   onClick={() => jump(section.id)}
-                  className={`w-full rounded-md px-2 py-1.5 text-left text-xs transition-colors ${
+                  className={`w-full rounded-md px-2 py-1.5 text-center text-xs transition-colors ${
                     active ? 'bg-panel-2 font-medium text-ink' : 'text-dim hover:bg-panel-2/70 hover:text-ink'
                   }`}
                 >
