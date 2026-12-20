@@ -67,3 +67,7 @@ body {
 .appendix-target {
   scroll-margin-top: 1.5rem;
 }
+
+#page-appendix-desktop-slot:empty {
+  display: none;
+}
