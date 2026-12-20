@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { exportPng } from '../lib'
 
 interface Props {
+  id?: string
   title: string
   subtitle?: ReactNode
   exportName?: string
@@ -9,7 +10,7 @@ interface Props {
   actions?: ReactNode
 }
 
-export default function Panel({ title, subtitle, exportName, children, actions }: Props) {
+export default function Panel({ id, title, subtitle, exportName, children, actions }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
@@ -28,7 +29,7 @@ export default function Panel({ title, subtitle, exportName, children, actions }
   }
 
   return (
-    <section className="rounded-xl border border-line bg-panel p-4">
+    <section id={id} className={`rounded-xl border border-line bg-panel p-4${id ? ' scroll-mt-6' : ''}`}>
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold">{title}</h2>

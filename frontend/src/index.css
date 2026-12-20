@@ -63,3 +63,7 @@ body {
     transparent 8px
   );
 }
+
+.appendix-target {
+  scroll-margin-top: 1.5rem;
+}

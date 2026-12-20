@@ -130,7 +130,7 @@ export default function RecentResults({ archetypeId, data }: { archetypeId: stri
   )
 
   return (
-    <Panel title="Recent results" subtitle={subtitle}>
+    <Panel id="section-recent-results" title="Recent results" subtitle={subtitle}>
       <div className="mb-3 flex flex-wrap items-end gap-x-6 gap-y-3" data-testid="results-filters">
         <label className="flex flex-col gap-1">
           <span className="text-[11px] font-medium uppercase tracking-wider text-dim">Tournament size (player count)</span>

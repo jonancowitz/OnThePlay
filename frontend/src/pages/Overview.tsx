@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router-dom'
+import PageAppendix from '../components/PageAppendix'
 import Panel from '../components/Panel'
 import ScatterPlot from '../components/ScatterPlot'
 import TierTable from '../components/TierTable'
@@ -55,9 +56,16 @@ export default function Overview({ data }: { data: View }) {
   )
 
   return (
+    <PageAppendix
+      sections={[
+        { id: 'section-scatter', label: 'Meta share vs win rate' },
+        { id: 'section-tier-table', label: 'Tier and EV table' },
+      ]}
+    >
     <div className="flex flex-col gap-5">
       <LowSampleBanner total={data.archetypes.length} large={big.length} hideSmall={hideSmall} />
       <Panel
+        id="section-scatter"
         title="Meta share vs win rate"
         subtitle="Vertical bars are 95% Wilson intervals. Quadrants split at average meta share and 50% win rate. Green is above-average share and a winning record; blue is strong but less played; red is popular and below 50%; grey is the rest. The y-axis starts just above the highest confidence-interval stem; use Y-axis zoom to change it. On a wide screen, names are placed where they fit without covering the chart, with a faint line back to the point. Narrow screens leave the names off. Hover or tap a point for its name. Click a point to open the archetype."
         exportName={`onetheplay-scatter-${data.preset}-${data.size}`}
@@ -74,7 +82,7 @@ export default function Overview({ data }: { data: View }) {
           </div>
         )}
       </Panel>
-      <Panel title="Tier and EV table" subtitle={`Click a column header to sort. Showing ${shown.length} of ${data.archetypes.length} archetypes (same small-sample and search filters as the chart). Sample (n) is games, not decks.`}>
+      <Panel id="section-tier-table" title="Tier and EV table" subtitle={`Click a column header to sort. Showing ${shown.length} of ${data.archetypes.length} archetypes (same small-sample and search filters as the chart). Sample (n) is games, not decks.`}>
         {shown.length > 0 ? (
           <TierTable archetypes={shown} source={data.source} />
         ) : (
@@ -82,5 +90,6 @@ export default function Overview({ data }: { data: View }) {
         )}
       </Panel>
     </div>
+    </PageAppendix>
   )
 }

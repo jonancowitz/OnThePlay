@@ -5,6 +5,7 @@ import CardPreview, { type CardHover, type PreviewCard } from '../components/Car
 import DeckList from '../components/DeckList'
 import EventMatchupFlags from '../components/EventMatchupFlags'
 import MatchupBars, { type BarRow } from '../components/MatchupBars'
+import PageAppendix from '../components/PageAppendix'
 import Panel from '../components/Panel'
 import RecentResults from '../components/RecentResults'
 import { BUY_URL, MIN_N, hasRate, pct, tierFor, winRateWithCi } from '../lib'
@@ -173,7 +174,20 @@ export default function ArchetypeDetail({ data }: { data: View }) {
   const flexSubtitle = `Win rate by number of copies played, with 95% Wilson interval and sample size. Hatched cells have n < ${MIN_N}. Ordinary cards use copy counts 0-4. Pyroblast counts with Red Elemental Blast, and Hydroblast with Blue Elemental Blast; those combined pairs show columns through 8, or higher if a list has more combined copies. Hover a card name to preview it.`
 
   return (
+    <PageAppendix
+      sections={[
+        { id: 'section-summary', label: 'Summary' },
+        { id: 'section-best-matchups', label: 'Best matchups' },
+        { id: 'section-worst-matchups', label: 'Worst matchups' },
+        { id: 'section-event-flags', label: 'Event matchup flags' },
+        { id: 'section-representative-75', label: 'Representative 75' },
+        { id: 'section-flex-main', label: 'Flex-slot impact: Mainboard' },
+        { id: 'section-flex-side', label: 'Flex-slot impact: Sideboard' },
+        { id: 'section-recent-results', label: 'Recent results' },
+      ]}
+    >
     <div className="flex flex-col gap-5">
+      <div id="section-summary" className="appendix-target flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Link to={{ pathname: '/', search }} className="text-xs text-dim hover:text-ink">
@@ -210,12 +224,14 @@ export default function ArchetypeDetail({ data }: { data: View }) {
         />
         <Stat label="Matchup spread" value={`σ ${pct(a.matchup_stdev)}`} sub={a.matchup_stdev === null ? 'Too few matchups' : a.matchup_stdev > 0.1 ? 'Polarized' : 'Flat'} />
       </div>
+      </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Panel title="Best matchups" subtitle={`Top ${best.length} by win rate. Matchups with n < ${MIN_N} are left out (${ignored} hidden).`}>
+        <Panel id="section-best-matchups" title="Best matchups" subtitle={`Top ${best.length} by win rate. Matchups with n < ${MIN_N} are left out (${ignored} hidden).`}>
           <MatchupBars rows={best} tone="good" testId="best-bars" />
         </Panel>
         <Panel
+          id="section-worst-matchups"
           title="Worst matchups"
           subtitle={`Bottom ${worst.length} by win rate. Matchups with n < ${MIN_N} are left out (${ignored} hidden). Includes decks outside the top 10, which the bad-matchup card does not count. Hover a bar for the exact record and interval.`}
         >
@@ -225,19 +241,20 @@ export default function ArchetypeDetail({ data }: { data: View }) {
 
       <EventMatchupFlags archetype={a} data={data} names={names} />
 
-      <Panel title="Representative 75" subtitle={<Provenance list={a.representative_list} />}>
+      <Panel id="section-representative-75" title="Representative 75" subtitle={<Provenance list={a.representative_list} />}>
         <DeckList main={a.representative_list.mainboard} side={a.representative_list.sideboard} />
       </Panel>
 
-      <Panel title="Flex-slot impact: Mainboard" subtitle={flexSubtitle}>
+      <Panel id="section-flex-main" title="Flex-slot impact: Mainboard" subtitle={flexSubtitle}>
         <FlexTable slots={mainSlots} testId="flex-table-main" images={images} />
       </Panel>
 
-      <Panel title="Flex-slot impact: Sideboard" subtitle={flexSubtitle}>
+      <Panel id="section-flex-side" title="Flex-slot impact: Sideboard" subtitle={flexSubtitle}>
         <FlexTable slots={sideSlots} testId="flex-table-side" images={images} />
       </Panel>
 
       <RecentResults archetypeId={a.id} data={data} />
     </div>
+    </PageAppendix>
   )
 }

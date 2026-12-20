@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import DeckList from '../components/DeckList'
 import MatchupMatrix from '../components/MatchupMatrix'
+import PageAppendix from '../components/PageAppendix'
 import Panel from '../components/Panel'
 import { useDisplayNames } from '../displayNames'
 import PlayerSearch, { matchesPlayer } from '../features/player-search'
@@ -110,8 +111,15 @@ export default function EventDetail() {
   if (!event) return <div className="p-8 text-center text-dim">Loading event…</div>
 
   return (
+    <PageAppendix
+      sections={[
+        { id: 'section-event', label: 'Event' },
+        { id: 'section-event-matrix', label: event.has_pairings ? 'Event matchup matrix' : 'Pairings' },
+        { id: 'section-player-75s', label: 'Player 75s' },
+      ]}
+    >
     <div className="flex flex-col gap-5">
-      <div>
+      <div id="section-event" className="appendix-target">
         <Link to={{ pathname: '/events', search }} className="text-xs text-dim hover:text-ink">
           ← Tournaments
         </Link>
@@ -133,6 +141,7 @@ export default function EventDetail() {
 
       {event.has_pairings ? (
         <Panel
+          id="section-event-matrix"
           title="Event matchup matrix"
           subtitle="Win rates from this event's published pairings only. Mirrors are marked and excluded from the other cells. Cells with fewer than 3 games are hatched."
           exportName={`onetheplay-event-${event.id}-matrix`}
@@ -144,12 +153,13 @@ export default function EventDetail() {
           )}
         </Panel>
       ) : (
-        <div data-testid="no-pairings" className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim">
+        <div id="section-event-matrix" data-testid="no-pairings" className="appendix-target rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim">
           {event.pairing_note ?? 'This event published decklists without round pairings, so no matchup matrix is shown.'}
         </div>
       )}
 
       <Panel
+        id="section-player-75s"
         title="Player 75s"
         subtitle="Each list is the deck that player registered. Standing and record are shown when the event published them."
         actions={
@@ -179,5 +189,6 @@ export default function EventDetail() {
         </div>
       </Panel>
     </div>
+    </PageAppendix>
   )
 }
