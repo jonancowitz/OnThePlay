@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 export interface AppendixSection {
@@ -21,17 +21,14 @@ function currentSectionId(sections: AppendixSection[]): string {
 
 export default function PageAppendix({
   sections,
-  spread = 'full',
   children,
 }: {
   sections: AppendixSection[]
-  spread?: 'full' | 'half'
   children: ReactNode
 }) {
   const sectionKey = useMemo(() => sections.map((s) => `${s.id}:${s.label}`).join('|'), [sections])
   const [activeId, setActiveId] = useState(sections[0]?.id ?? '')
   const [desktopSlot, setDesktopSlot] = useState<HTMLElement | null>(null)
-  const navRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     setDesktopSlot(document.getElementById('page-appendix-desktop-slot'))
@@ -48,22 +45,6 @@ export default function PageAppendix({
     }
   }, [sectionKey, sections])
 
-  useEffect(() => {
-    const fit = () => {
-      const nav = navRef.current
-      if (!nav) return
-      const top = Math.max(20, nav.getBoundingClientRect().top)
-      nav.style.height = `${Math.max(160, window.innerHeight - top - 20)}px`
-    }
-    fit()
-    window.addEventListener('scroll', fit, { passive: true })
-    window.addEventListener('resize', fit)
-    return () => {
-      window.removeEventListener('scroll', fit)
-      window.removeEventListener('resize', fit)
-    }
-  }, [desktopSlot])
-
   const jump = (id: string) => {
     const el = document.getElementById(id)
     if (!el) return
@@ -76,26 +57,25 @@ export default function PageAppendix({
   const rail = (
     <aside className="hidden h-full lg:block" data-testid="page-appendix">
       <nav
-        ref={navRef}
         aria-label="On this page"
-        className="sticky top-5 flex flex-col overflow-y-auto rounded-xl border border-line bg-panel p-3"
+        className="sticky top-5 max-h-[calc(100vh-2.5rem)] overflow-y-auto rounded-xl border border-line bg-panel p-3"
       >
-        <p className="text-[11px] font-medium uppercase tracking-wider text-dim">On this page</p>
-        <p className="mt-1 text-sm font-medium text-ink" data-testid="appendix-current">
-          {current?.label ?? '—'}
-        </p>
-        <ol className={`mt-3 flex flex-col justify-evenly ${spread === 'half' ? 'h-1/2' : 'min-h-0 flex-1'}`}>
+        <p className="px-2 text-[11px] font-medium uppercase tracking-wider text-dim">On this page</p>
+        <ul className="mt-2 flex flex-col gap-0.5">
           {sections.map((section) => {
             const active = section.id === current?.id
             return (
-              <li key={section.id} className="w-full">
+              <li key={section.id}>
                 <button
                   type="button"
                   data-testid={`appendix-link-${section.id}`}
+                  data-current={active ? 'true' : undefined}
                   aria-current={active ? 'location' : undefined}
                   onClick={() => jump(section.id)}
-                  className={`w-full rounded-md px-2 py-1.5 text-left text-xs transition-colors ${
-                    active ? 'bg-panel-2 font-medium text-ink' : 'text-dim hover:bg-panel-2/70 hover:text-ink'
+                  className={`w-full rounded-md border-l-2 px-2 py-1.5 text-left text-sm leading-snug transition-colors ${
+                    active
+                      ? 'border-accent bg-panel-2 font-medium text-ink'
+                      : 'border-transparent text-dim hover:bg-panel-2/70 hover:text-ink'
                   }`}
                 >
                   {section.label}
@@ -103,7 +83,10 @@ export default function PageAppendix({
               </li>
             )
           })}
-        </ol>
+        </ul>
+        <span className="sr-only" data-testid="appendix-current">
+          {current?.label ?? ''}
+        </span>
       </nav>
     </aside>
   )
