@@ -700,6 +700,13 @@ def _build_payload(
         },
     )
     payload["card_census"] = card_census(decks, deck_arch, prior_decks or None, deck_arch)
+    from .high_impact import high_impact_rows
+
+    type_lines = {
+        normalize_name(r["name"]): r["type_line"] or ""
+        for r in conn.execute("SELECT name, type_line FROM cards")
+    }
+    payload["high_impact"] = high_impact_rows(decks, deck_arch, matches, type_lines)
     return payload
 
 

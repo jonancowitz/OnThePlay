@@ -111,9 +111,9 @@ export default function Overview({ data }: { data: View }) {
       <Panel
         id="section-high-impact"
         title="High-impact cards"
-        subtitle="Varying cards where lists with 0 copies win at least 5 points less often than lists with copies, inside one archetype. Both sides need at least 40 games and 20 decks. These are associations from registered 75s, not proof that the card caused the result, and they are not split by matchup. Core cards that almost every list plays do not appear. Click a deck to open its flex-slot tables. The same small-sample and search filters as the chart apply."
+        subtitle="A card counts only when lists that are otherwise the same still win more with it than without it. Cards that travel together are scored as one package. Dual lands and ordinary cantrips are not credited on their own. Both sides need at least 40 games and 20 decks. These are associations from registered 75s, not proof that the card caused the result, and they are not split by matchup. Click a deck to open its flex-slot tables. The same small-sample and search filters as the chart apply."
       >
-        <HighImpactCards archetypes={shown} images={images} />
+        <HighImpactCards rows={data.block.high_impact} archetypes={shown} images={images} />
       </Panel>
     </div>
     </PageAppendix>
