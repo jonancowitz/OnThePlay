@@ -9,7 +9,7 @@ import PageAppendix from '../components/PageAppendix'
 import Panel from '../components/Panel'
 import RecentResults from '../components/RecentResults'
 import SideboardAgainst from '../components/SideboardAgainst'
-import { BUY_URL, MIN_N, flexImpactColor, hasRate, pct, tierFor, winRateWithCi } from '../lib'
+import { BUY_URL, MIN_N, flexImpactColor, hasRate, hoverPreviewEnabled, pct, tierFor, winRateWithCi } from '../lib'
 import type { Archetype, CopyStat, RepresentativeList, View } from '../types'
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
@@ -74,7 +74,10 @@ function FlexTable({
 }) {
   const columns = copyColumns(slots)
   const [hover, setHover] = useState<CardHover | null>(null)
-  const show = (card: string, x: number, y: number) => setHover({ x, y, cards: previewCards(card, images) })
+  const show = (card: string, x: number, y: number) => {
+    if (!hoverPreviewEnabled()) return
+    setHover({ x, y, cards: previewCards(card, images) })
+  }
   return (
     <div className="relative">
       <p className="mb-2 text-[11px] text-dim">Hover a card name to preview it. Scroll sideways if a copy count is cut off.</p>

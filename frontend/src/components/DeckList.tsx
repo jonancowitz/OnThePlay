@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { TYPE_GROUPS, groupFor, useCardTypes, type TypeGroup } from '../cardTypes'
+import { hoverPreviewEnabled } from '../lib'
 import type { CardEntry } from '../types'
 import CardPreview, { type CardHover } from './CardPreview'
 
@@ -16,8 +17,14 @@ function Row({ c, onHover }: { c: CardEntry; onHover: (h: Hover | null) => void 
     <li
       data-testid="deck-card"
       className="flex cursor-default gap-2 rounded px-1 py-0.5 hover:bg-panel-2"
-      onMouseEnter={(e) => onHover({ x: e.clientX, y: e.clientY, card: c })}
-      onMouseMove={(e) => onHover({ x: e.clientX, y: e.clientY, card: c })}
+      onMouseEnter={(e) => {
+        if (!hoverPreviewEnabled()) return
+        onHover({ x: e.clientX, y: e.clientY, card: c })
+      }}
+      onMouseMove={(e) => {
+        if (!hoverPreviewEnabled()) return
+        onHover({ x: e.clientX, y: e.clientY, card: c })
+      }}
       onMouseLeave={() => onHover(null)}
     >
       <span className="w-4 text-right tabular-nums text-dim">{c.quantity}</span>

@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { imageFor } from '../cardImages'
-import { pct } from '../lib'
+import { hoverPreviewEnabled, pct } from '../lib'
 import type { CardCensus, CardCensusRow } from '../types'
 import CardPreview, { type CardHover, type PreviewCard } from './CardPreview'
+import ScrollHint from './ScrollHint'
 
 const STAPLE_RATE = 0.15
 const BLAST_PAIR_ROWS = new Set([
@@ -14,10 +15,6 @@ const BLAST_PAIR_ROWS = new Set([
 function previewCards(card: string, images: Record<string, string>): PreviewCard[] {
   const names = BLAST_PAIR_ROWS.has(card) ? card.split(' / ') : [card]
   return names.map((name) => ({ name, image_uri: imageFor(name, images) }))
-}
-
-function hoverPreviewEnabled() {
-  return window.matchMedia('(hover: hover) and (pointer: fine)').matches
 }
 
 function boardLabel(row: CardCensusRow): string {
@@ -52,18 +49,18 @@ export default function FormatStaples({
 
   if (!census) {
     return (
-      <p className="text-sm text-dim" data-testid="staples-missing">
+      <div role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim" data-testid="staples-missing">
         This window file does not include a card census yet.
-      </p>
+      </div>
     )
   }
 
   if (rows.length === 0) {
     return (
-      <p className="text-sm text-dim" data-testid="staples-empty">
+      <div role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim" data-testid="staples-empty">
         No card is in at least {pct(STAPLE_RATE, 0)} of lists
         {priorKnown ? ' in both this window and the prior window' : ''}.
-      </p>
+      </div>
     )
   }
 
@@ -74,15 +71,16 @@ export default function FormatStaples({
 
   return (
     <div className="relative" data-testid="format-staples">
+      <ScrollHint />
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-line text-left text-xs uppercase tracking-wider text-dim">
-              <th className="px-3 py-2 font-medium">Card</th>
-              <th className="px-3 py-2 font-medium">This window</th>
-              <th className="px-3 py-2 font-medium">Prior window</th>
-              <th className="px-3 py-2 font-medium">Avg copies</th>
-              <th className="px-3 py-2 font-medium">Board</th>
+              <th scope="col" className="px-3 py-2 font-medium">Card</th>
+              <th scope="col" className="px-3 py-2 font-medium">This window</th>
+              <th scope="col" className="px-3 py-2 font-medium">Prior window</th>
+              <th scope="col" className="px-3 py-2 font-medium">Avg copies</th>
+              <th scope="col" className="px-3 py-2 font-medium">Board</th>
             </tr>
           </thead>
           <tbody>
@@ -137,7 +135,8 @@ function FragmentRow({
               onToggle()
             }}
             data-testid="staple-card"
-            className="cursor-default text-left font-medium hover:text-accent"
+            aria-expanded={expanded}
+            className="cursor-pointer text-left font-medium hover:text-accent"
             onMouseEnter={(e) => onHover(row.card, e.clientX, e.clientY)}
             onMouseMove={(e) => onHover(row.card, e.clientX, e.clientY)}
             onMouseLeave={onLeave}
