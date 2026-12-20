@@ -224,7 +224,6 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
   const yMin = autoZoom ? fitted.yMin : Math.min(yMinUser, yMaxUser - 5)
   const yMax = autoZoom ? fitted.yMax : Math.max(yMaxUser, yMin + 5)
   const yTicks = axisTicks(yMin, yMax)
-  const xMax = Math.ceil(Math.max(...points.map((p) => p.x), 1) + 2)
   const xMid = avgShare * 100
 
   useEffect(() => {
@@ -240,6 +239,8 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
   const byId = new Map(points.map((p) => [p.id, p]))
   const hovered = points.find((p) => p.id === hoverId)
   const narrow = size.width < 640
+  const rightmost = Math.max(...points.map((p) => p.x), 1)
+  const xMax = narrow ? Math.ceil(rightmost + 0.6) : Math.ceil(rightmost + 2)
   const fontSize = narrow ? 10 : 11
   const pointKey = points.map((p) => `${p.id}:${p.x}:${p.y}:${p.err[0]}:${p.err[1]}:${p.name}`).join('|')
 
