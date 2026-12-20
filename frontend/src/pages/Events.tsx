@@ -58,8 +58,6 @@ export default function Events({ filters, since, until }: { filters: Filters; si
   }
   if (!index) return <div className="p-8 text-center text-dim">Loading events…</div>
 
-  const finderActive = Boolean(query.trim()) || pairings !== 'all' || sort !== 'date'
-
   return (
     <PageAppendix sections={[{ id: 'section-tournaments', label: 'Tournaments' }]}>
       <Panel
@@ -89,15 +87,6 @@ export default function Events({ filters, since, until }: { filters: Filters; si
             <p className="mx-auto mt-2 max-w-md text-sm text-dim">
               Try a longer time window, a smaller event size, another source, or clear the event search.
             </p>
-            {finderActive && (
-              <button
-                type="button"
-                onClick={clear}
-                className="mt-4 rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink hover:border-accent"
-              >
-                Clear search
-              </button>
-            )}
           </div>
         ) : (
           <>

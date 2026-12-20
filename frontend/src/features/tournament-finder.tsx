@@ -3,12 +3,16 @@
  * Search, pairings filter, and sort for the tournament list.
  * Remove: delete this file and the finder wiring in Events.tsx.
  */
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import type { EventIndexRow } from '../types'
 
 export function useTournamentFinder() {
   const [params, setParams] = useSearchParams()
-  const query = params.get('eventq') ?? ''
+  const urlQuery = params.get('eventq') ?? ''
+  const [query, setQueryState] = useState(urlQuery)
+  const ignoreUrlQuery = useRef(false)
+  const urlTimer = useRef<number | null>(null)
   const pairings = (['all', 'pairings', 'lists'] as PairingFilter[]).includes(params.get('pairings') as PairingFilter)
     ? (params.get('pairings') as PairingFilter)
     : 'all'
@@ -25,14 +29,43 @@ export function useTournamentFinder() {
       },
       { replace: true },
     )
+
+  useEffect(() => {
+    if (ignoreUrlQuery.current) {
+      if (urlQuery === query) ignoreUrlQuery.current = false
+      return
+    }
+    setQueryState(urlQuery)
+  }, [urlQuery, query])
+
+  useEffect(() => () => {
+    if (urlTimer.current !== null) window.clearTimeout(urlTimer.current)
+  }, [])
+
+  const writeQuery = (value: string) => {
+    if (urlTimer.current !== null) window.clearTimeout(urlTimer.current)
+    urlTimer.current = window.setTimeout(() => {
+      urlTimer.current = null
+      update('eventq', value, '')
+    }, 200)
+  }
+
   return {
     query,
     pairings,
     sort,
-    setQuery: (value: string) => update('eventq', value, ''),
+    setQuery: (value: string) => {
+      ignoreUrlQuery.current = true
+      setQueryState(value)
+      writeQuery(value)
+    },
     setPairings: (value: PairingFilter) => update('pairings', value, 'all'),
     setSort: (value: EventSort) => update('esort', value, 'date'),
-    clear: () =>
+    clear: () => {
+      if (urlTimer.current !== null) window.clearTimeout(urlTimer.current)
+      urlTimer.current = null
+      ignoreUrlQuery.current = true
+      setQueryState('')
       setParams(
         (prev) => {
           const next = new URLSearchParams(prev)
@@ -42,7 +75,8 @@ export function useTournamentFinder() {
           return next
         },
         { replace: true },
-      ),
+      )
+    },
   }
 }
 
