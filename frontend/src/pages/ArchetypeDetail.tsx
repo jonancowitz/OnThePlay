@@ -8,7 +8,7 @@ import MatchupBars, { type BarRow } from '../components/MatchupBars'
 import PageAppendix from '../components/PageAppendix'
 import Panel from '../components/Panel'
 import RecentResults from '../components/RecentResults'
-import { BUY_URL, MIN_N, hasRate, pct, tierFor, winRateWithCi } from '../lib'
+import { BUY_URL, MIN_N, flexImpactColor, hasRate, pct, tierFor, winRateWithCi } from '../lib'
 import type { Archetype, CopyStat, RepresentativeList, View } from '../types'
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
@@ -21,20 +21,23 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
   )
 }
 
-function FlexCell({ s }: { s?: CopyStat }) {
+function FlexCell({ s, deckWinRate }: { s?: CopyStat; deckWinRate: number | null }) {
   if (!s) return <td className="px-3 py-2 text-dim">–</td>
   const low = s.n < MIN_N || s.win_rate === null
+  const color = flexImpactColor(s.win_rate, deckWinRate)
+  const vsDeck = color === undefined ? 'none' : (s.win_rate as number) > (deckWinRate as number) ? 'above' : 'below'
   return (
-    <td className="px-3 py-1.5" data-kind={low ? 'low' : 'ok'}>
+    <td className="px-3 py-1.5" data-kind={low ? 'low' : 'ok'} data-vs-deck={vsDeck}>
       <div
         className={`rounded-md px-2 py-1 ${low ? 'hatch-readable' : ''}`}
+        style={color ? { backgroundColor: color } : undefined}
         title={low ? `Low sample (n < ${MIN_N})` : undefined}
       >
         <div className="font-medium tabular-nums text-ink">{pct(s.win_rate)}</div>
-        <div className="whitespace-nowrap text-[11px] tabular-nums text-dim">
+        <div className={`whitespace-nowrap text-[11px] tabular-nums ${color ? 'text-ink/80' : 'text-dim'}`}>
           {s.win_rate === null ? 'no decisive games' : `${pct(s.ci_low, 0)} to ${pct(s.ci_high, 0)}`}
         </div>
-        <div className="whitespace-nowrap text-[11px] tabular-nums text-dim">n={s.n}</div>
+        <div className={`whitespace-nowrap text-[11px] tabular-nums ${color ? 'text-ink/80' : 'text-dim'}`}>n={s.n}</div>
       </div>
     </td>
   )
@@ -61,10 +64,12 @@ function FlexTable({
   slots,
   testId,
   images,
+  deckWinRate,
 }: {
   slots: Archetype['flex_slots']
   testId: string
   images: Record<string, string>
+  deckWinRate: number | null
 }) {
   const columns = copyColumns(slots)
   const [hover, setHover] = useState<CardHover | null>(null)
@@ -96,7 +101,7 @@ function FlexTable({
                   {s.card}
                 </td>
                 {columns.map((c) => (
-                  <FlexCell key={c} s={s.copies[String(c)]} />
+                  <FlexCell key={c} s={s.copies[String(c)]} deckWinRate={deckWinRate} />
                 ))}
               </tr>
             ))}
@@ -171,7 +176,7 @@ export default function ArchetypeDetail({ data }: { data: View }) {
   const ignored = Object.keys(a.matchups).filter((k) => k !== a.id && a.matchups[k].n < MIN_N).length
   const mainSlots = a.flex_slots.filter((s) => s.board === 'main')
   const sideSlots = a.flex_slots.filter((s) => s.board === 'side')
-  const flexSubtitle = `Win rate by number of copies played, with 95% Wilson interval and sample size. Hatched cells have n < ${MIN_N}. Ordinary cards use copy counts 0-4. Pyroblast counts with Red Elemental Blast, and Hydroblast with Blue Elemental Blast; those combined pairs show columns through 8, or higher if a list has more combined copies. Hover a card name to preview it.`
+  const flexSubtitle = `Win rate by number of copies played, with 95% Wilson interval and sample size. Green cells beat this deck's win rate; red cells trail it. A larger gap is a stronger color. Cells with no comparison stay uncolored. Hatched cells have n < ${MIN_N}. Ordinary cards use copy counts 0-4. Pyroblast counts with Red Elemental Blast, and Hydroblast with Blue Elemental Blast; those combined pairs show columns through 8, or higher if a list has more combined copies. Hover a card name to preview it.`
 
   return (
     <PageAppendix
@@ -246,11 +251,11 @@ export default function ArchetypeDetail({ data }: { data: View }) {
       </Panel>
 
       <Panel id="section-flex-main" title="Flex-slot impact: Mainboard" subtitle={flexSubtitle}>
-        <FlexTable slots={mainSlots} testId="flex-table-main" images={images} />
+        <FlexTable slots={mainSlots} testId="flex-table-main" images={images} deckWinRate={a.win_rate} />
       </Panel>
 
       <Panel id="section-flex-side" title="Flex-slot impact: Sideboard" subtitle={flexSubtitle}>
-        <FlexTable slots={sideSlots} testId="flex-table-side" images={images} />
+        <FlexTable slots={sideSlots} testId="flex-table-side" images={images} deckWinRate={a.win_rate} />
       </Panel>
 
       <RecentResults archetypeId={a.id} data={data} />

@@ -178,6 +178,24 @@ export function cellColor(winRate: number | null): string {
   return `rgb(${c[0]} ${c[1]} ${c[2]})`
 }
 
+/** Full-strength flex-slot color at a 12-point gap from the deck win rate. */
+export const FLEX_GAP_FULL = 0.12
+
+export function flexImpactColor(
+  cellWinRate: number | null | undefined,
+  deckWinRate: number | null | undefined,
+): string | undefined {
+  if (cellWinRate === null || cellWinRate === undefined) return undefined
+  if (deckWinRate === null || deckWinRate === undefined) return undefined
+  const delta = cellWinRate - deckWinRate
+  if (delta === 0) return undefined
+  const t = Math.max(-1, Math.min(1, delta / FLEX_GAP_FULL))
+  const k = Math.abs(t)
+  // Any nonzero gap gets a faint tint; a larger gap is stronger.
+  const alpha = 0.16 + 0.56 * k
+  return t < 0 ? `rgb(239 91 107 / ${alpha.toFixed(3)})` : `rgb(52 195 143 / ${alpha.toFixed(3)})`
+}
+
 export async function exportPng(node: HTMLElement, filename: string) {
   const scrollers = [...node.querySelectorAll<HTMLElement>('*')].filter((el) => el.scrollWidth > el.clientWidth + 1)
   const previous = scrollers.map((el) => ({ el, overflow: el.style.overflow, width: el.style.width }))

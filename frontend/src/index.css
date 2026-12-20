@@ -42,7 +42,8 @@ body {
   text-shadow: 0 1px 1px rgb(10 14 22 / 0.85);
 }
 
-/* Flex-slot low-sample cells keep the hatch, without fading the win rate or interval. */
+/* Flex-slot low-sample cells keep the hatch, without fading the win rate or interval.
+   background-color is the uncolored fallback; a compared cell sets its own inline color. */
 .hatch-readable {
   background-color: rgb(24 32 50 / 0.92);
   background-image: repeating-linear-gradient(
