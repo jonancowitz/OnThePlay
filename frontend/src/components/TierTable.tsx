@@ -27,18 +27,18 @@ const POLARIZED_STDEV = 0.1
 const TIER_COLUMN_OPTIONS = [
   { id: 'name', label: 'Archetype', locked: true },
   { id: 'meta_share', label: 'Meta Share', locked: false },
-  { id: 'tier', label: 'Tier', locked: false },
   { id: 'win_rate', label: 'Win Rate', locked: false },
   { id: 'ev', label: 'Field-Weighted EV', locked: false },
-  { id: 'matchup_stdev', label: 'Matchup flatness', locked: false },
   { id: 'conversion_rate', label: 'Top 8 conversion', locked: false },
+  { id: 'bad_matchups_45', label: 'Bad Matchups (<45%)', locked: false },
+  { id: 'matchup_stdev', label: 'Matchup flatness', locked: false },
+  { id: 'n', label: 'Sample (n)', locked: false },
   { id: 'deck_count', label: 'Decks', locked: false },
   { id: 'price', label: 'Price (est.)', locked: false },
-  { id: 'bad_matchups_45', label: 'Bad Matchups (<45%)', locked: false },
-  { id: 'n', label: 'Sample (n)', locked: false },
+  { id: 'tier', label: 'Tier', locked: false },
 ] as const
 
-const DEFAULT_VISIBLE = new Set(['name', 'meta_share', 'tier', 'win_rate', 'ev'])
+const DEFAULT_VISIBLE = new Set(['name', 'meta_share', 'win_rate', 'ev', 'tier'])
 const TOGGLEABLE_IDS = TIER_COLUMN_OPTIONS.filter((c) => !c.locked).map((c) => c.id)
 
 function parseVisibleColumns(raw: string | null): Set<string> {
@@ -182,15 +182,6 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
           </span>
         ),
       }),
-      col.accessor('tier', {
-        header: 'Tier',
-        sortDescFirst: false,
-        cell: (c) => (
-          <span className={`inline-block rounded px-2 py-0.5 text-xs font-semibold ${TIER_STYLE[c.getValue()]}`}>
-            T{c.getValue()}
-          </span>
-        ),
-      }),
       col.accessor((r) => r.win_rate ?? undefined, {
         id: 'win_rate',
         sortUndefined: 'last',
@@ -202,22 +193,6 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
         sortUndefined: 'last',
         header: 'Field-Weighted EV',
         cell: (c) => pct(c.getValue()),
-      }),
-      col.accessor((r) => r.matchup_stdev ?? undefined, {
-        id: 'matchup_stdev',
-        sortUndefined: 'last',
-        header: 'Matchup flatness',
-        cell: (c) => {
-          const stdev = c.row.original.matchup_stdev
-          if (stdev === null || stdev === undefined) return <span className="text-dim">–</span>
-          const polarized = stdev > POLARIZED_STDEV
-          return (
-            <span>
-              {pct(stdev)}
-              <span className="ml-1 text-xs text-dim">{polarized ? 'Polarized' : 'Flat'}</span>
-            </span>
-          )
-        },
       }),
       col.accessor((r) => r.conversion_rate ?? undefined, {
         id: 'conversion_rate',
@@ -237,6 +212,37 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
             </span>
           )
         },
+      }),
+      col.accessor('bad_matchups_45', {
+        header: 'Bad Matchups (<45%)',
+        cell: (c) => (
+          <span className={c.getValue() >= 3 ? 'text-bad' : ''}>
+            {c.getValue()}
+            <span className="ml-1 text-xs text-dim">({c.row.original.bad_matchups_40} &lt;40%)</span>
+          </span>
+        ),
+      }),
+      col.accessor((r) => r.matchup_stdev ?? undefined, {
+        id: 'matchup_stdev',
+        sortUndefined: 'last',
+        header: 'Matchup flatness',
+        cell: (c) => {
+          const stdev = c.row.original.matchup_stdev
+          if (stdev === null || stdev === undefined) return <span className="text-dim">–</span>
+          const polarized = stdev > POLARIZED_STDEV
+          return (
+            <span>
+              {pct(stdev)}
+              <span className="ml-1 text-xs text-dim">{polarized ? 'Polarized' : 'Flat'}</span>
+            </span>
+          )
+        },
+      }),
+      col.accessor('n', {
+        header: 'Games (n)',
+        cell: (c) => (
+          <span className={c.getValue() < MIN_N * 8 ? 'text-dim' : ''}>{c.getValue().toLocaleString()}</span>
+        ),
       }),
       col.accessor((r) => r.deck_count ?? 0, {
         id: 'deck_count',
@@ -260,19 +266,13 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
           return money(priceCurrency === 'tix' ? a.price_tix : a.price_usd, priceCurrency)
         },
       }),
-      col.accessor('bad_matchups_45', {
-        header: 'Bad Matchups (<45%)',
+      col.accessor('tier', {
+        header: 'Tier',
+        sortDescFirst: false,
         cell: (c) => (
-          <span className={c.getValue() >= 3 ? 'text-bad' : ''}>
-            {c.getValue()}
-            <span className="ml-1 text-xs text-dim">({c.row.original.bad_matchups_40} &lt;40%)</span>
+          <span className={`inline-block rounded px-2 py-0.5 text-xs font-semibold ${TIER_STYLE[c.getValue()]}`}>
+            T{c.getValue()}
           </span>
-        ),
-      }),
-      col.accessor('n', {
-        header: 'Games (n)',
-        cell: (c) => (
-          <span className={c.getValue() < MIN_N * 8 ? 'text-dim' : ''}>{c.getValue().toLocaleString()}</span>
         ),
       }),
     ],
