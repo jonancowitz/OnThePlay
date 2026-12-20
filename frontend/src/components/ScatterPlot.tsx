@@ -40,6 +40,7 @@ interface LabelPlace {
   dx: number
   dy: number
   left: boolean
+  lines: string[]
 }
 
 interface Box {
@@ -108,12 +109,35 @@ function screenBox(el: Element, origin: DOMRect): Box {
   return { l: box.left - origin.left, t: box.top - origin.top, r: box.right - origin.left, b: box.bottom - origin.top }
 }
 
-function measureText(name: string, fontSize: number) {
+function measureLine(name: string, fontSize: number) {
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')
-  if (!ctx) return { width: name.length * fontSize * 0.62, height: fontSize + 2 }
+  if (!ctx) return name.length * fontSize * 0.62
   ctx.font = `${fontSize}px Inter, ui-sans-serif, system-ui, sans-serif`
-  return { width: Math.ceil(ctx.measureText(name).width) + 8, height: fontSize + 6 }
+  return Math.ceil(ctx.measureText(name).width) + 8
+}
+
+function wrapName(name: string): string[] | null {
+  const parts = name.split(' ')
+  if (parts.length < 2) return null
+  let best: string[] | null = null
+  let bestWidth = Infinity
+  for (let i = 1; i < parts.length; i++) {
+    const lines = [parts.slice(0, i).join(' '), parts.slice(i).join(' ')]
+    const width = Math.max(lines[0].length, lines[1].length)
+    if (width < bestWidth) {
+      best = lines
+      bestWidth = width
+    }
+  }
+  return best
+}
+
+function measureLabel(lines: string[], fontSize: number) {
+  return {
+    width: Math.max(...lines.map((line) => measureLine(line, fontSize))),
+    height: lines.length * (fontSize + 2) + 4,
+  }
 }
 
 interface Leader {
@@ -147,12 +171,13 @@ function segmentHitsBox(line: Leader, box: Box) {
   return edges.some((edge) => segmentsCross(line, edge))
 }
 
-function labelBox(cx: number, cy: number, dx: number, dy: number, left: boolean, width: number, height: number): Box {
+function labelBox(cx: number, cy: number, dx: number, dy: number, left: boolean, width: number, height: number, lines = 1): Box {
   const x = cx + dx
   const y = cy + dy
+  const bottom = y + 3 + (lines - 1) * 13
   return left
-    ? { l: x - width, t: y - height + 2, r: x, b: y + 3 }
-    : { l: x, t: y - height + 2, r: x + width, b: y + 3 }
+    ? { l: x - width, t: y - height + 2 + (lines - 1) * 13, r: x, b: bottom }
+    : { l: x, t: y - height + 2 + (lines - 1) * 13, r: x + width, b: bottom }
 }
 
 function leaderFor(cx: number, cy: number, box: Box, left: boolean): Leader {
@@ -234,14 +259,19 @@ function layoutLabels(svg: SVGSVGElement, points: Point[], fontSize: number): Re
     const center = centers.get(p.id)
     if (!center) continue
     const { cx, cy } = center
-    const text = measureText(p.name, fontSize)
+    const wrapped = wrapName(p.name)
+    const variants = (wrapped && p.name.length > 14 ? [wrapped, [p.name]] : [[p.name], wrapped]).filter((lines): lines is string[] => !!lines)
     let chosen: { place: LabelPlace; box: Box; line: Leader } | null = null
-    for (const [dx, dy, left] of slots) {
-      const box = labelBox(cx, cy, dx, dy, left, text.width, text.height)
-      const line = leaderFor(cx, cy, box, left)
-      if (!fits(box, line)) continue
-      chosen = { place: { dx, dy, left }, box, line }
-      break
+    for (const lines of variants) {
+      const text = measureLabel(lines, fontSize)
+      for (const [dx, dy, left] of slots) {
+        const box = labelBox(cx, cy, dx, dy, left, text.width, text.height, lines.length)
+        const line = leaderFor(cx, cy, box, left)
+        if (!fits(box, line)) continue
+        chosen = { place: { dx, dy, left, lines }, box, line }
+        break
+      }
+      if (chosen) break
     }
     if (!chosen) continue
     next[p.id] = chosen.place
@@ -254,14 +284,21 @@ function layoutLabels(svg: SVGSVGElement, points: Point[], fontSize: number): Re
       const center = centers.get(p.id)
       if (!center) continue
       const { cx, cy } = center
-      const text = measureText(p.name, fontSize)
-      for (const [dx, dy, left] of slots) {
-        const box = labelBox(cx, cy, dx, dy, left, text.width, text.height)
-        const line = leaderFor(cx, cy, box, left)
-        if (!fits(box, line)) continue
-        next[p.id] = { dx, dy, left }
-        placed.push({ box, line })
-        break
+      const wrapped = wrapName(p.name)
+      const variants = (wrapped && p.name.length > 14 ? [wrapped, [p.name]] : [[p.name], wrapped]).filter((lines): lines is string[] => !!lines)
+      let placedNow = false
+      for (const lines of variants) {
+        const text = measureLabel(lines, fontSize)
+        for (const [dx, dy, left] of slots) {
+          const box = labelBox(cx, cy, dx, dy, left, text.width, text.height, lines.length)
+          const line = leaderFor(cx, cy, box, left)
+          if (!fits(box, line)) continue
+          next[p.id] = { dx, dy, left, lines }
+          placed.push({ box, line })
+          placedNow = true
+          break
+        }
+        if (placedNow) break
       }
       if (Object.keys(next).length >= 16) break
     }
@@ -555,7 +592,11 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
                       data-testid="scatter-label"
                       data-label-id={pt.id}
                     >
-                      {pt.name}
+                      {(place.lines ?? [pt.name]).map((line, i) => (
+                        <tspan key={line} x={labelX} dy={i === 0 ? 0 : fontSize + 2}>
+                          {line}
+                        </tspan>
+                      ))}
                     </text>
                   </g>
                 )
