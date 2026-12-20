@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 export interface AppendixSection {
@@ -9,12 +9,21 @@ export interface AppendixSection {
 function currentSectionId(sections: AppendixSection[]): string {
   const first = sections[0]?.id ?? ''
   if (window.scrollY <= 8) return first
+  const last = sections[sections.length - 1]
+  const scrollBottom = window.scrollY + window.innerHeight
+  const docHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)
+  if (last && scrollBottom >= docHeight - 8) return last.id
   const marker = Math.round(window.innerHeight * 0.32)
   let current = first
   for (const section of sections) {
     const el = document.getElementById(section.id)
     if (!el) continue
     if (el.getBoundingClientRect().top <= marker) current = section.id
+  }
+  const lastEl = last ? document.getElementById(last.id) : null
+  if (last && lastEl) {
+    const lastTop = lastEl.getBoundingClientRect().top
+    if (lastTop < window.innerHeight && lastTop > marker) return last.id
   }
   return current
 }
@@ -29,13 +38,24 @@ export default function PageAppendix({
   const sectionKey = useMemo(() => sections.map((s) => `${s.id}:${s.label}`).join('|'), [sections])
   const [activeId, setActiveId] = useState(sections[0]?.id ?? '')
   const [desktopSlot, setDesktopSlot] = useState<HTMLElement | null>(null)
+  const jumpingTo = useRef<string | null>(null)
 
   useEffect(() => {
     setDesktopSlot(document.getElementById('page-appendix-desktop-slot'))
   }, [])
 
   useEffect(() => {
-    const update = () => setActiveId(currentSectionId(sections))
+    const update = () => {
+      const next = currentSectionId(sections)
+      if (jumpingTo.current) {
+        if (next === jumpingTo.current) jumpingTo.current = null
+        else {
+          setActiveId(jumpingTo.current)
+          return
+        }
+      }
+      setActiveId(next)
+    }
     update()
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
@@ -48,8 +68,12 @@ export default function PageAppendix({
   const jump = (id: string) => {
     const el = document.getElementById(id)
     if (!el) return
+    jumpingTo.current = id
     setActiveId(id)
     el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    window.setTimeout(() => {
+      if (jumpingTo.current === id) jumpingTo.current = null
+    }, 1500)
   }
 
   const current = sections.find((s) => s.id === activeId) ?? sections[0]

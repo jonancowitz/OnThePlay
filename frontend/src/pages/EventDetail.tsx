@@ -173,7 +173,14 @@ export default function EventDetail() {
             <button
               type="button"
               className="rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink hover:border-accent"
-              onClick={() => setExpandAll((v) => !v)}
+              onClick={() => {
+                if (expandAll) {
+                  setExpandAll(false)
+                  setOpenId(null)
+                } else {
+                  setExpandAll(true)
+                }
+              }}
             >
               {expandAll ? 'Collapse lists' : 'Show every 75'}
             </button>
