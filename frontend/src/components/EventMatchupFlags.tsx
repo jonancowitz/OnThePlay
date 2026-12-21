@@ -74,6 +74,7 @@ export default function EventMatchupFlags({
           {rows.map((row) => {
             const converting = row.decks.filter((deck) => finishedAboveExpectedConversion(deck.standing))
             const missingStanding = row.decks.filter((deck) => deck.standing === null).length
+            const hasStoredStanding = row.decks.some((deck) => deck.standing !== null)
             const groups = row.flags.map((flag) => flag.group)
             return (
               <li key={row.eventId} className="rounded-lg border border-line bg-panel-2/40 px-3 py-2" data-testid={`event-flag-${row.eventId}`}>
@@ -122,9 +123,9 @@ export default function EventMatchupFlags({
                     </ul>
                   ) : (
                     <p className="text-xs text-dim" data-testid={`event-flag-decks-empty-${row.eventId}`}>
-                      {row.decks.length === 0 || missingStanding === row.decks.length
-                        ? 'Standing not published, so no finish is shown.'
-                        : `No stored list of this deck finished in the top ${CONVERSION_TOP} at this event.`}
+                      {hasStoredStanding
+                        ? `No stored list of this deck finished in the top ${CONVERSION_TOP} at this event.`
+                        : 'Standings were not published.'}
                     </p>
                   )}
                   {converting.length > 0 && missingStanding > 0 && (
