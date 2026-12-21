@@ -111,7 +111,20 @@ export function eventGroupFlag(
 
 export function eventGroupFlagLabel(flag: EventGroupFlag): string {
   const group = flag.group === 'best' ? 'Best matchups' : 'Worst matchups'
-  return `${group} over-represented: ${pct(flag.observed)} of this deck's stored games vs ${pct(flag.expected)} of the event field`
+  return `${group} over-represented: ${pct(flag.observed)} of this deck's stored matches vs ${pct(flag.expected)} of the event field`
+}
+
+export const BEST_MATCHUP_RESULT_FLAG_HOVER = 'Best matchups were over-represented at this event.'
+export const WORST_MATCHUP_RESULT_FLAG_HOVER = 'Worst matchups were over-represented at this event.'
+
+export function resultFlagHover(group: MatchupGroup): string {
+  return group === 'best' ? BEST_MATCHUP_RESULT_FLAG_HOVER : WORST_MATCHUP_RESULT_FLAG_HOVER
+}
+
+export const CONVERSION_TOP = 8
+
+export function finishedAboveExpectedConversion(standing: number | null): boolean {
+  return standing !== null && standing <= CONVERSION_TOP
 }
 
 export const record = (r: Record3) => `${r.wins}-${r.losses}-${r.draws}`

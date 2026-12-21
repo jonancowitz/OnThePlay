@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { minPlayersOf, sourceLabel, sourceMatch } from '../lib'
+import { minPlayersOf, sourceLabel, sourceMatch, type MatchupGroup } from '../lib'
 import { useFilters } from '../state'
 import {
   MIN_PLAYER_STEPS,
@@ -11,6 +11,7 @@ import {
   type View,
 } from '../types'
 import Panel from './Panel'
+import ResultEventFlags from './ResultEventFlags'
 
 const PLACEMENTS: PlacementFilter[] = ['all', 'win', 'top4', 'top8', 'top16', 'top32', 'unpublished']
 const SIZES: EventSize[] = ['all', ...MIN_PLAYER_STEPS.map((n) => `${n}plus` as EventSize)]
@@ -55,7 +56,17 @@ function matchesPlacement(row: Appearance, place: PlacementFilter): boolean {
   return row.standing <= PLACEMENT_MAX[place]
 }
 
-export default function RecentResults({ archetypeId, data }: { archetypeId: string; data: View }) {
+export default function RecentResults({
+  archetypeId,
+  data,
+  flagsByEvent,
+  flagError,
+}: {
+  archetypeId: string
+  data: View
+  flagsByEvent: Map<number, MatchupGroup[]>
+  flagError: string | null
+}) {
   const { filters, setFilter } = useFilters()
   const [params, setParams] = useSearchParams()
   const place = pick(params.get('place'), PLACEMENTS, 'all')
@@ -126,6 +137,9 @@ export default function RecentResults({ archetypeId, data }: { archetypeId: stri
       Every stored appearance of this deck in the current time window and source, not a short sample.
       Tournament size uses the event&apos;s published player count. Placement uses the stored standing.
       Missing fields are labeled; finishes are never inferred from a record.
+      A red flag marks an event where this deck&apos;s best matchups were over-represented.
+      A green flag marks an event where its worst matchups were over-represented.
+      Flags use the same pairing rule as the flagged-events section and do not depend on standing or top-8 finish.
     </>
   )
 
@@ -171,6 +185,11 @@ export default function RecentResults({ archetypeId, data }: { archetypeId: stri
           Could not load stored results (<code>data/appearances.json</code>: {error}).
         </p>
       )}
+      {flagError && (
+        <p role="alert" className="mb-2 text-sm text-bad" data-testid="results-flag-error">
+          Could not check event matchup flags ({flagError}).
+        </p>
+      )}
       {!error && !index && <p className="text-sm text-dim">Loading recent results…</p>}
 
       {index && (
@@ -194,7 +213,7 @@ export default function RecentResults({ archetypeId, data }: { archetypeId: stri
           )}
           <div className="flex flex-col gap-2 md:hidden" data-testid="results-cards">
             {rows.map((row) => (
-              <article key={`${row.event_id}-${row.decklist_id}`} className="rounded-lg border border-line bg-panel-2/40 px-3 py-2 text-sm" data-testid="results-row">
+              <article key={`${row.event_id}-${row.decklist_id}`} className="rounded-lg border border-line bg-panel-2/40 px-3 py-2 text-sm" data-testid="results-row" data-event-id={row.event_id}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="font-medium">{row.player || 'Player not published'}</span>
                   <span className={`tabular-nums ${row.standing === null ? 'text-dim' : ''}`}>{finishText(row.standing)}</span>
@@ -209,7 +228,7 @@ export default function RecentResults({ archetypeId, data }: { archetypeId: stri
                   {' · '}
                   {recordText(row)}
                 </div>
-                <div className="mt-1">
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
                   {row.event_name ? (
                     <Link
                       to={{ pathname: `/event/${row.event_id}`, search: params.toString() ? `?${params.toString()}` : '' }}
@@ -220,6 +239,7 @@ export default function RecentResults({ archetypeId, data }: { archetypeId: stri
                   ) : (
                     <span className="text-dim">Event name not published</span>
                   )}
+                  <ResultEventFlags groups={flagsByEvent.get(row.event_id)} />
                 </div>
               </article>
             ))}
@@ -244,19 +264,22 @@ export default function RecentResults({ archetypeId, data }: { archetypeId: stri
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={`${row.event_id}-${row.decklist_id}`} className="border-b border-line/60" data-testid="results-row">
+                  <tr key={`${row.event_id}-${row.decklist_id}`} className="border-b border-line/60" data-testid="results-row" data-event-id={row.event_id}>
                     <td className="whitespace-nowrap px-3 py-2 tabular-nums text-dim">{row.date ?? 'Date not published'}</td>
                     <td className="px-3 py-2">
-                      {row.event_name ? (
-                        <Link
-                          to={{ pathname: `/event/${row.event_id}`, search: params.toString() ? `?${params.toString()}` : '' }}
-                          className="font-medium text-accent hover:underline"
-                        >
-                          {row.event_name}
-                        </Link>
-                      ) : (
-                        <span className="text-dim">Event name not published</span>
-                      )}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {row.event_name ? (
+                          <Link
+                            to={{ pathname: `/event/${row.event_id}`, search: params.toString() ? `?${params.toString()}` : '' }}
+                            className="font-medium text-accent hover:underline"
+                          >
+                            {row.event_name}
+                          </Link>
+                        ) : (
+                          <span className="text-dim">Event name not published</span>
+                        )}
+                        <ResultEventFlags groups={flagsByEvent.get(row.event_id)} />
+                      </div>
                     </td>
                     <td className="px-3 py-2">{row.source ? sourceLabel(row.source) : 'Source not published'}</td>
                     <td className="px-3 py-2 tabular-nums">{playerCountText(row.player_count)}</td>
