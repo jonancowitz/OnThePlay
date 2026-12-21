@@ -111,7 +111,7 @@ export function eventGroupFlag(
 
 export function eventGroupFlagLabel(flag: EventGroupFlag): string {
   const group = flag.group === 'best' ? 'Best matchups' : 'Worst matchups'
-  return `${group} over-represented: ${pct(flag.observed)} of this deck's stored games vs ${pct(flag.expected)} of the event field`
+  return `${group} over-represented: ${pct(flag.observed)} of this deck's stored matches vs ${pct(flag.expected)} of the event field`
 }
 
 export const BEST_MATCHUP_RESULT_FLAG_HOVER = 'Best matchups were over-represented at this event.'

@@ -139,7 +139,7 @@ export default function RecentResults({
       Missing fields are labeled; finishes are never inferred from a record.
       A red flag marks an event where this deck&apos;s best matchups were over-represented.
       A green flag marks an event where its worst matchups were over-represented.
-      Flags use the same pairing rule as Event matchup flags and do not depend on standing.
+      Flags use the same pairing rule as the flagged-events section and do not depend on standing or top-8 finish.
     </>
   )
 
