@@ -53,7 +53,7 @@ export default function MatchupMatrix({ archetypes, minN = MIN_N }: { archetypes
                   const cell = r.matchups[c.id]
                   const low = !mirror && (!cell || cell.n < minN || cell.win_rate === null)
                   const thinEvent = minN <= 1 && !!cell && cell.n < 3
-                  const base = `flex ${compact ? 'h-[42px] w-[52px] text-[11px]' : 'h-[50px] w-[64px] text-[13px]'} flex-col items-center justify-center rounded-md font-semibold tabular-nums`
+                  const base = `flex ${compact ? 'h-[42px] w-[52px] text-[11px]' : 'h-[50px] w-[64px] text-[13px]'} flex-col items-center justify-center rounded-lg font-semibold tabular-nums`
                   const handlers = {
                     onMouseEnter: (e: React.MouseEvent) => setHover({ x: e.clientX, y: e.clientY, row: r, col: c, cell }),
                     onMouseMove: (e: React.MouseEvent) => setHover((h) => (h ? { ...h, x: e.clientX, y: e.clientY } : h)),
@@ -118,7 +118,7 @@ export default function MatchupMatrix({ archetypes, minN = MIN_N }: { archetypes
           role="tooltip"
           data-testid="matrix-tooltip"
           data-noexport
-          className="pointer-events-none fixed z-50 w-60 rounded-lg border border-line bg-bg/95 px-3 py-2 text-xs shadow-xl"
+          className="pointer-events-none fixed z-50 w-60 rounded-2xl border border-line bg-bg/95 px-3 py-2 text-xs shadow-xl"
           style={{
             left: Math.min(hover.x + 14, window.innerWidth - 260),
             top: Math.min(hover.y + 14, window.innerHeight - 180),
@@ -140,7 +140,7 @@ export default function MatchupMatrix({ archetypes, minN = MIN_N }: { archetypes
               <dt className="text-dim">95% Wilson CI</dt>
               <dd className="tabular-nums">{pct(hover.cell.ci_low)} to {pct(hover.cell.ci_high)}</dd>
               {hover.cell.n < minN && (
-                <dd className="col-span-2 mt-1 font-medium text-amber-300">Low sample (n &lt; {minN}). Interval is very wide.</dd>
+                <dd className="col-span-2 mt-1 font-medium text-accent">Low sample (n &lt; {minN}). Interval is very wide.</dd>
               )}
             </dl>
           ) : (

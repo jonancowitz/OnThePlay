@@ -107,7 +107,7 @@ function ResultEventFlag({ group }: { group: MatchupGroup }) {
             id={tipId}
             role="tooltip"
             data-testid={`results-flag-tip-${group}`}
-            className="fixed z-50 max-w-[18rem] rounded-lg border border-line bg-bg/95 px-3 py-2 text-xs text-ink shadow-xl"
+            className="fixed z-50 max-w-[18rem] rounded-2xl border border-line bg-bg/95 px-3 py-2 text-xs text-ink shadow-xl"
             style={{ left: coords.left, top: coords.top }}
           >
             {text}

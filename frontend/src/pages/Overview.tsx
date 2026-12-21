@@ -52,7 +52,7 @@ export default function Overview({ data }: { data: View }) {
           checked={hideSmall}
           onChange={(e) => setHideSmall(e.target.checked)}
           data-testid="hide-small"
-          className="accent-[#6ea8ff]"
+          className="accent-accent"
         />
         Hide small samples (n &lt; {SMALL_N})
         {hideSmall && hidden > 0 ? `: ${hidden} hidden` : ''}
@@ -70,7 +70,7 @@ export default function Overview({ data }: { data: View }) {
         { id: 'section-high-impact', label: 'High-impact cards' },
       ]}
     >
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3">
       <LowSampleBanner total={data.archetypes.length} large={big.length} hideSmall={hideSmall} />
       <Panel
         id="section-scatter"
@@ -84,7 +84,7 @@ export default function Overview({ data }: { data: View }) {
         ) : (
           <div className="p-6 text-sm text-dim">
             <p>No archetypes match this search.</p>
-            <button type="button" onClick={clearLocalFilters} className="mt-3 rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs text-ink hover:border-accent">
+            <button type="button" onClick={clearLocalFilters} className="mt-3 rounded-full border border-line bg-panel-2 px-3 py-1 font-mono text-xs text-ink hover:border-accent">
               Clear search
             </button>
           </div>
@@ -96,7 +96,7 @@ export default function Overview({ data }: { data: View }) {
         ) : (
           <div className="p-6 text-sm text-dim">
             <p>No archetypes match this search.</p>
-            <button type="button" onClick={clearLocalFilters} className="mt-3 rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs text-ink hover:border-accent">
+            <button type="button" onClick={clearLocalFilters} className="mt-3 rounded-full border border-line bg-panel-2 px-3 py-1 font-mono text-xs text-ink hover:border-accent">
               Clear search
             </button>
           </div>

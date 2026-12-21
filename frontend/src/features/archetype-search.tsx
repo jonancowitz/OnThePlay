@@ -40,7 +40,7 @@ export default function ArchetypeSearch({ query, onChange }: { query: string; on
         onChange={(e) => onChange(e.target.value)}
         placeholder="Name or colors"
         data-testid="archetype-search"
-        className="w-40 rounded-md border border-line bg-panel-2 px-2 py-1 text-xs text-ink placeholder:text-dim/70"
+        className="w-40 rounded-full border border-line bg-panel-2 px-2.5 py-1 text-xs text-ink placeholder:text-dim/70"
       />
     </label>
   )

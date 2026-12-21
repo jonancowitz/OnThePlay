@@ -153,7 +153,7 @@ export default function RecentResults({
             aria-label="Tournament size (player count)"
             value={filters.size}
             onChange={(e) => setFilter('size', e.target.value as EventSize)}
-            className="rounded-lg border border-line bg-panel-2 px-3 py-1.5 text-sm text-ink"
+            className="rounded-full border border-line bg-panel-2 px-3 py-1.5 text-sm text-ink"
           >
             {SIZES.map((size) => (
               <option key={size} value={size}>
@@ -169,7 +169,7 @@ export default function RecentResults({
             aria-label="Deck placement"
             value={place}
             onChange={(e) => setPlace(e.target.value as PlacementFilter)}
-            className="rounded-lg border border-line bg-panel-2 px-3 py-1.5 text-sm text-ink"
+            className="rounded-full border border-line bg-panel-2 px-3 py-1.5 text-sm text-ink"
           >
             {PLACEMENTS.map((value) => (
               <option key={value} value={value}>
@@ -213,7 +213,7 @@ export default function RecentResults({
           )}
           <div className="flex flex-col gap-2 md:hidden" data-testid="results-cards">
             {rows.map((row) => (
-              <article key={`${row.event_id}-${row.decklist_id}`} className="rounded-lg border border-line bg-panel-2/40 px-3 py-2 text-sm" data-testid="results-row" data-event-id={row.event_id}>
+              <article key={`${row.event_id}-${row.decklist_id}`} className="rounded-2xl border border-line bg-panel-2/40 px-3 py-2 text-sm" data-testid="results-row" data-event-id={row.event_id}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="font-medium">{row.player || 'Player not published'}</span>
                   <span className={`tabular-nums ${row.standing === null ? 'text-dim' : ''}`}>{finishText(row.standing)}</span>
@@ -244,7 +244,7 @@ export default function RecentResults({
               </article>
             ))}
             {rows.length === 0 && (
-              <div role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-center text-sm text-dim">
+              <div role="status" className="rounded-2xl border border-dashed border-line bg-panel/60 p-4 text-center text-sm text-dim">
                 No stored appearances match these filters.
               </div>
             )}
@@ -291,7 +291,7 @@ export default function RecentResults({
                 {rows.length === 0 && (
                   <tr>
                     <td colSpan={7} className="px-3 py-4">
-                      <div role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-center text-sm text-dim">
+                      <div role="status" className="rounded-2xl border border-dashed border-line bg-panel/60 p-4 text-center text-sm text-dim">
                         No stored appearances match these filters.
                       </div>
                     </td>

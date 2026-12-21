@@ -22,7 +22,7 @@ export default function LowSampleBanner({
     <div
       role="status"
       data-testid="low-sample-banner"
-      className="rounded-lg border border-warn/40 bg-warn/10 px-4 py-3 text-sm text-ink"
+      className="rounded-2xl border border-warn/40 bg-warn/10 px-3 py-2 text-sm text-ink"
     >
       {allSmall
         ? `Every archetype in this view has fewer than 100 games. Win rates and tiers are noisy; treat this as a sketch of the field.`

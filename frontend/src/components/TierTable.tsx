@@ -18,7 +18,7 @@ const col = createColumnHelper<Row>()
 
 const TIER_STYLE: Record<number, string> = {
   1: 'bg-good/15 text-good',
-  2: 'bg-accent/15 text-accent',
+  2: 'bg-under/15 text-under',
   3: 'bg-warn/15 text-warn',
   4: 'bg-bad/15 text-bad',
 }
@@ -98,7 +98,7 @@ function ColumnMenu({
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((v) => !v)}
-        className="rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent"
+        className="rounded-full border border-line bg-panel-2 px-3 py-1 font-mono text-xs font-medium text-ink transition-colors hover:border-accent"
       >
         Columns
       </button>
@@ -106,7 +106,7 @@ function ColumnMenu({
         <div
           role="menu"
           data-testid="tier-column-menu-panel"
-          className="mt-1 max-h-80 w-56 overflow-y-auto rounded-lg border border-line bg-panel p-2 shadow-xl"
+          className="mt-1 max-h-80 w-56 overflow-y-auto rounded-2xl border border-line bg-panel p-2 shadow-xl"
         >
           {TIER_COLUMN_OPTIONS.map((option) => (
             <label
@@ -120,7 +120,7 @@ function ColumnMenu({
                 checked={visible.has(option.id)}
                 disabled={option.locked}
                 onChange={(e) => onToggle(option.id, e.target.checked)}
-                className="accent-[#6ea8ff]"
+                className="accent-accent"
               />
               {option.label}
             </label>
@@ -187,7 +187,7 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
         header: 'Tier',
         sortDescFirst: false,
         cell: (c) => (
-          <span className={`inline-block rounded px-2 py-0.5 text-xs font-semibold ${TIER_STYLE[c.getValue()]}`}>
+          <span className={`inline-block rounded-full px-2 py-0.5 font-mono text-xs font-semibold ${TIER_STYLE[c.getValue()]}`}>
             T{c.getValue()}
           </span>
         ),
@@ -303,7 +303,7 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
                 {hg.headers.map((h) => {
                   const dir = h.column.getIsSorted()
                   return (
-                    <th key={h.id} className="px-3 py-2 font-medium" aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none'}>
+                    <th key={h.id} className="px-3 py-1.5 font-medium" aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none'}>
                       <button type="button" onClick={h.column.getToggleSortingHandler()} className="inline-flex items-center gap-1 uppercase tracking-wider hover:text-ink">
                         {flexRender(h.column.columnDef.header, h.getContext())}
                         <span aria-hidden className="w-3 text-accent">{dir === 'asc' ? '▲' : dir === 'desc' ? '▼' : ''}</span>
@@ -318,7 +318,7 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
             {table.getRowModel().rows.map((r) => (
               <tr key={r.id} className="border-b border-line/60 hover:bg-panel-2/60">
                 {r.getVisibleCells().map((c) => (
-                  <td key={c.id} className={`px-2 py-2 tabular-nums sm:px-3 ${c.column.id === 'name' ? '' : 'whitespace-nowrap'}`}>
+                  <td key={c.id} className={`px-2 py-1.5 tabular-nums sm:px-3 ${c.column.id === 'name' ? '' : 'whitespace-nowrap'}`}>
                     {flexRender(c.column.columnDef.cell, c.getContext())}
                   </td>
                 ))}

@@ -63,7 +63,7 @@ export default function EventMatchupFlags({
         <div
           role="status"
           data-testid="event-flag-empty"
-          className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim"
+          className="rounded-2xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim"
         >
           No event in this window stored pairings and at least {EVENT_FLAG_MIN_N} matches for this deck, with a higher
           share of its best or worst matchups than those decks held in that event&apos;s field.
@@ -77,7 +77,7 @@ export default function EventMatchupFlags({
             const hasStoredStanding = row.decks.some((deck) => deck.standing !== null)
             const groups = row.flags.map((flag) => flag.group)
             return (
-              <li key={row.eventId} className="rounded-lg border border-line bg-panel-2/40 px-3 py-2" data-testid={`event-flag-${row.eventId}`}>
+              <li key={row.eventId} className="rounded-2xl border border-line bg-panel-2/40 px-3 py-2" data-testid={`event-flag-${row.eventId}`}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <Link to={{ pathname: `/event/${row.eventId}`, search }} className="font-medium text-accent hover:underline">
                     {row.eventName}

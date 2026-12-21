@@ -1,17 +1,21 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-bg: #0a0e16;
-  --color-panel: #121826;
-  --color-panel-2: #182032;
-  --color-line: #263049;
-  --color-ink: #e6ebf5;
-  --color-dim: #93a0ba;
-  --color-accent: #6ea8ff;
-  --color-good: #34c38f;
-  --color-bad: #ef5b6b;
-  --color-warn: #ff8a1f;
+  --color-bg: #07080a;
+  --color-panel: #101216;
+  --color-panel-2: #171a1f;
+  --color-line: #2a3138;
+  --color-ink: #e7edf2;
+  --color-dim: #8b97a3;
+  --color-accent: #e0b14a;
+  --color-good: #3dbe7a;
+  --color-bad: #e15b64;
+  --color-warn: #e0b14a;
+  --color-under: #6ea8ff;
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius-xl: 1rem;
+  --radius-2xl: 1rem;
 }
 
 html,
@@ -24,7 +28,27 @@ body {
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: 0.875rem;
   color-scheme: dark;
+}
+
+.font-mono,
+table,
+code,
+.tabular-nums {
+  font-family: var(--font-mono);
+}
+
+table {
+  font-size: 0.8125rem;
+}
+
+table tbody tr:nth-child(even):not([data-testid='staple-detail']) {
+  background-color: rgb(23 26 31 / 0.72);
+}
+
+[data-testid='matchup-matrix'] tbody tr:nth-child(even) {
+  background-color: transparent;
 }
 
 .hatch {
@@ -39,17 +63,17 @@ body {
 
 .hatch-low {
   color: #f4f7fd;
-  text-shadow: 0 1px 1px rgb(10 14 22 / 0.85);
+  text-shadow: 0 1px 1px rgb(7 8 10 / 0.85);
 }
 
 /* Flex-slot low-sample cells keep the hatch, without fading the win rate or interval.
    background-color is the uncolored fallback; a compared cell sets its own inline color. */
 .hatch-readable {
-  background-color: rgb(24 32 50 / 0.92);
+  background-color: rgb(23 26 31 / 0.92);
   background-image: repeating-linear-gradient(
     135deg,
-    rgb(230 235 245 / 0.22) 0,
-    rgb(230 235 245 / 0.22) 2px,
+    rgb(231 237 242 / 0.22) 0,
+    rgb(231 237 242 / 0.22) 2px,
     transparent 2px,
     transparent 7px
   );
@@ -58,15 +82,15 @@ body {
 .mirror-cell {
   background-image: repeating-linear-gradient(
     45deg,
-    rgb(147 160 186 / 0.12) 0,
-    rgb(147 160 186 / 0.12) 4px,
+    rgb(139 151 163 / 0.12) 0,
+    rgb(139 151 163 / 0.12) 4px,
     transparent 4px,
     transparent 8px
   );
 }
 
 .appendix-target {
-  scroll-margin-top: 1.5rem;
+  scroll-margin-top: 1.25rem;
 }
 
 :focus-visible {

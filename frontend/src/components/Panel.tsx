@@ -29,10 +29,10 @@ export default function Panel({ id, title, subtitle, exportName, children, actio
   }
 
   return (
-    <section id={id} className={`rounded-xl border border-line bg-panel p-4${id ? ' scroll-mt-6' : ''}`}>
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+    <section id={id} className={`rounded-2xl border border-line bg-panel p-3${id ? ' scroll-mt-5' : ''}`}>
+      <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold">{title}</h2>
+          <h2 className="font-mono text-sm font-semibold uppercase tracking-wide">{title}</h2>
           {subtitle && <p className="mt-0.5 max-w-3xl text-xs text-dim">{subtitle}</p>}
         </div>
         <div className="flex items-center gap-2">
@@ -42,7 +42,7 @@ export default function Panel({ id, title, subtitle, exportName, children, actio
               type="button"
               onClick={onExport}
               disabled={busy}
-              className="whitespace-nowrap rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent disabled:opacity-50"
+              className="whitespace-nowrap rounded-full border border-line bg-panel-2 px-3 py-1 font-mono text-xs font-medium text-ink transition-colors hover:border-accent disabled:opacity-50"
             >
               {busy ? 'Exporting…' : 'Export PNG'}
             </button>
@@ -51,7 +51,7 @@ export default function Panel({ id, title, subtitle, exportName, children, actio
       </div>
       {err && <p role="alert" className="mb-2 text-xs text-bad">{err}</p>}
       <div ref={ref} className="overflow-visible bg-panel p-1">
-        {exportName && <div className="mb-2 px-1 text-sm font-semibold">{title} <span className="font-normal text-dim">· OnThePlay Pauper</span></div>}
+        {exportName && <div className="mb-2 px-1 font-mono text-sm font-semibold">{title} <span className="font-normal text-dim">· OnThePlay Pauper</span></div>}
         {children}
       </div>
     </section>

@@ -186,10 +186,10 @@ export function tierFor(ev: number | null): 1 | 2 | 3 | 4 {
 }
 
 export function cellColor(winRate: number | null): string {
-  if (winRate === null) return 'rgb(42 49 68)'
+  if (winRate === null) return 'rgb(42 49 56)'
   const t = Math.max(-1, Math.min(1, (winRate - 0.5) / 0.2))
-  const neutral = [58, 66, 86]
-  const target = t < 0 ? [214, 69, 85] : [47, 176, 124]
+  const neutral = [36, 42, 48]
+  const target = t < 0 ? [225, 91, 100] : [61, 190, 122]
   const k = Math.abs(t)
   const c = neutral.map((v, i) => Math.round(v + (target[i] - v) * k))
   return `rgb(${c[0]} ${c[1]} ${c[2]})`
@@ -210,7 +210,7 @@ export function flexImpactColor(
   const k = Math.abs(t)
   // Any nonzero gap gets a faint tint; a larger gap is stronger.
   const alpha = 0.16 + 0.56 * k
-  return t < 0 ? `rgb(239 91 107 / ${alpha.toFixed(3)})` : `rgb(52 195 143 / ${alpha.toFixed(3)})`
+  return t < 0 ? `rgb(225 91 100 / ${alpha.toFixed(3)})` : `rgb(61 190 122 / ${alpha.toFixed(3)})`
 }
 
 export async function exportPng(node: HTMLElement, filename: string) {
@@ -223,7 +223,7 @@ export async function exportPng(node: HTMLElement, filename: string) {
   let dataUrl: string
   try {
     dataUrl = await toPng(node, {
-      backgroundColor: '#0a0e16',
+      backgroundColor: '#07080a',
       pixelRatio: 2,
       cacheBust: true,
       width: Math.max(node.scrollWidth, node.clientWidth),

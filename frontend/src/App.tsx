@@ -11,8 +11,8 @@ import EventDetail from './pages/EventDetail'
 import { useFilters, usePresetData } from './state'
 
 const navCls = ({ isActive }: { isActive: boolean }) =>
-  `rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-    isActive ? 'bg-panel-2 text-ink' : 'text-dim hover:text-ink'
+  `rounded-full px-3 py-1 font-mono text-xs font-medium transition-colors ${
+    isActive ? 'bg-accent text-bg' : 'text-dim hover:text-ink'
   }`
 
 export default function App() {
@@ -23,13 +23,13 @@ export default function App() {
   useWindowShortcuts((window) => setFilter('window', window))
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-[1760px] flex-col gap-5 px-4 py-5">
-      <header data-testid="app-header" className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-baseline gap-3">
-          <h1 className="text-xl font-semibold tracking-tight">
-            On<span className="text-accent">The</span>Play
+    <div className="mx-auto flex min-h-screen max-w-[1760px] flex-col gap-3 px-3 py-3 sm:px-4">
+      <header data-testid="app-header" className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-baseline gap-2">
+          <h1 className="font-mono text-lg font-semibold tracking-tight text-accent">
+            OnThePlay
           </h1>
-          <span className="rounded bg-panel-2 px-2 py-0.5 text-xs uppercase tracking-wider text-dim">Pauper</span>
+          <span className="rounded-full border border-line px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-dim">Pauper</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <nav className="flex gap-1" aria-label="Primary">
@@ -47,13 +47,13 @@ export default function App() {
         </div>
       </header>
 
-      <div className="flex items-stretch gap-5">
-        <div id="page-appendix-desktop-slot" className="relative hidden w-64 shrink-0 lg:block" />
-        <div className="flex min-w-0 flex-1 flex-col gap-5">
+      <div className="flex items-stretch gap-3">
+        <div id="page-appendix-desktop-slot" className="relative hidden w-56 shrink-0 lg:block" />
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
           <FilterBar filters={filters} setFilter={setFilter} file={file} generatedAt={data?.generated_at} block={view?.block} />
 
           {error && (
-            <div role="alert" className="rounded-lg border border-bad/50 bg-bad/10 p-4 text-sm">
+            <div role="alert" className="rounded-2xl border border-bad/50 bg-bad/10 p-3 text-sm">
               Could not load <code>data/{file}.json</code> ({error}).
             </div>
           )}
@@ -79,7 +79,7 @@ export default function App() {
             <Route path="*" element={view && view.archetypes.length > 0 ? <div className="p-8 text-dim">Page not found.</div> : null} />
           </Routes>
 
-          <footer className="mt-auto pt-6 text-xs text-dim">
+          <footer className="mt-auto pt-4 text-xs text-dim">
             Win rates exclude draws. Intervals are 95% Wilson score. Mirrors are excluded from every aggregate.
           </footer>
         </div>

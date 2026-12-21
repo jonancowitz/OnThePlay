@@ -51,7 +51,7 @@ export default function Events({ filters, since, until }: { filters: Filters; si
 
   if (error) {
     return (
-      <div role="alert" className="rounded-lg border border-bad/50 bg-bad/10 p-4 text-sm">
+      <div role="alert" className="rounded-2xl border border-bad/50 bg-bad/10 p-3 text-sm">
         Could not load <code>data/events.json</code> ({error}).
       </div>
     )
@@ -81,7 +81,7 @@ export default function Events({ filters, since, until }: { filters: Filters; si
           <div
             role="status"
             data-testid="event-empty"
-            className="mt-3 rounded-xl border border-dashed border-line bg-panel/60 p-6 text-center"
+            className="mt-3 rounded-2xl border border-dashed border-line bg-panel/60 p-6 text-center"
           >
             <h3 className="text-base font-semibold">No events match these filters</h3>
             <p className="mx-auto mt-2 max-w-md text-sm text-dim">
@@ -92,7 +92,7 @@ export default function Events({ filters, since, until }: { filters: Filters; si
           <>
             <div className="mt-3 flex flex-col gap-2 md:hidden" data-testid="event-cards">
               {rows.map((e) => (
-                <article key={e.id} className="rounded-lg border border-line bg-panel-2/40 px-3 py-2 text-sm">
+                <article key={e.id} className="rounded-2xl border border-line bg-panel-2/40 px-3 py-2 text-sm">
                   <Link to={{ pathname: `/event/${e.id}`, search }} className="font-medium text-accent hover:underline">
                     {e.name}
                   </Link>

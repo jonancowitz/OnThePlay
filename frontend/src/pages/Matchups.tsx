@@ -29,7 +29,7 @@ export default function Matchups({ data }: { data: View }) {
         value={top === 0 || top >= data.archetypes.length ? 0 : top}
         onChange={(e) => setTop(Number(e.target.value))}
         data-testid="matrix-top"
-        className="rounded-md border border-line bg-panel-2 px-2 py-1 text-xs text-ink"
+        className="rounded-full border border-line bg-panel-2 px-2.5 py-1 font-mono text-xs text-ink"
       >
         {TOP_OPTIONS.filter((n) => n === 0 || n < data.archetypes.length).map((n) => (
           <option key={n} value={n}>
