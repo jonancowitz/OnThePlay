@@ -6,7 +6,6 @@ import {
   bestAndWorstMatchupIds,
   eventGroupFlagLabel,
   finishedAboveExpectedConversion,
-  pct,
   winRateWithCi,
 } from '../lib'
 import type { Appearance, Archetype } from '../types'
@@ -36,16 +35,9 @@ export default function EventMatchupFlags({
   const { best, worst } = bestAndWorstMatchupIds(archetype)
   const search = params.toString() ? `?${params.toString()}` : ''
   const { rows, skippedNoPairings, skippedSmall, error } = flags
-  const conversionRate = archetype.conversion_rate ?? null
-  const conversionTop8 = archetype.conversion_top8 ?? 0
-  const conversionN = archetype.conversion_n ?? 0
 
   const bestNames = best.map((id) => names[id] ?? id)
   const worstNames = worst.map((id) => names[id] ?? id)
-  const conversionFigure =
-    conversionRate === null
-      ? 'Expected conversion –'
-      : `Expected conversion ${pct(conversionRate)} · ${conversionTop8}/${conversionN} top-${CONVERSION_TOP} finishes`
 
   return (
     <Panel
@@ -53,9 +45,6 @@ export default function EventMatchupFlags({
       title="Events with over-represented best or worst matchups"
       subtitle="Events where this deck’s best or worst matchups showed up more often than those decks held in the field."
     >
-      <p className="mb-3 text-sm font-medium tabular-nums" data-testid="event-flag-conversion">
-        {conversionFigure}
-      </p>
       <ul className="mb-3 flex list-disc flex-col gap-1 pl-4 text-xs text-dim" data-testid="event-flag-rules">
         <li>
           Best and worst matchups are the same top {best.length || 0} and bottom {worst.length || 0} shown above, with n

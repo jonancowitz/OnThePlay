@@ -239,18 +239,27 @@ function LoadedArchetype({ archetype: a, data }: { archetype: Archetype; data: V
         </a>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         <Stat label="Meta share" value={pct(a.meta_share)} />
         <Stat label="Win rate" value={winRateWithCi(a)} sub={`n = ${a.n.toLocaleString()}`} />
         <Stat label="Field-weighted EV" value={pct(a.ev)} sub={`Tier ${tierFor(a.ev)}`} />
+        <div data-testid="archetype-conversion">
+          <Stat
+            label="Expected conversion"
+            value={pct(a.conversion_rate)}
+            sub={
+              a.conversion_rate === null || a.conversion_rate === undefined
+                ? undefined
+                : `${a.conversion_top8 ?? 0}/${a.conversion_n ?? 0} top-8 finishes`
+            }
+          />
+        </div>
         <Stat
           label="Bad matchups vs top 10"
           value={`${a.bad_matchups_45} under 45%`}
           sub={`${a.bad_matchups_40} under 40% · top 10 decks only`}
         />
-        <div className="col-span-2 md:col-span-1">
-          <Stat label="Matchup spread" value={`σ ${pct(a.matchup_stdev)}`} sub={a.matchup_stdev === null ? 'Too few matchups' : a.matchup_stdev > 0.1 ? 'Polarized' : 'Flat'} />
-        </div>
+        <Stat label="Matchup spread" value={`σ ${pct(a.matchup_stdev)}`} sub={a.matchup_stdev === null ? 'Too few matchups' : a.matchup_stdev > 0.1 ? 'Polarized' : 'Flat'} />
       </div>
       </div>
 
