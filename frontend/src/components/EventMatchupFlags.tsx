@@ -24,20 +24,15 @@ function recordText(row: Appearance): string {
 
 export default function EventMatchupFlags({
   archetype,
-  names,
   flags,
 }: {
   archetype: Archetype
-  names: Record<string, string>
   flags: EventMatchupFlagState
 }) {
   const [params] = useSearchParams()
   const { best, worst } = bestAndWorstMatchupIds(archetype)
   const search = params.toString() ? `?${params.toString()}` : ''
   const { rows, skippedNoPairings, skippedSmall, error } = flags
-
-  const bestNames = best.map((id) => names[id] ?? id)
-  const worstNames = worst.map((id) => names[id] ?? id)
 
   return (
     <Panel
@@ -55,20 +50,9 @@ export default function EventMatchupFlags({
           the event stored pairings.
         </li>
         <li>
-          The 95% Wilson lower bound for the share of those games against the group must sit above that group&apos;s
-          share of classified decks at the event.
-        </li>
-        <li>Games and opponents come only from matchups the event stored. List-only events are left out.</li>
-        <li>The event win rate is a data point, not a claim that the deck played better.</li>
-        <li>
           Under each flagged event, a list is linked only when its stored standing is top {CONVERSION_TOP} or better.
         </li>
-        <li>Missing standings are left out. Finishes are never inferred.</li>
       </ul>
-      <p className="mb-3 text-xs text-dim" data-testid="event-flag-groups">
-        Best: {bestNames.length ? bestNames.join(', ') : 'none with enough games'}. Worst:{' '}
-        {worstNames.length ? worstNames.join(', ') : 'none with enough games'}.
-      </p>
       {error && (
         <p role="alert" className="text-sm text-bad" data-testid="event-flag-error">
           Could not load stored event matchups ({error}).

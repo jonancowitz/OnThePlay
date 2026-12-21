@@ -276,7 +276,7 @@ function LoadedArchetype({ archetype: a, data }: { archetype: Archetype; data: V
         </Panel>
       </div>
 
-      <EventMatchupFlags archetype={a} names={names} flags={eventFlags} />
+      <EventMatchupFlags archetype={a} flags={eventFlags} />
 
       <Panel id="section-representative-75" title="Representative 75" subtitle={<Provenance list={a.representative_list} />}>
         <DeckList main={a.representative_list.mainboard} side={a.representative_list.sideboard} />
