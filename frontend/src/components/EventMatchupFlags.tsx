@@ -42,24 +42,40 @@ export default function EventMatchupFlags({
 
   const bestNames = best.map((id) => names[id] ?? id)
   const worstNames = worst.map((id) => names[id] ?? id)
-  const subtitle = (
-    <>
-      Best and worst matchups are the same top {best.length || 0} and bottom {worst.length || 0} shown above, using
-      this window&apos;s matchups with n at least {EVENT_FLAG_MIN_N}. An event is flagged only when that deck played at
-      least {EVENT_FLAG_MIN_N} stored non-mirror games there, the event stored pairings, and the 95% Wilson lower bound
-      for the share of those games against the best or worst group is above that group&apos;s share of classified decks
-      at the event. Games and opponents come only from matchups the event stored. List-only events are left out. The
-      event win rate is a data point, not a claim that the deck played better. Under each flagged event, a list of this
-      deck is linked only when its stored standing is top {CONVERSION_TOP} or better
-      {conversionRate === null
-        ? ', above this deck\'s expected conversion.'
-        : `, above this deck's expected conversion rate of ${pct(conversionRate)} (${conversionTop8}/${conversionN} top-${CONVERSION_TOP} finishes).`}{' '}
-      Missing standings are left out; finishes are never inferred.
-    </>
-  )
+  const conversionFigure =
+    conversionRate === null
+      ? 'Expected conversion –'
+      : `Expected conversion ${pct(conversionRate)} · ${conversionTop8}/${conversionN} top-${CONVERSION_TOP} finishes`
 
   return (
-    <Panel id="section-event-flags" title="Events with over-represented best or worst matchups" subtitle={subtitle}>
+    <Panel
+      id="section-event-flags"
+      title="Events with over-represented best or worst matchups"
+      subtitle="Events where this deck’s best or worst matchups showed up more often than those decks held in the field."
+    >
+      <p className="mb-3 text-sm font-medium tabular-nums" data-testid="event-flag-conversion">
+        {conversionFigure}
+      </p>
+      <ul className="mb-3 flex list-disc flex-col gap-1 pl-4 text-xs text-dim" data-testid="event-flag-rules">
+        <li>
+          Best and worst matchups are the same top {best.length || 0} and bottom {worst.length || 0} shown above, with n
+          at least {EVENT_FLAG_MIN_N}.
+        </li>
+        <li>
+          An event is flagged only when this deck played at least {EVENT_FLAG_MIN_N} stored non-mirror games there and
+          the event stored pairings.
+        </li>
+        <li>
+          The 95% Wilson lower bound for the share of those games against the group must sit above that group&apos;s
+          share of classified decks at the event.
+        </li>
+        <li>Games and opponents come only from matchups the event stored. List-only events are left out.</li>
+        <li>The event win rate is a data point, not a claim that the deck played better.</li>
+        <li>
+          Under each flagged event, a list is linked only when its stored standing is top {CONVERSION_TOP} or better.
+        </li>
+        <li>Missing standings are left out. Finishes are never inferred.</li>
+      </ul>
       <p className="mb-3 text-xs text-dim" data-testid="event-flag-groups">
         Best: {bestNames.length ? bestNames.join(', ') : 'none with enough games'}. Worst:{' '}
         {worstNames.length ? worstNames.join(', ') : 'none with enough games'}.
