@@ -15,9 +15,9 @@ import type { Archetype, CopyStat, RepresentativeList, View } from '../types'
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-lg border border-line bg-panel-2/50 px-4 py-3">
-      <div className="text-[11px] uppercase tracking-wider text-dim">{label}</div>
-      <div className="mt-0.5 text-lg font-semibold tabular-nums">{value}</div>
+    <div className="rounded-2xl border border-line bg-panel-2/50 px-3 py-2">
+      <div className="font-mono text-[10px] uppercase tracking-wider text-dim">{label}</div>
+      <div className="mt-0.5 font-mono text-base font-semibold tabular-nums">{value}</div>
       {sub && <div className="text-xs text-dim">{sub}</div>}
     </div>
   )
@@ -31,7 +31,7 @@ function FlexCell({ s, deckWinRate }: { s?: CopyStat; deckWinRate: number | null
   return (
     <td className="px-3 py-1.5" data-kind={low ? 'low' : 'ok'} data-vs-deck={vsDeck}>
       <div
-        className={`rounded-md px-2 py-1 ${low ? 'hatch-readable' : ''}`}
+        className={`rounded-lg px-2 py-1 ${low ? 'hatch-readable' : ''}`}
         style={color ? { backgroundColor: color } : undefined}
         title={low ? `Low sample (n < ${MIN_N})` : undefined}
       >
@@ -114,7 +114,7 @@ function FlexTable({
             {slots.length === 0 && (
               <tr>
                 <td colSpan={columns.length + 1} className="px-3 py-4">
-                  <div role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-center text-sm text-dim">
+                  <div role="status" className="rounded-2xl border border-dashed border-line bg-panel/60 p-4 text-center text-sm text-dim">
                     No flex slots for this board.
                   </div>
                 </td>
@@ -163,14 +163,14 @@ export default function ArchetypeDetail({ data }: { data: View }) {
 
   if (!a) {
     return (
-      <div role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-10 text-center">
+      <div role="status" className="rounded-2xl border border-dashed border-line bg-panel/60 p-10 text-center">
         <h2 className="text-base font-semibold">No archetype “{id}” in this dataset</h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-dim">
           This deck is not in the current time window, event size, or source. Try another filter, or go back to the overview.
         </p>
         <Link
           to={{ pathname: '/', search }}
-          className="mt-4 inline-block rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink hover:border-accent"
+          className="mt-4 inline-block rounded-full border border-line bg-panel-2 px-3 py-1 font-mono text-xs font-medium text-ink hover:border-accent"
         >
           Back to overview
         </Link>
@@ -212,15 +212,15 @@ function LoadedArchetype({ archetype: a, data }: { archetype: Archetype; data: V
         { id: 'section-recent-results', label: 'Recent results' },
       ]}
     >
-    <div className="flex flex-col gap-5">
-      <div id="section-summary" className="appendix-target flex flex-col gap-5">
+    <div className="flex flex-col gap-3">
+      <div id="section-summary" className="appendix-target flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Link to={{ pathname: '/', search }} className="text-xs text-dim hover:text-ink">
             ← Overview
           </Link>
-          <h2 className="mt-1 text-2xl font-semibold tracking-tight" data-testid="archetype-title">
-            {a.name} <span className="ml-1 rounded bg-panel-2 px-2 py-0.5 align-middle text-xs font-normal text-dim">{a.color_identity}</span>
+          <h2 className="mt-1 font-mono text-2xl font-semibold tracking-tight" data-testid="archetype-title">
+            {a.name} <span className="ml-1 rounded-full border border-line px-2 py-0.5 align-middle font-mono text-xs font-normal text-dim">{a.color_identity}</span>
           </h2>
           {a.rule_name && (
             <p className="mt-0.5 text-xs text-dim" data-testid="rule-name">
@@ -233,7 +233,7 @@ function LoadedArchetype({ archetype: a, data }: { archetype: Archetype; data: V
           target="_blank"
           rel="noopener noreferrer"
           data-testid="buy-button"
-          className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-bg transition-opacity hover:opacity-90"
+          className="rounded-full bg-accent px-4 py-1.5 font-mono text-sm font-semibold text-bg transition-opacity hover:opacity-90"
         >
           Buy this 75
         </a>
@@ -263,7 +263,7 @@ function LoadedArchetype({ archetype: a, data }: { archetype: Archetype; data: V
       </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-2">
         <Panel id="section-best-matchups" title="Best matchups" subtitle={`Top ${best.length} by win rate. Matchups with n < ${MIN_N} are left out (${ignored} hidden).`}>
           <MatchupBars rows={best} tone="good" testId="best-bars" />
         </Panel>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts'
 import { pct, record, winRateWithCi } from '../lib'
+import { THEME } from '../theme'
 import type { Record3 } from '../types'
 
 export interface BarRow extends Record3 {
@@ -14,7 +15,7 @@ function Body({ active, payload }: TooltipContentProps) {
   if (!active || !payload?.length) return null
   const r = payload[0].payload as BarRow
   return (
-    <div className="rounded-lg border border-line bg-bg/95 px-3 py-2 text-xs shadow-xl">
+    <div className="rounded-2xl border border-line bg-bg/95 px-3 py-2 text-xs shadow-xl">
       <div className="mb-1 text-sm font-semibold">vs {r.name}</div>
       <div>{winRateWithCi(r)}</div>
       <div>W-L-D {record(r)} (n = {r.n})</div>
@@ -50,7 +51,7 @@ function AxisTick({
   const max = Math.max(10, Math.floor((width - 8) / 6.4))
   const text = label.length > max ? `${label.slice(0, max - 1)}…` : label
   return (
-    <text x={x} y={y} dy={4} textAnchor="end" fill="#93a0ba" fontSize={11}>
+    <text x={x} y={y} dy={4} textAnchor="end" fill={THEME.dim} fontSize={11} fontFamily="JetBrains Mono, ui-monospace, monospace">
       {text}
       <title>{label}</title>
     </text>
@@ -58,12 +59,12 @@ function AxisTick({
 }
 
 export default function MatchupBars({ rows, tone, testId }: { rows: BarRow[]; tone: 'good' | 'bad'; testId: string }) {
-  const color = tone === 'good' ? '#34c38f' : '#ef5b6b'
+  const color = tone === 'good' ? THEME.good : THEME.bad
   const narrow = useNarrowChart()
   const axisWidth = narrow ? 124 : 168
   if (!rows.length) {
     return (
-      <div className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim" data-testid={testId}>
+      <div className="rounded-2xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim" data-testid={testId}>
         Not enough matchups with n ≥ 15 to draw this chart.
       </div>
     )
@@ -72,20 +73,20 @@ export default function MatchupBars({ rows, tone, testId }: { rows: BarRow[]; to
     <div className="overflow-visible" style={{ height: 40 * rows.length + 36 }} data-testid={testId}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={rows} layout="vertical" margin={{ top: 4, right: 40, bottom: 4, left: 8 }}>
-          <CartesianGrid stroke="#263049" strokeDasharray="3 3" horizontal={false} />
-          <XAxis type="number" domain={[0, 100]} tickFormatter={(v: number) => `${v}%`} stroke="#93a0ba" fontSize={11} />
+          <CartesianGrid stroke={THEME.line} strokeDasharray="3 3" horizontal={false} />
+          <XAxis type="number" domain={[0, 100]} tickFormatter={(v: number) => `${v}%`} stroke={THEME.dim} fontSize={11} />
           <YAxis
             type="category"
             dataKey="name"
             width={axisWidth}
-            stroke="#93a0ba"
+            stroke={THEME.dim}
             fontSize={11}
             tickLine={false}
             tick={(props) => <AxisTick x={props.x} y={props.y} payload={props.payload} width={axisWidth} />}
           />
-          <ReferenceLine x={50} stroke="#93a0ba" strokeDasharray="4 4" />
+          <ReferenceLine x={50} stroke={THEME.accent} strokeDasharray="4 4" />
           <Tooltip content={Body} cursor={{ fill: 'rgb(255 255 255 / 0.04)' }} isAnimationActive={false} />
-          <Bar dataKey="value" isAnimationActive={false} radius={[0, 4, 4, 0]} label={{ position: 'right', fill: '#e6ebf5', fontSize: 11, formatter: (v: unknown) => `${Number(v).toFixed(1)}%` }}>
+          <Bar dataKey="value" isAnimationActive={false} radius={[0, 8, 8, 0]} label={{ position: 'right', fill: THEME.ink, fontSize: 11, formatter: (v: unknown) => `${Number(v).toFixed(1)}%` }}>
             {rows.map((r) => (
               <Cell key={r.id} fill={color} />
             ))}

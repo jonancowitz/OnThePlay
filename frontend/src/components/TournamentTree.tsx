@@ -43,7 +43,7 @@ export default function TournamentTree({
                   return (
                     <article
                       key={`${match.round}-${match.playerA}-${match.playerB}`}
-                      className="rounded-lg border border-line bg-panel-2/50"
+                      className="rounded-2xl border border-line bg-panel-2/50"
                       data-testid="tree-match"
                     >
                       {[a, b].map((side) => (
@@ -68,7 +68,7 @@ export default function TournamentTree({
           <div className="flex w-40 flex-col">
             <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-dim">Champion</p>
             <div className="flex flex-1 items-center">
-              <article className="w-full rounded-lg border border-good/40 bg-good/10 px-3 py-2" data-testid="tree-champion">
+              <article className="w-full rounded-2xl border border-good/40 bg-good/10 px-3 py-2" data-testid="tree-champion">
                 <p className="text-sm font-semibold leading-snug">
                   {byName.get(tree.rounds[tree.rounds.length - 1].matches[0].winner)?.archetype ??
                     tree.rounds[tree.rounds.length - 1].matches[0].winner}

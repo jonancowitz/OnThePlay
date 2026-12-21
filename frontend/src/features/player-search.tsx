@@ -21,7 +21,7 @@ export default function PlayerSearch({ query, onChange }: { query: string; onCha
         onChange={(e) => onChange(e.target.value)}
         placeholder="Player or deck"
         data-testid="player-search"
-        className="w-full rounded-lg border border-line bg-panel-2 px-3 py-1.5 text-sm text-ink placeholder:text-dim/70 sm:w-44"
+        className="w-full rounded-full border border-line bg-panel-2 px-3 py-1.5 text-sm text-ink placeholder:text-dim/70 sm:w-44"
       />
     </label>
   )

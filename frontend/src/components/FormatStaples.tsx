@@ -64,7 +64,7 @@ export default function FormatStaples({
 
   if (!census) {
     return (
-      <div role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim" data-testid="staples-missing">
+      <div role="status" className="rounded-2xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim" data-testid="staples-missing">
         This window file does not include a card census yet.
       </div>
     )
@@ -72,7 +72,7 @@ export default function FormatStaples({
 
   if (rows.length === 0) {
     return (
-      <div role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim" data-testid="staples-empty">
+      <div role="status" className="rounded-2xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim" data-testid="staples-empty">
         No card is in at least {pct(STAPLE_RATE, 0)} of lists
         {priorKnown ? ' in both this window and the prior window' : ''}.
       </div>

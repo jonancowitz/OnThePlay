@@ -61,7 +61,7 @@ export default function SideboardAgainst({
     return (
       <div
         role="status"
-        className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim"
+        className="rounded-2xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim"
         data-testid="sideboard-against-missing"
       >
         This window file does not include opponent sideboard results.
@@ -73,7 +73,7 @@ export default function SideboardAgainst({
     return (
       <div
         role="status"
-        className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim"
+        className="rounded-2xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim"
         data-testid="sideboard-against-empty"
       >
         No opponent sideboard card has n ≥ {MIN_N} paired matches both with and without the card
@@ -88,7 +88,7 @@ export default function SideboardAgainst({
   }
 
   return (
-    <div className="relative flex flex-col gap-5" data-testid="sideboard-against">
+    <div className="relative flex flex-col gap-3" data-testid="sideboard-against">
       <p className="text-xs text-dim">
         Ranked inside each color by lift: opponent win rate with that registered sideboard card, minus
         the same opponent deck&apos;s win rate without it. Both sides need n ≥ {MIN_N}{' '}

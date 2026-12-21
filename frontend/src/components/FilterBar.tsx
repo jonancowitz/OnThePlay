@@ -22,15 +22,15 @@ function Segmented<T extends string>({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-[11px] font-medium uppercase tracking-wider text-dim">{label}</span>
-      <div role="group" aria-label={label} className="inline-flex rounded-lg border border-line bg-panel p-0.5">
+      <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-dim">{label}</span>
+      <div role="group" aria-label={label} className="inline-flex rounded-full border border-line bg-panel p-0.5">
         {options.map((o) => (
           <button
             key={o.value}
             type="button"
             aria-pressed={value === o.value}
             onClick={() => onChange(o.value)}
-            className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
+            className={`rounded-full px-2.5 py-1 font-mono text-xs transition-colors ${
               value === o.value ? 'bg-accent text-bg font-semibold' : 'text-dim hover:text-ink'
             }`}
           >
@@ -45,8 +45,8 @@ function Segmented<T extends string>({
 export default function FilterBar({ filters, setFilter, file, generatedAt, block }: Props) {
   const minPlayers = minPlayersOf(filters.size)
   return (
-    <section aria-label="Filters" className="rounded-xl border border-line bg-panel/60 p-3">
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+    <section aria-label="Filters" className="rounded-2xl border border-line bg-panel/60 p-2.5">
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
         <Segmented<TimeWindow>
           label="Time window"
           value={filters.window}
@@ -77,7 +77,7 @@ export default function FilterBar({ filters, setFilter, file, generatedAt, block
             { value: 'paper', label: 'Paper' },
           ]}
         />
-        <div className="ml-auto text-right text-xs text-dim">
+        <div className="ml-auto text-right font-mono text-[11px] text-dim">
           <div data-testid="dataset-label">
             Dataset: <code className="text-ink">{file}.json</code>
             {minPlayers && <span className="text-ink"> · {minPlayers}+ players</span>}

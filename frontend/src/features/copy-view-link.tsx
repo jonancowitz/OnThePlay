@@ -23,7 +23,7 @@ export default function CopyViewLink() {
       type="button"
       data-testid="copy-view-link"
       onClick={onCopy}
-      className="rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent"
+      className="rounded-full border border-line bg-panel-2 px-3 py-1 font-mono text-xs font-medium text-ink transition-colors hover:border-accent"
     >
       {copied ? 'Link copied' : 'Copy link'}
     </button>

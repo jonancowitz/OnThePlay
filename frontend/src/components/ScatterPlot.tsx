@@ -16,14 +16,15 @@ import {
   type TooltipContentProps,
 } from 'recharts'
 import { hasRate, pct, winRateWithCi } from '../lib'
+import { THEME } from '../theme'
 import type { Archetype } from '../types'
 
 type Quadrant = 'tier1' | 'under' | 'over' | 'fringe'
 const QUAD_COLOR: Record<Quadrant, string> = {
-  tier1: '#34c38f',
-  under: '#6ea8ff',
-  over: '#ef5b6b',
-  fringe: '#93a0ba',
+  tier1: THEME.good,
+  under: THEME.under,
+  over: THEME.bad,
+  fringe: THEME.dim,
 }
 
 interface Point {
@@ -55,7 +56,7 @@ function TooltipBody({ active, payload }: TooltipContentProps) {
   if (!active || !payload?.length) return null
   const p = payload[0].payload as Point
   return (
-    <div className="rounded-lg border border-line bg-bg/95 px-3 py-2 text-xs shadow-xl">
+    <div className="rounded-2xl border border-line bg-bg/95 px-3 py-2 text-xs shadow-xl">
       <div className="mb-1 text-sm font-semibold">{p.name}</div>
       <div>Meta share: {pct(p.src.meta_share)}</div>
       <div>Win rate: {winRateWithCi(p.src)}</div>
@@ -65,7 +66,7 @@ function TooltipBody({ active, payload }: TooltipContentProps) {
   )
 }
 
-const HOVER_COLOR = '#ff8a1f'
+const HOVER_COLOR = THEME.accent
 const Y_PAD = 2
 
 type DotProps = { cx?: number; cy?: number; fill?: string; payload?: Point }
@@ -74,13 +75,13 @@ function Dot({ cx = 0, cy = 0, fill, payload }: DotProps) {
   return (
     <g data-point-id={payload?.id}>
       <circle cx={cx} cy={cy} r={11} fill="transparent" />
-      <circle cx={cx} cy={cy} r={4.5} fill={fill} />
+      <rect className="scatter-mark" x={cx - 4} y={cy - 4} width={8} height={8} fill={fill} />
     </g>
   )
 }
 
 function HoverDot({ cx = 0, cy = 0 }: DotProps) {
-  return <circle cx={cx} cy={cy} r={7} fill={HOVER_COLOR} stroke="#fff" strokeWidth={1.5} style={{ pointerEvents: 'none' }} />
+  return <rect x={cx - 6} y={cy - 6} width={12} height={12} fill={HOVER_COLOR} stroke="#fff" strokeWidth={1.5} style={{ pointerEvents: 'none' }} />
 }
 
 function overlaps(a: Box, b: Box, pad = 2) {
@@ -240,9 +241,9 @@ function layoutLabels(svg: SVGSVGElement, points: Point[], fontSize: number): Re
   }
   for (const mark of svg.querySelectorAll('[data-point-id]')) {
     const id = mark.getAttribute('data-point-id')
-    const circle = mark.querySelector('circle:last-child')
-    if (!id || !circle) continue
-    const box = screenBox(circle, origin)
+    const markEl = mark.querySelector('.scatter-mark')
+    if (!id || !markEl) continue
+    const box = screenBox(markEl, origin)
     centers.set(id, { cx: (box.l + box.r) / 2, cy: (box.t + box.b) / 2 })
     obstacles.push({ l: box.l - 2, t: box.t - 2, r: box.r + 2, b: box.b + 2 })
   }
@@ -363,9 +364,9 @@ function layoutExtraLabels(svg: SVGSVGElement, points: Point[], fontSize: number
   }
   for (const mark of svg.querySelectorAll('[data-point-id]')) {
     const id = mark.getAttribute('data-point-id')
-    const circle = mark.querySelector('circle:last-child')
-    if (!id || !circle) continue
-    const box = screenBox(circle, origin)
+    const markEl = mark.querySelector('.scatter-mark')
+    if (!id || !markEl) continue
+    const box = screenBox(markEl, origin)
     centers.set(id, { cx: (box.l + box.r) / 2, cy: (box.t + box.b) / 2 })
     obstacles.push({ l: box.l - 2, t: box.t - 2, r: box.r + 2, b: box.b + 2 })
   }
@@ -605,13 +606,13 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
   return (
     <div className="w-full" data-testid="scatter-chart">
       <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-dim" data-testid="scatter-legend">
-        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-good" />Above-average share, 50%+ wins</span>
-        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-accent" />Underplayed and strong</span>
-        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-bad" />Overplayed</span>
-        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-dim" />Fringe</span>
+        <span><span className="mr-1 inline-block h-2 w-2 bg-good" />Above-average share, 50%+ wins</span>
+        <span><span className="mr-1 inline-block h-2 w-2 bg-under" />Underplayed and strong</span>
+        <span><span className="mr-1 inline-block h-2 w-2 bg-bad" />Overplayed</span>
+        <span><span className="mr-1 inline-block h-2 w-2 bg-dim" />Fringe</span>
       </div>
       <div
-        className="mb-3 flex flex-col gap-2 rounded-lg border border-line bg-panel-2/40 px-3 py-2 sm:flex-row sm:flex-wrap sm:items-center"
+        className="mb-3 flex flex-col gap-2 rounded-2xl border border-line bg-panel-2/40 px-3 py-2 sm:flex-row sm:flex-wrap sm:items-center"
         data-testid="scatter-zoom"
       >
         <div className="flex items-center justify-between gap-2 sm:justify-start">
@@ -625,7 +626,7 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
               setYMinUser(fitted.yMin)
               setYMaxUser(fitted.yMax)
             }}
-            className={`rounded-md border px-2.5 py-1.5 text-xs ${
+            className={`rounded-full border px-2.5 py-1 font-mono text-xs ${
               autoZoom ? 'border-accent bg-accent text-bg font-semibold' : 'border-line bg-panel text-dim hover:text-ink'
             }`}
           >
@@ -643,7 +644,7 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
             data-testid="scatter-ymin"
             aria-label="Win-rate axis minimum"
             onChange={(e) => setManualMin(Number(e.target.value))}
-            className="h-8 w-full min-w-[8rem] accent-[#6ea8ff]"
+            className="h-8 w-full min-w-[8rem] accent-accent"
           />
           <span className="w-10 shrink-0 tabular-nums text-ink">{yMin}%</span>
         </label>
@@ -658,29 +659,29 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
             data-testid="scatter-ymax"
             aria-label="Win-rate axis maximum"
             onChange={(e) => setManualMax(Number(e.target.value))}
-            className="h-8 w-full min-w-[8rem] accent-[#6ea8ff]"
+            className="h-8 w-full min-w-[8rem] accent-accent"
           />
           <span className="w-10 shrink-0 tabular-nums text-ink">{yMax}%</span>
         </label>
       </div>
-      <div ref={wrapRef} className="h-[max(540px,calc(100vh-330px))] w-full">
+      <div ref={wrapRef} className="h-[max(540px,calc(100vh-330px))] w-full overflow-hidden rounded-2xl border border-line">
       <ResponsiveContainer width="100%" height="100%">
         <ScatterChart margin={{ top: 12, right: 24, bottom: 28, left: 8 }}>
-          <CartesianGrid stroke="#263049" strokeDasharray="3 3" />
-          <ReferenceArea x1={xMid} x2={xMax} y1={50} y2={yMax} fill="#34c38f" fillOpacity={0.05} ifOverflow="hidden" label={size.width < 640 ? undefined : { ...quadLabel('Popular / Winning', '#34c38f'), position: 'insideTopRight' }} />
-          <ReferenceArea x1={0} x2={xMid} y1={50} y2={yMax} fill="#6ea8ff" fillOpacity={0.05} ifOverflow="hidden" label={size.width < 640 ? undefined : { ...quadLabel('Underplayed / Strong', '#6ea8ff'), position: 'insideTopLeft' }} />
-          <ReferenceArea x1={xMid} x2={xMax} y1={yMin} y2={50} fill="#ef5b6b" fillOpacity={0.05} ifOverflow="hidden" label={size.width < 640 ? undefined : { ...quadLabel('Overplayed', '#ef5b6b'), position: 'insideBottomRight' }} />
-          <ReferenceArea x1={0} x2={xMid} y1={yMin} y2={50} fill="#93a0ba" fillOpacity={0.04} ifOverflow="hidden" label={size.width < 640 ? undefined : { ...quadLabel('Fringe', '#93a0ba'), position: 'insideBottomLeft' }} />
-          <ReferenceLine y={50} stroke="#93a0ba" strokeDasharray="4 4" />
-          <ReferenceLine x={xMid} stroke="#93a0ba" strokeDasharray="4 4" />
+          <CartesianGrid stroke={THEME.line} strokeDasharray="3 3" />
+          <ReferenceArea x1={xMid} x2={xMax} y1={50} y2={yMax} fill={THEME.good} fillOpacity={0.05} ifOverflow="hidden" label={size.width < 640 ? undefined : { ...quadLabel('Popular / Winning', THEME.good), position: 'insideTopRight' }} />
+          <ReferenceArea x1={0} x2={xMid} y1={50} y2={yMax} fill={THEME.under} fillOpacity={0.05} ifOverflow="hidden" label={size.width < 640 ? undefined : { ...quadLabel('Underplayed / Strong', THEME.under), position: 'insideTopLeft' }} />
+          <ReferenceArea x1={xMid} x2={xMax} y1={yMin} y2={50} fill={THEME.bad} fillOpacity={0.05} ifOverflow="hidden" label={size.width < 640 ? undefined : { ...quadLabel('Overplayed', THEME.bad), position: 'insideBottomRight' }} />
+          <ReferenceArea x1={0} x2={xMid} y1={yMin} y2={50} fill={THEME.dim} fillOpacity={0.04} ifOverflow="hidden" label={size.width < 640 ? undefined : { ...quadLabel('Fringe', THEME.dim), position: 'insideBottomLeft' }} />
+          <ReferenceLine y={50} stroke={THEME.accent} strokeDasharray="4 4" />
+          <ReferenceLine x={xMid} stroke={THEME.dim} strokeDasharray="4 4" />
           <XAxis
             type="number"
             dataKey="x"
             name="Meta share"
             domain={[0, xMax]}
             tickFormatter={(v: number) => `${v}%`}
-            stroke="#93a0ba"
-            label={{ value: 'Meta share', position: 'insideBottom', offset: -14, fill: '#93a0ba', fontSize: 12 }}
+            stroke={THEME.dim}
+            label={{ value: 'Meta share', position: 'insideBottom', offset: -14, fill: THEME.dim, fontSize: 12 }}
           />
           <YAxis
             type="number"
@@ -690,10 +691,10 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
             ticks={yTicks}
             allowDataOverflow
             tickFormatter={(v: number) => `${v}%`}
-            stroke="#93a0ba"
-            label={{ value: 'Win rate (95% CI)', angle: -90, position: 'insideLeft', offset: 12, fill: '#93a0ba', fontSize: 12, style: { textAnchor: 'middle' } }}
+            stroke={THEME.dim}
+            label={{ value: 'Win rate (95% CI)', angle: -90, position: 'insideLeft', offset: 12, fill: THEME.dim, fontSize: 12, style: { textAnchor: 'middle' } }}
           />
-          <Tooltip content={TooltipBody} cursor={{ strokeDasharray: '3 3', stroke: '#93a0ba' }} isAnimationActive={false} />
+          <Tooltip content={TooltipBody} cursor={{ strokeDasharray: '3 3', stroke: THEME.dim }} isAnimationActive={false} />
           <Scatter
             data={points}
             isAnimationActive={false}
@@ -713,7 +714,7 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
             {points.map((p) => (
               <Cell key={p.id} fill={QUAD_COLOR[p.quad]} />
             ))}
-            <ErrorBar dataKey="err" direction="y" stroke="#cbd5e8" strokeWidth={1.5} width={6} isAnimationActive={false} />
+            <ErrorBar dataKey="err" direction="y" stroke={THEME.stem} strokeWidth={1.5} width={6} isAnimationActive={false} />
             <LabelList
               dataKey="id"
               content={(props) => {
@@ -737,7 +738,7 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
                       y1={startY}
                       x2={anchorX}
                       y2={anchorY}
-                      stroke="#c5d0e4"
+                      stroke={THEME.stem}
                       strokeWidth={1.15}
                       opacity={0.9}
                       pointerEvents="none"
@@ -748,9 +749,9 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
                       x={labelX}
                       y={labelY}
                       textAnchor={place.left ? 'end' : 'start'}
-                      fill="#e6ebf5"
+                      fill={THEME.ink}
                       fontSize={fontSize}
-                      stroke="#0a0e16"
+                      stroke={THEME.bg}
                       strokeWidth={3}
                       paintOrder="stroke"
                       data-testid="scatter-label"

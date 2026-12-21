@@ -19,7 +19,7 @@ function withImages(cards: CardEntry[], images: Record<string, string>): CardEnt
 function PlayerList({ player, images, open, onToggle }: { player: EventPlayer; images: Record<string, string>; open: boolean; onToggle: () => void }) {
   const place = player.standing !== null ? `#${player.standing}` : null
   return (
-    <article className="rounded-lg border border-line bg-panel-2/40" data-testid="event-player">
+    <article className="rounded-2xl border border-line bg-panel-2/40" data-testid="event-player">
       <button type="button" onClick={onToggle} aria-expanded={open} className="w-full px-4 py-3 text-left">
         {place && <span className="mb-0.5 block text-[11px] tabular-nums text-dim">{place}</span>}
         <span className="flex items-start justify-between gap-3">
@@ -118,12 +118,12 @@ export default function EventDetail() {
 
   if (error) {
     return (
-      <div role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-10 text-center">
+      <div role="status" className="rounded-2xl border border-dashed border-line bg-panel/60 p-10 text-center">
         <h2 className="text-base font-semibold">Could not load this event</h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-dim">{error}.</p>
         <Link
           to={{ pathname: '/events', search }}
-          className="mt-4 inline-block rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink hover:border-accent"
+          className="mt-4 inline-block rounded-full border border-line bg-panel-2 px-3 py-1 font-mono text-xs font-medium text-ink hover:border-accent"
         >
           Back to tournaments
         </Link>
@@ -142,12 +142,12 @@ export default function EventDetail() {
 
   return (
     <PageAppendix sections={sections}>
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3">
       <div id="section-event" className="appendix-target">
         <Link to={{ pathname: '/events', search }} className="text-xs text-dim hover:text-ink">
           ← Tournaments
         </Link>
-        <h2 className="mt-1 text-2xl font-semibold tracking-tight" data-testid="event-title">
+        <h2 className="mt-1 font-mono text-2xl font-semibold tracking-tight" data-testid="event-title">
           {event.name}
         </h2>
         <p className="mt-1 text-sm text-dim" data-testid="event-meta">
@@ -172,7 +172,7 @@ export default function EventDetail() {
             <PlayerSearch query={playerQuery} onChange={setPlayerQuery} />
             <button
               type="button"
-              className="rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink hover:border-accent"
+              className="rounded-full border border-line bg-panel-2 px-3 py-1 font-mono text-xs font-medium text-ink hover:border-accent"
               onClick={() => {
                 if (expandAll) {
                   setExpandAll(false)
@@ -193,13 +193,13 @@ export default function EventDetail() {
         </p>
         <div className="flex flex-col gap-2" data-testid="event-players">
           {visiblePlayers.length === 0 && (
-            <div role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-6 text-center">
+            <div role="status" className="rounded-2xl border border-dashed border-line bg-panel/60 p-6 text-center">
               <h3 className="text-base font-semibold">No players match this search</h3>
               <p className="mx-auto mt-2 max-w-md text-sm text-dim">Try a player name or a deck name from this event.</p>
               <button
                 type="button"
                 onClick={() => setPlayerQuery('')}
-                className="mt-4 rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink hover:border-accent"
+                className="mt-4 rounded-full border border-line bg-panel-2 px-3 py-1 font-mono text-xs font-medium text-ink hover:border-accent"
               >
                 Clear search
               </button>
@@ -229,7 +229,7 @@ export default function EventDetail() {
         <div
           id="section-bracket-missing"
           data-testid="no-bracket"
-          className="appendix-target rounded-xl border border-dashed border-line bg-panel/60 p-4"
+          className="appendix-target rounded-2xl border border-dashed border-line bg-panel/60 p-4"
         >
           <h2 className="text-base font-semibold">Bracket</h2>
           <p className="mt-1 text-sm text-dim">{treeCheck.reason}</p>
@@ -250,7 +250,7 @@ export default function EventDetail() {
           )}
         </Panel>
       ) : (
-        <div id="section-event-matrix" data-testid="no-pairings" className="appendix-target rounded-xl border border-dashed border-line bg-panel/60 p-4">
+        <div id="section-event-matrix" data-testid="no-pairings" className="appendix-target rounded-2xl border border-dashed border-line bg-panel/60 p-4">
           <h2 className="text-base font-semibold">Pairings</h2>
           <p className="mt-1 text-sm text-dim">
             {event.pairing_note ?? 'This event published decklists without round pairings, so no matchup matrix is shown.'}

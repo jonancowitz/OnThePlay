@@ -14,7 +14,7 @@ export default function EmptyState({
   const min = minPlayersOf(size)
   const sourceBit = source === 'all' ? '' : ` for ${source === 'mtgo' ? 'MTGO' : 'Paper'}`
   return (
-    <div data-testid="empty-state" role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-10 text-center">
+    <div data-testid="empty-state" role="status" className="rounded-2xl border border-dashed border-line bg-panel/60 p-10 text-center">
       <h2 className="text-base font-semibold">{min ? `No ${min}+ player events in this window${sourceBit}` : `No data in this window${sourceBit}`}</h2>
       <p className="mx-auto mt-2 max-w-md text-sm text-dim">
         {min
@@ -27,7 +27,7 @@ export default function EmptyState({
             <button
               type="button"
               onClick={() => setFilter('size', 'all')}
-              className="rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink hover:border-accent"
+              className="rounded-full border border-line bg-panel-2 px-3 py-1 font-mono text-xs font-medium text-ink hover:border-accent"
             >
               Show all event sizes
             </button>
@@ -35,7 +35,7 @@ export default function EmptyState({
           <button
             type="button"
             onClick={() => setFilter('window', 'last_30d')}
-            className="rounded-md border border-line bg-panel-2 px-3 py-1.5 text-xs font-medium text-ink hover:border-accent"
+            className="rounded-full border border-line bg-panel-2 px-3 py-1 font-mono text-xs font-medium text-ink hover:border-accent"
           >
             Last 30 Days
           </button>

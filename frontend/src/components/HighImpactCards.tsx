@@ -34,7 +34,7 @@ export default function HighImpactCards({
 
   if (exported === undefined) {
     return (
-      <div role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim" data-testid="high-impact-missing">
+      <div role="status" className="rounded-2xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim" data-testid="high-impact-missing">
         This window file does not include package-checked high-impact cards yet.
       </div>
     )
@@ -42,7 +42,7 @@ export default function HighImpactCards({
 
   if (shown.length === 0) {
     return (
-      <div role="status" className="rounded-xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim" data-testid="high-impact-empty">
+      <div role="status" className="rounded-2xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim" data-testid="high-impact-empty">
         No card still wins at least {pct(IMPACT_MIN_GAP, 0)} more often when lists that are otherwise the same play it, with at least {IMPACT_MIN_GAMES} games and {IMPACT_MIN_DECKS} decks on each side.
       </div>
     )
