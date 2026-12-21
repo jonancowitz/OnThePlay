@@ -15,6 +15,11 @@ export type TierBreakRow = {
   price_tix?: number | null
 }
 
+export type SortGroup = {
+  key: string
+  label: string
+}
+
 export type SortBreak = {
   key: string
   label: string | null
@@ -41,36 +46,14 @@ function countBandLabel(low: number, step: number, noun: string): string {
   return `${low.toLocaleString()}+ ${noun}`
 }
 
-function numericBreak(
-  prev: number | null | undefined,
-  curr: number | null | undefined,
+function numericGroup(
+  value: number | null | undefined,
   step: number,
   labelFor: (band: number) => string,
-  emphasisLine?: number,
-  emphasisLabel?: string,
-): SortBreak | null {
-  if (curr === null || curr === undefined) {
-    if (prev === null || prev === undefined) return null
-    return { key: MISSING, label: 'No value', emphasis: false }
-  }
-  if (prev === null || prev === undefined) {
-    return { key: `value:${bucket(curr, step)}`, label: labelFor(bucket(curr, step)), emphasis: false }
-  }
-  const prevBand = bucket(prev, step)
-  const currBand = bucket(curr, step)
-  const emphasis = emphasisLine !== undefined && crossed(prev, curr, emphasisLine)
-  if (prevBand === currBand && !emphasis) return null
-  const bandLabel = labelFor(currBand)
-  return {
-    key: emphasis ? `line:${emphasisLine}` : `band:${currBand}`,
-    label:
-      emphasis && emphasisLabel && emphasisLabel !== bandLabel
-        ? `${emphasisLabel} · ${bandLabel}`
-        : emphasis
-          ? (emphasisLabel ?? bandLabel)
-          : bandLabel,
-    emphasis,
-  }
+): SortGroup {
+  if (value === null || value === undefined) return { key: MISSING, label: 'No value' }
+  const band = bucket(value, step)
+  return { key: `band:${band}`, label: labelFor(band) }
 }
 
 function priceOf(row: TierBreakRow, source: Source): number | null {
@@ -83,85 +66,101 @@ function letterOf(name: string): string {
   return /[A-Z]/.test(ch) ? ch : '#'
 }
 
-export function sortBreakBetween(
-  prev: TierBreakRow | undefined,
-  curr: TierBreakRow,
+function emphasisLineFor(columnId: string | undefined): number | undefined {
+  if (columnId === 'win_rate' || columnId === 'ev') return 0.5
+  if (columnId === 'matchup_stdev') return 0.1
+  return undefined
+}
+
+function numericValue(row: TierBreakRow, columnId: string, source: Source): number | null | undefined {
+  switch (columnId) {
+    case 'win_rate':
+      return row.win_rate
+    case 'ev':
+      return row.ev
+    case 'meta_share':
+      return row.meta_share
+    case 'conversion_rate':
+      return row.conversion_rate
+    case 'matchup_stdev':
+      return row.matchup_stdev
+    case 'n':
+      return row.n
+    case 'deck_count':
+      return row.deck_count ?? 0
+    case 'price':
+      return priceOf(row, source)
+    default:
+      return undefined
+  }
+}
+
+export function sortGroupFor(
+  row: TierBreakRow,
   columnId: string | undefined,
   source: Source,
-): SortBreak | null {
-  if (!prev || !columnId) return null
+): SortGroup | null {
+  if (!columnId) return null
 
   switch (columnId) {
-    case 'tier': {
-      if (prev.tier === curr.tier) return null
-      return { key: `tier:${curr.tier}`, label: `T${curr.tier}`, emphasis: true }
-    }
+    case 'tier':
+      return { key: `tier:${row.tier}`, label: `T${row.tier}` }
     case 'win_rate':
-      return numericBreak(
-        prev.win_rate,
-        curr.win_rate,
-        0.05,
-        (band) => pctBandLabel(Math.round(band * 100), 5),
-        0.5,
-        '50%',
-      )
     case 'ev':
-      return numericBreak(
-        prev.ev,
-        curr.ev,
-        0.05,
-        (band) => pctBandLabel(Math.round(band * 100), 5),
-        0.5,
-        '50%',
+      return numericGroup(numericValue(row, columnId, source), 0.05, (band) =>
+        pctBandLabel(Math.round(band * 100), 5),
       )
     case 'meta_share':
       // Live shares run from under 1% to a little over 12%. A 2-point band
       // separates the few high-share decks from the long 1–4% tail.
-      return numericBreak(prev.meta_share, curr.meta_share, 0.02, (band) =>
-        pctBandLabel(Math.round(band * 100), 2),
-      )
+      return numericGroup(row.meta_share, 0.02, (band) => pctBandLabel(Math.round(band * 100), 2))
     case 'conversion_rate':
-      return numericBreak(prev.conversion_rate, curr.conversion_rate, 0.1, (band) =>
-        pctBandLabel(Math.round(band * 100), 10),
-      )
-    case 'bad_matchups_45': {
-      if (prev.bad_matchups_45 === curr.bad_matchups_45) return null
-      return {
-        key: `bad:${curr.bad_matchups_45}`,
-        label: `${curr.bad_matchups_45} bad`,
-        emphasis: false,
-      }
-    }
+      return numericGroup(row.conversion_rate, 0.1, (band) => pctBandLabel(Math.round(band * 100), 10))
+    case 'bad_matchups_45':
+      return { key: `bad:${row.bad_matchups_45}`, label: `${row.bad_matchups_45} bad` }
     case 'matchup_stdev':
       // Stdev runs from about 4% to 22%. A 2-point band stays readable, and
       // 10% is the existing Flat / Polarized line.
-      return numericBreak(
-        prev.matchup_stdev,
-        curr.matchup_stdev,
-        0.02,
-        (band) => pctBandLabel(Math.round(band * 100), 2),
-        0.1,
-        '10%',
-      )
+      return numericGroup(row.matchup_stdev, 0.02, (band) => pctBandLabel(Math.round(band * 100), 2))
     case 'n':
-      return numericBreak(prev.n, curr.n, 500, (band) => countBandLabel(band, 500, 'games'))
+      return numericGroup(row.n, 500, (band) => countBandLabel(band, 500, 'games'))
     case 'deck_count':
-      return numericBreak(prev.deck_count ?? 0, curr.deck_count ?? 0, 100, (band) =>
-        countBandLabel(band, 100, 'decks'),
-      )
+      return numericGroup(row.deck_count ?? 0, 100, (band) => countBandLabel(band, 100, 'decks'))
     case 'price': {
       const tix = source === 'mtgo'
-      return numericBreak(priceOf(prev, source), priceOf(curr, source), 25, (band) =>
-        tix ? `${band}+ tix` : `$${band}+`,
-      )
+      return numericGroup(priceOf(row, source), 25, (band) => (tix ? `${band}+ tix` : `$${band}+`))
     }
     case 'name': {
-      const prevLetter = letterOf(prev.name)
-      const currLetter = letterOf(curr.name)
-      if (prevLetter === currLetter) return null
-      return { key: `letter:${currLetter}`, label: currLetter, emphasis: false }
+      const letter = letterOf(row.name)
+      return { key: `letter:${letter}`, label: letter }
     }
     default:
       return null
   }
+}
+
+export function sortBreakAfter(
+  row: TierBreakRow,
+  next: TierBreakRow | undefined,
+  columnId: string | undefined,
+  source: Source,
+): SortBreak | null {
+  const group = sortGroupFor(row, columnId, source)
+  if (!group || !columnId) return null
+  if (!next) {
+    return { key: group.key, label: group.label, emphasis: false }
+  }
+  const nextGroup = sortGroupFor(next, columnId, source)
+  const line = emphasisLineFor(columnId)
+  const prevValue = numericValue(row, columnId, source)
+  const nextValue = numericValue(next, columnId, source)
+  const emphasis =
+    line !== undefined &&
+    prevValue !== null &&
+    prevValue !== undefined &&
+    nextValue !== null &&
+    nextValue !== undefined &&
+    crossed(prevValue, nextValue, line)
+  if ((!nextGroup || nextGroup.key === group.key) && !emphasis) return null
+  return { key: group.key, label: group.label, emphasis }
 }
