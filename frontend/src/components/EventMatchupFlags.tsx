@@ -101,6 +101,10 @@ export default function EventMatchupFlags({
                 )}
                 <div className="mt-2" data-testid={`event-flag-decks-${row.eventId}`}>
                   {converting.length > 0 ? (
+                    <>
+                    <p className="mb-1 text-xs font-medium text-ink" data-testid={`event-flag-top8-label-${row.eventId}`}>
+                      Top 8 Finishes:
+                    </p>
                     <ul className="flex flex-col gap-1.5">
                       {converting.map((deck) => (
                         <li
@@ -121,6 +125,7 @@ export default function EventMatchupFlags({
                         </li>
                       ))}
                     </ul>
+                    </>
                   ) : (
                     <p className="text-xs text-dim" data-testid={`event-flag-decks-empty-${row.eventId}`}>
                       {hasStoredStanding
