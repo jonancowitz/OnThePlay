@@ -134,9 +134,9 @@ def test_payload_matches_contract(ready):
             assert {"wins", "losses", "draws", "n", "win_rate", "ci_low", "ci_high"} <= set(cell)
         assert isinstance(a["sideboard_against"], list)
         assert isinstance(a["sideboard_against_hidden"], int)
-        assert all(row["n"] >= 15 for row in a["sideboard_against"])
+        assert all(row["n"] >= 15 and row["without_n"] >= 15 for row in a["sideboard_against"])
         for row in a["sideboard_against"]:
-            assert {"card", "colors", "color_group", "n", "win_rate", "lift"} <= set(row)
+            assert {"card", "colors", "color_group", "n", "win_rate", "without_n", "without_win_rate", "lift"} <= set(row)
     assert payload["card_census"]["lists"] == payload["total_decks"]
     assert isinstance(payload["card_census"]["cards"], list)
     assert isinstance(payload["high_impact"], list)
