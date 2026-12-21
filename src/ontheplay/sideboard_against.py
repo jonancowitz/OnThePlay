@@ -1,12 +1,14 @@
 """Opponent sideboard cards observed in paired matches against one archetype.
 
-Effectiveness is the opponent's match win rate when that registered sideboard
-contained the card, compared with the opponent's usual win rate against the
-same archetype (1 minus the archetype's usual win rate). Draws count in `n`
-and stay out of the win-rate denominator, matching the rest of the site.
-Mirrors are excluded. List-only events never contribute, because they have no
-pairings. The stored lists are the registered 75s, not the cards actually
-brought in after sideboarding.
+A card is scored inside each opponent archetype: the opponent's match win rate
+when that registered sideboard contained the card, minus the same archetype's
+win rate when the card was absent. Slices where either side has fewer than
+`min_n` matches are left out. The row lift is the with-sample-weighted average
+of those within-archetype gaps. Draws count in `n` and stay out of the
+win-rate denominator, matching the rest of the site. Mirrors are excluded.
+List-only events never contribute, because they have no pairings. The stored
+lists are the registered 75s, not the cards actually brought in after
+sideboarding.
 """
 
 from __future__ import annotations
@@ -82,19 +84,24 @@ def _opp_record(match: MatchRow, opp_id: int) -> Record:
     return Record(losses=1)
 
 
+def _opp_arch_key(deck_arch: dict[int, str | None], opp_id: int) -> str:
+    return deck_arch.get(opp_id) or "unclassified"
+
+
 def sideboard_against(
     arch: str,
     decks_by_id: dict[int, Deck],
     matches: Iterable[MatchRow],
     deck_arch: dict[int, str | None],
     card_colors: dict[str, str],
-    usual_win_rate: float | None,
+    usual_win_rate: float | None = None,
     min_n: int = 0,
 ) -> list[dict[str, Any]]:
-    """Rank opponent sideboard cards by lift versus this archetype's usual win rate."""
-    records: dict[str, Record] = defaultdict(Record)
+    """Rank opponent sideboard cards by with-versus-without lift inside each opponent deck."""
+    del usual_win_rate  # Kept so older callers can still pass the archetype win rate.
+    by_opp_arch: dict[str, list[tuple[Record, dict[str, str]]]] = defaultdict(list)
     display: dict[str, str] = {}
-    usual_opp = None if usual_win_rate is None else 1.0 - usual_win_rate
+    seen_cards: dict[str, Record] = defaultdict(Record)
 
     for match in matches:
         arch_a, arch_b = deck_arch.get(match.deck_a), deck_arch.get(match.deck_b)
@@ -107,15 +114,42 @@ def sideboard_against(
             if opp is None:
                 continue
             rec = _opp_record(match, opp_id)
-            for key, name in _side_keys(opp).items():
-                records[key] += rec
+            keys = _side_keys(opp)
+            by_opp_arch[_opp_arch_key(deck_arch, opp_id)].append((rec, keys))
+            for key, name in keys.items():
+                seen_cards[key] += rec
                 display.setdefault(key, name)
 
     rows: list[dict[str, Any]] = []
-    for key, rec in records.items():
-        block = stat_block(rec)
-        opp_wr = block["win_rate"]
-        lift = None if opp_wr is None or usual_opp is None else _round(opp_wr - usual_opp)
+    for key, seen in seen_cards.items():
+        with_total = Record()
+        without_total = Record()
+        weighted = 0.0
+        weight = 0
+        for opp_matches in by_opp_arch.values():
+            with_rec = Record()
+            without_rec = Record()
+            for rec, keys in opp_matches:
+                if key in keys:
+                    with_rec += rec
+                else:
+                    without_rec += rec
+            if with_rec.n == 0:
+                continue
+            if min_n and (with_rec.n < min_n or without_rec.n < min_n):
+                continue
+            with_wr = with_rec.win_rate
+            without_wr = without_rec.win_rate
+            if with_wr is None or without_wr is None:
+                continue
+            with_total += with_rec
+            without_total += without_rec
+            weighted += (with_wr - without_wr) * with_rec.n
+            weight += with_rec.n
+
+        block = stat_block(with_total if weight else seen)
+        without_block = stat_block(without_total)
+        lift = None if weight == 0 else _round(weighted / weight)
         colors = _card_colors(key, card_colors)
         rows.append(
             {
@@ -123,6 +157,13 @@ def sideboard_against(
                 "colors": colors,
                 "color_group": color_group(colors),
                 **block,
+                "without_wins": without_block["wins"],
+                "without_losses": without_block["losses"],
+                "without_draws": without_block["draws"],
+                "without_n": without_block["n"],
+                "without_win_rate": without_block["win_rate"],
+                "without_ci_low": without_block["ci_low"],
+                "without_ci_high": without_block["ci_high"],
                 "lift": lift,
             }
         )
@@ -136,7 +177,7 @@ def sideboard_against(
         )
     )
     if min_n:
-        rows = [row for row in rows if row["n"] >= min_n]
+        rows = [row for row in rows if row["n"] >= min_n and row["without_n"] >= min_n and row["lift"] is not None]
     return rows
 
 
@@ -260,7 +301,15 @@ def attach_sideboard_against(
             card_colors,
             archetype.get("win_rate"),
         )
-        shown = [row for row in all_rows if row["n"] >= MIN_SHOW_N]
+        shown = sideboard_against(
+            archetype["id"],
+            decks_by_id,
+            matches,
+            deck_arch,
+            card_colors,
+            archetype.get("win_rate"),
+            min_n=MIN_SHOW_N,
+        )
         archetype["sideboard_against"] = shown
         archetype["sideboard_against_hidden"] = len(all_rows) - len(shown)
 
@@ -315,4 +364,8 @@ def source_key_for_file(name: str) -> str:
 
 
 def shown_rows(rows: list[dict[str, Any]], min_n: int = MIN_SHOW_N) -> list[dict[str, Any]]:
-    return [row for row in rows if row.get("n", 0) >= min_n]
+    return [
+        row
+        for row in rows
+        if row.get("n", 0) >= min_n and row.get("without_n", 0) >= min_n and row.get("lift") is not None
+    ]

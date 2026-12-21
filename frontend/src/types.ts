@@ -31,6 +31,13 @@ export interface SideboardAgainstRow extends Record3 {
   colors: string
   color_group: ColorGroup
   lift: number | null
+  without_wins: number
+  without_losses: number
+  without_draws: number
+  without_n: number
+  without_win_rate: number | null
+  without_ci_low: number | null
+  without_ci_high: number | null
 }
 
 export interface CardEntry {

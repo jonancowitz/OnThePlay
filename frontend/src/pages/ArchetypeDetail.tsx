@@ -277,9 +277,9 @@ export default function ArchetypeDetail({ data }: { data: View }) {
       <Panel
         id="section-sideboard-against"
         title="Sideboard cards against this deck"
-        subtitle={`Opponent registered sideboard cards in paired matches against ${a.name}, grouped by card color. Effectiveness is the opponent's match win rate with that card, ranked by how much those matches beat this deck's usual win rate. Draws count in n and stay out of the win rate. Mirrors and list-only events are excluded. These are registered 75s, not the cards brought in after sideboarding.`}
+        subtitle={`Opponent registered sideboard cards in paired matches against ${a.name}, grouped by card color. Effectiveness is the opponent's match win rate with that card, ranked by how much that beats the same opponent deck's win rate without the card. Both sides need n ≥ 15. Draws count in n and stay out of the win rate. Mirrors and list-only events are excluded. These are registered 75s, not the cards brought in after sideboarding.`}
       >
-        <SideboardAgainst rows={a.sideboard_against} hiddenCount={a.sideboard_against_hidden} usualWinRate={a.win_rate} images={images} />
+        <SideboardAgainst rows={a.sideboard_against} hiddenCount={a.sideboard_against_hidden} images={images} />
       </Panel>
 
       <RecentResults archetypeId={a.id} data={data} />

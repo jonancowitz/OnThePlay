@@ -229,13 +229,15 @@ rates and matchups.
 - `card_census`: how often each nonbasic card appears in stored 75s in the window, with play rate, average copies, mainboard and sideboard deck counts, and the same play rate in the prior window of equal length. Pyroblast counts with Red Elemental Blast, and Hydroblast with Blue Elemental Blast. Cards below 5% of lists are omitted. The overview treats a card as a staple when it is in at least 15% of lists now and, when the prior window is present, in the prior window too.
 - `high_impact`: overview rows for cards whose otherwise-same lists win more with the card than without it. Cards that travel together are scored as one package. Dual lands and ordinary cantrips are not credited on their own. Win rates use paired matches; mirrors and list-only events stay out of the rates.
 - `sideboard_against`: opponent registered sideboard cards in paired matches
-  against the archetype. Each row has the opponent's match record, win rate,
-  Wilson CI, sample size `n`, card colors, and `lift` (that opponent win rate
-  minus opponents' usual win rate against the archetype, i.e. 1 minus the
-  archetype's usual win rate). Ranked by lift. Pyroblast counts with Red
+  against the archetype. Each row compares the same opponent deck with the
+  card versus without it. The row has the with-card match record, win rate,
+  Wilson CI, sample size `n`, the without-card record and win rate, card
+  colors, and `lift` (the with-sample-weighted average of those
+  within-archetype gaps). Ranked by lift. Pyroblast counts with Red
   Elemental Blast, and Hydroblast with Blue Elemental Blast. Mirrors and
   list-only events are excluded. The dashboard groups rows by color and hides
-  `n < 15`.
+  a row unless both sides have `n >= 15` inside the opponent decks that
+  contribute to the row.
 - Archetypes with fewer than 3 decks in a window (or size block) are omitted
   (`--min-decks`).
 - `meta_share_delta` is current meta share minus the same archetype's share in the

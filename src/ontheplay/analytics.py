@@ -11,9 +11,9 @@ Rules (see README):
   * Matches against decks the classifier left Unclassified count toward the
     archetype's overall record but never appear in the matrix.
   * `sideboard_against` ranks opponent registered sideboard cards in paired
-    matches against the archetype by how much those opponents beat the
-    archetype's usual win rate. Thin samples stay in the export; the UI hides
-    n < 15.
+    matches against the archetype by the with-versus-without win-rate gap
+    inside each opponent deck. Thin samples stay in the export; the UI hides
+    rows unless both sides have n >= 15.
   * `card_census` counts how often each nonbasic card appears in stored 75s,
     with the same rate in the prior window of equal length.
 """
@@ -460,7 +460,9 @@ def compute_preset(
         against = sideboard_against(
             arch, decks_by_id, matches, deck_arch, colors, block["win_rate"]
         )
-        shown_against = [row for row in against if row["n"] >= 15]
+        shown_against = sideboard_against(
+            arch, decks_by_id, matches, deck_arch, colors, block["win_rate"], min_n=15
+        )
         rep = representative_list(members, image_uris)
         prior = None if prior_shares is None else prior_shares.get(arch, 0.0)
         share = shares[arch]
