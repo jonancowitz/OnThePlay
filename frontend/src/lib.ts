@@ -114,10 +114,8 @@ export function eventGroupFlagLabel(flag: EventGroupFlag): string {
   return `${group} over-represented: ${pct(flag.observed)} of this deck's stored games vs ${pct(flag.expected)} of the event field`
 }
 
-export const BEST_MATCHUP_RESULT_FLAG_HOVER =
-  'This deck performed well at an event where its best matchups were over-represented.'
-export const WORST_MATCHUP_RESULT_FLAG_HOVER =
-  'This deck performed well at an event where its worst matchups were over-represented.'
+export const BEST_MATCHUP_RESULT_FLAG_HOVER = 'Best matchups were over-represented at this event.'
+export const WORST_MATCHUP_RESULT_FLAG_HOVER = 'Worst matchups were over-represented at this event.'
 
 export function resultFlagHover(group: MatchupGroup): string {
   return group === 'best' ? BEST_MATCHUP_RESULT_FLAG_HOVER : WORST_MATCHUP_RESULT_FLAG_HOVER
