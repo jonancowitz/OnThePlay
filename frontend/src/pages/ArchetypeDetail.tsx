@@ -9,6 +9,7 @@ import PageAppendix from '../components/PageAppendix'
 import Panel from '../components/Panel'
 import RecentResults from '../components/RecentResults'
 import SideboardAgainst from '../components/SideboardAgainst'
+import { useEventMatchupFlags } from '../features/event-matchup-flags'
 import { BUY_URL, MIN_N, flexImpactColor, hasRate, hoverPreviewEnabled, pct, tierFor, winRateWithCi } from '../lib'
 import type { Archetype, CopyStat, RepresentativeList, View } from '../types'
 
@@ -158,7 +159,6 @@ function Provenance({ list }: { list: RepresentativeList }) {
 export default function ArchetypeDetail({ data }: { data: View }) {
   const { id } = useParams()
   const { search } = useLocation()
-  const images = useCardImages()
   const a: Archetype | undefined = data.archetypes.find((x) => x.id === id)
 
   if (!a) {
@@ -178,7 +178,14 @@ export default function ArchetypeDetail({ data }: { data: View }) {
     )
   }
 
+  return <LoadedArchetype archetype={a} data={data} />
+}
+
+function LoadedArchetype({ archetype: a, data }: { archetype: Archetype; data: View }) {
+  const { search } = useLocation()
+  const images = useCardImages()
   const names = Object.fromEntries(data.archetypes.map((x) => [x.id, x.name]))
+  const eventFlags = useEventMatchupFlags(a, data)
   const rows: BarRow[] = Object.entries(a.matchups)
     .flatMap(([oid, m]) => {
       if (oid === a.id || m.n < MIN_N || !hasRate(m)) return []
@@ -260,7 +267,7 @@ export default function ArchetypeDetail({ data }: { data: View }) {
         </Panel>
       </div>
 
-      <EventMatchupFlags archetype={a} data={data} names={names} />
+      <EventMatchupFlags archetype={a} names={names} flags={eventFlags} />
 
       <Panel id="section-representative-75" title="Representative 75" subtitle={<Provenance list={a.representative_list} />}>
         <DeckList main={a.representative_list.mainboard} side={a.representative_list.sideboard} />
@@ -282,7 +289,7 @@ export default function ArchetypeDetail({ data }: { data: View }) {
         <SideboardAgainst rows={a.sideboard_against} hiddenCount={a.sideboard_against_hidden} images={images} />
       </Panel>
 
-      <RecentResults archetypeId={a.id} data={data} />
+      <RecentResults archetypeId={a.id} data={data} flagsByEvent={eventFlags.groupsByEvent} flagError={eventFlags.error} />
     </div>
     </PageAppendix>
   )
