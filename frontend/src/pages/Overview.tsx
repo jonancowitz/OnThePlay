@@ -90,7 +90,7 @@ export default function Overview({ data }: { data: View }) {
           </div>
         )}
       </Panel>
-      <Panel id="section-tier-table" title="Tier and EV table" subtitle={`Click a column header to sort. Showing ${shown.length} of ${data.archetypes.length} archetypes (same small-sample and search filters as the chart). Sample (n) is games, not decks.`}>
+      <Panel id="section-tier-table" title="Tier and EV table" subtitle={`Click a column header to sort. Rows break at groups in the active sort. Showing ${shown.length} of ${data.archetypes.length} archetypes (same small-sample and search filters as the chart). Sample (n) is games, not decks.`}>
         {shown.length > 0 ? (
           <TierTable archetypes={shown} source={data.source} />
         ) : (

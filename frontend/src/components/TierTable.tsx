@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-table'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { sortBreakBetween } from '../features/tier-table-breaks'
 import { MIN_N, money, pct, tierFor, trendLabel, winRateWithCi } from '../lib'
 import type { Archetype, Source } from '../types'
 import ScrollHint from './ScrollHint'
@@ -135,7 +136,7 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
   const { search } = useLocation()
   const [params, setParams] = useSearchParams()
   const rows = useMemo<Row[]>(() => archetypes.map((a) => ({ ...a, tier: tierFor(a.ev) })), [archetypes])
-  const [sorting, setSorting] = useState<SortingState>([{ id: 'meta_share', desc: true }])
+  const [sorting, setSorting] = useState<SortingState>([{ id: 'tier', desc: false }])
   const priceCurrency = source === 'mtgo' ? 'tix' : 'usd'
   const visible = useMemo(() => parseVisibleColumns(params.get('cols')), [params])
 
@@ -315,15 +316,47 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
             ))}
           </thead>
           <tbody>
-            {table.getRowModel().rows.map((r) => (
-              <tr key={r.id} className="border-b border-line/60 hover:bg-panel-2/60">
-                {r.getVisibleCells().map((c) => (
-                  <td key={c.id} className={`px-2 py-1.5 tabular-nums sm:px-3 ${c.column.id === 'name' ? '' : 'whitespace-nowrap'}`}>
-                    {flexRender(c.column.columnDef.cell, c.getContext())}
-                  </td>
-                ))}
-              </tr>
-            ))}
+            {table.getRowModel().rows.flatMap((r, index, rows) => {
+              const sortId = sorting[0]?.id
+              const brk = sortBreakBetween(rows[index - 1]?.original, r.original, sortId, source)
+              const visibleCount = r.getVisibleCells().length
+              const stripe = index % 2 === 1
+              const nodes = []
+              if (brk) {
+                nodes.push(
+                  <tr key={`break-${r.id}-${brk.key}`} data-tier-break="" className="tier-break">
+                    <td colSpan={visibleCount} className="px-2 py-1 sm:px-3">
+                      <div className="flex items-center gap-2">
+                        {brk.label && (
+                          <span
+                            className={`sticky left-2 z-10 shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
+                              brk.emphasis ? 'bg-[#2a2416] text-accent' : 'bg-panel text-ink'
+                            }`}
+                          >
+                            {brk.label}
+                          </span>
+                        )}
+                        <span className={`h-px flex-1 ${brk.emphasis ? 'bg-accent/70' : 'bg-line'}`} />
+                      </div>
+                    </td>
+                  </tr>,
+                )
+              }
+              nodes.push(
+                <tr
+                  key={r.id}
+                  data-tier-row={stripe ? 'odd' : 'even'}
+                  className={`border-b border-line/60 hover:bg-panel-2/60 ${stripe ? 'bg-panel-2/70' : ''}`}
+                >
+                  {r.getVisibleCells().map((c) => (
+                    <td key={c.id} className={`px-2 py-1.5 tabular-nums sm:px-3 ${c.column.id === 'name' ? '' : 'whitespace-nowrap'}`}>
+                      {flexRender(c.column.columnDef.cell, c.getContext())}
+                    </td>
+                  ))}
+                </tr>,
+              )
+              return nodes
+            })}
           </tbody>
         </table>
       </div>
@@ -334,7 +367,8 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
         estimate of the representative 75 from Scryfall bulk data (paper USD, and MTGO tix when Source is All or MTGO).
         The estimate is blank when any card in that 75 has no price. Tier by field-weighted EV: T1 ≥ 52%, T2 ≥ 50%,
         T3 ≥ 47%, T4 below. Matchup flatness is the spread of matchup win rates: lower means flatter matchups, higher
-        means more polarized. Above 10% is Polarized; 10% or below is Flat.
+        means more polarized. Above 10% is Polarized; 10% or below is Flat. A small break marks each group in the
+        active sort column.
       </p>
     </div>
   )

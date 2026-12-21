@@ -51,6 +51,15 @@ table tbody tr:nth-child(even):not([data-testid='staple-detail']) {
   background-color: transparent;
 }
 
+[data-testid='tier-table'] tbody tr:nth-child(even),
+[data-testid='tier-table'] tbody tr.tier-break {
+  background-color: transparent;
+}
+
+[data-testid='tier-table'] tbody tr.tier-break td {
+  border: 0;
+}
+
 .hatch {
   background-image: repeating-linear-gradient(
     135deg,
