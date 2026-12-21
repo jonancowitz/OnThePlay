@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { imageFor } from '../cardImages'
 import { hoverPreviewEnabled, pct } from '../lib'
-import type { CardCensus, CardCensusRow } from '../types'
+import type { CardCensus, CardCensusRow, TimeWindow } from '../types'
 import CardPreview, { type CardHover, type PreviewCard } from './CardPreview'
 import ScrollHint from './ScrollHint'
 
@@ -23,6 +23,18 @@ function boardLabel(row: CardCensusRow): string {
   return 'Mainboard'
 }
 
+function windowDays(timeWindow: TimeWindow): number {
+  return Number(timeWindow.replace('last_', '').replace('d', ''))
+}
+
+function stapleWindowHeaders(timeWindow: TimeWindow): { current: string; prior: string } {
+  const days = windowDays(timeWindow)
+  return {
+    current: `Past ${days} days`,
+    prior: `Prior ${days} days`,
+  }
+}
+
 function stapleRows(census: CardCensus | undefined): CardCensusRow[] {
   if (!census) return []
   return census.cards.filter((row) => {
@@ -36,16 +48,19 @@ export default function FormatStaples({
   census,
   names,
   images,
+  timeWindow,
 }: {
   census: CardCensus | undefined
   names: Record<string, string>
   images: Record<string, string>
+  timeWindow: TimeWindow
 }) {
   const { search } = useLocation()
   const [open, setOpen] = useState<string | null>(null)
   const [hover, setHover] = useState<CardHover | null>(null)
   const rows = useMemo(() => stapleRows(census), [census])
   const priorKnown = Boolean(census?.prior_lists)
+  const headers = stapleWindowHeaders(timeWindow)
 
   if (!census) {
     return (
@@ -77,8 +92,8 @@ export default function FormatStaples({
           <thead>
             <tr className="border-b border-line text-left text-xs uppercase tracking-wider text-dim">
               <th scope="col" className="px-3 py-2 font-medium">Card</th>
-              <th scope="col" className="px-3 py-2 font-medium">This window</th>
-              <th scope="col" className="px-3 py-2 font-medium">Prior window</th>
+              <th scope="col" className="px-3 py-2 font-medium">{headers.current}</th>
+              <th scope="col" className="px-3 py-2 font-medium">{headers.prior}</th>
               <th scope="col" className="px-3 py-2 font-medium">Avg copies</th>
               <th scope="col" className="px-3 py-2 font-medium">Board</th>
             </tr>

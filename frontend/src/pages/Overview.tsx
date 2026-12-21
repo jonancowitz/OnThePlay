@@ -111,7 +111,7 @@ export default function Overview({ data }: { data: View }) {
             : 'Cards in at least 15% of stored lists in this window. The prior window is not in this export, so the long-run check is left blank. Copy count is not the test. Click a card to see which decks play it.'
         }
       >
-        <FormatStaples census={data.block.card_census} names={names} images={images} />
+        <FormatStaples census={data.block.card_census} names={names} images={images} timeWindow={data.preset} />
       </Panel>
       <Panel
         id="section-high-impact"
