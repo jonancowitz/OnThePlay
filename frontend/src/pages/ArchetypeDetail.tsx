@@ -27,7 +27,7 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
   )
 }
 
-const FLEX_COPY_COL = 'min-w-[9.5rem] px-2 py-1.5'
+const FLEX_COPY_COL = 'min-w-[7.25rem] px-3 py-1.5'
 const FLEX_COPY_BOX = 'flex h-full min-h-[3.625rem] w-full flex-col justify-center rounded-lg px-2 py-1'
 
 function FlexCell({ s, deckWinRate }: { s?: CopyStat; deckWinRate: number | null }) {
@@ -46,11 +46,11 @@ function FlexCell({ s, deckWinRate }: { s?: CopyStat; deckWinRate: number | null
       <div
         className={`${FLEX_COPY_BOX} ${low ? 'hatch-readable' : color ? '' : 'bg-panel-2/70'}`}
         style={color ? { backgroundColor: color } : undefined}
-        title={low ? `Low sample (n < ${MIN_N})` : undefined}
+        title={s.win_rate === null ? 'No decisive games' : low ? `Low sample (n < ${MIN_N})` : undefined}
       >
         <div className="font-medium tabular-nums text-ink">{pct(s.win_rate)}</div>
         <div className={`whitespace-nowrap text-[11px] tabular-nums ${color ? 'text-ink/80' : 'text-dim'}`}>
-          {s.win_rate === null ? 'no decisive games' : `${pct(s.ci_low, 0)} to ${pct(s.ci_high, 0)}`}
+          {s.win_rate === null ? 'no decisive' : `${pct(s.ci_low, 0)} to ${pct(s.ci_high, 0)}`}
         </div>
         <div className={`whitespace-nowrap text-[11px] tabular-nums ${color ? 'text-ink/80' : 'text-dim'}`}>n={s.n}</div>
       </div>
@@ -96,7 +96,7 @@ function FlexTable({
     <div className="relative">
       <p className="mb-2 text-[11px] text-dim">Hover a card name to preview it. Scroll sideways if a copy count is cut off.</p>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm" data-testid={testId}>
+        <table className="text-sm" data-testid={testId}>
           <thead>
             <tr className="border-b border-line text-left text-xs uppercase tracking-wider text-dim">
               <th className="min-w-40 px-3 py-2 font-medium">Card</th>
