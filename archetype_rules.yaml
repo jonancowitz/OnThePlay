@@ -291,12 +291,28 @@ archetypes:
     required_any:
       - {cards: [Muscle Sliver, Predatory Sliver, Plated Sliver, Gemhide Sliver, Sidewinder Sliver, Sinew Sliver, Sentinel Sliver, Virulent Sliver, Hunter Sliver], min_total: 12}
 
+  - name: Golgari Spy Combo
+    color_identity: BG
+    notes: >
+      Balustrade Spy mill combo with the Dread Return / Lotleth Giant payoff and
+      Walls / Land Grant ramp. Spy is the engine; Dread Return alone is not.
+      Listed above Golgari Dread Return so combo lists are not named for the
+      shared payoff. Sideboard Spy in other decks does not match (mainboard).
+    required_cards:
+      - {card: Balustrade Spy, min: 2}
+      - {card: Dread Return, min: 2}
+      - {card: Lotleth Giant, min: 2}
+
   - name: Golgari Dread Return
     color_identity: BG
-    notes: Dread Return / Lotleth Giant / Balustrade Spy with elf and Land Grant ramp.
+    notes: >
+      Dread Return / Lotleth Giant dredge with Stinkweed Imp and self-mill,
+      without mainboard Balustrade Spy. Combo lists that play Spy are Golgari
+      Spy Combo.
     required_cards:
       - {card: Dread Return, min: 2}
       - {card: Lotleth Giant, min: 2}
+    excluded_cards: [Balustrade Spy]
 
   - name: Green Tron
     color_identity: G

@@ -78,7 +78,8 @@ def test_shipped_rules_load_and_cover_named_archetypes():
     rules = load_rules(REPO / "archetype_rules.yaml")
     ids = {r.id for r in rules.archetypes}
     assert {"affinity", "grixis-affinity", "mono-blue-faeries", "jund-wildfire", "caw-gates",
-            "bogles", "dimir-flicker", "mono-green-slivers", "pest-aristocrats"} <= ids
+            "bogles", "dimir-flicker", "mono-green-slivers", "pest-aristocrats",
+            "golgari-spy-combo", "golgari-dread-return"} <= ids
     # retired: key cards banned, or no decks in the current window
     assert not ids & {"kuldotha-red", "broodscale", "mono-red-burn", "izzet-delver", "rakdos-aggro"}
     assert all(r.active for r in rules.archetypes)
@@ -113,4 +114,15 @@ def test_shipped_rules_for_new_archetypes():
     assert rules.classify(mono_blue, {}).id == "mono-blue-flicker"
     slivers = deck(Muscle_Sliver=4, Predatory_Sliver=4, Plated_Sliver=4, Gemhide_Sliver=4, Winding_Way=4)
     assert rules.classify(slivers, {}).id == "mono-green-slivers"
+    spy = deck(Balustrade_Spy=4, Dread_Return=2, Lotleth_Giant=2, Land_Grant=4,
+               Overgrown_Battlement=4, Winding_Way=4)
+    assert rules.classify(spy, {}).id == "golgari-spy-combo"
+    dredge = deck(Dread_Return=4, Lotleth_Giant=4, Stinkweed_Imp=4, Satyr_Wayfinder=4,
+                  Circle_of_the_Land_Druid=4)
+    assert rules.classify(dredge, {}).id == "golgari-dread-return"
+    # Sideboard Spy is graveyard hate in other decks; it must not rename dredge.
+    assert rules.classify(dredge, deck(Balustrade_Spy=2)).id == "golgari-dread-return"
+    # Spy without the Dread Return payoff stays with the deck that actually matches.
+    rituals = deck(Dark_Ritual=4, Cabal_Ritual=4, Balustrade_Spy=4, Dread_Return=1, Lotleth_Giant=1)
+    assert rules.classify(rituals, {}).id == "black-rituals"
     assert rules.classify(deck(Kuldotha_Rebirth=4, Goblin_Bushwhacker=4), {}) is None  # banned: retired
