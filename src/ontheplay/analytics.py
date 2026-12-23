@@ -326,6 +326,9 @@ def representative_deck(decks: list[Deck]) -> Deck | None:
     and window. The result is always one real decklist. A complete 75 (>= 60 main
     and a 15-card sideboard) is preferred; an incomplete list is chosen only when
     the group has no complete one. Ties go to the lowest decklist id.
+
+    Price estimates still use this centroid list. The drill-down Representative 75
+    section uses `best_finish_decks` instead.
     """
     if not decks:
         return None
@@ -340,6 +343,31 @@ def representative_deck(decks: list[Deck]) -> Deck | None:
     ]
     pool = complete or decks
     return max(pool, key=lambda d: (cosine_similarity(d.vector(), centroid), -d.id))
+
+
+BEST_FINISH_COUNT = 3
+
+
+def best_finish_decks(decks: list[Deck], limit: int = BEST_FINISH_COUNT) -> list[Deck]:
+    """The stored finishes with the best published standings.
+
+    Only decks with a stored standing count; finishes are never inferred from a
+    record. A better (lower) standing ranks first. Ties go to the larger published
+    player count, then the more recent event date, then the lowest decklist id.
+    Incomplete lists stay in the ranking: a missing sideboard or a short mainboard
+    does not drop a finish the way the centroid representative prefers a complete 75.
+    """
+    ranked = [d for d in decks if d.standing is not None]
+    ranked.sort(key=lambda d: d.id)
+    ranked.sort(key=lambda d: d.event_date or "", reverse=True)
+    ranked.sort(key=lambda d: d.player_count or 0, reverse=True)
+    ranked.sort(key=lambda d: d.standing if d.standing is not None else 10**9)
+    return ranked[:limit]
+
+
+def list_is_published(deck: Deck) -> bool:
+    """True when the stored list has any mainboard or sideboard cards."""
+    return bool(deck.main) or bool(deck.side)
 
 
 def top8_conversion(decks: list[Deck]) -> dict[str, Any]:
@@ -375,6 +403,37 @@ def estimated_price(rep: dict[str, Any], prices: dict[str, float]) -> float | No
     return round(total, 2)
 
 
+def serialize_deck_list(deck: Deck, image_uris: dict[str, str]) -> dict[str, Any]:
+    """Mainboard + sideboard of one real decklist, with who played it and where."""
+
+    def board(cards: dict[str, int]) -> list[dict[str, Any]]:
+        rows = [
+            {"name": deck.display.get(k, k), "quantity": q, "image_uri": image_uris.get(k, "")}
+            for k, q in cards.items()
+        ]
+        return sorted(rows, key=lambda r: (-r["quantity"], r["name"]))
+
+    published = list_is_published(deck)
+    return {
+        "mainboard": board(deck.main) if published else [],
+        "sideboard": board(deck.side) if published else [],
+        "decklist_id": deck.id,
+        "player": deck.player_name,
+        "standing": deck.standing,
+        "player_count": deck.player_count,
+        "published": published,
+        "event": {
+            "id": deck.tournament_id,
+            "name": deck.event_name,
+            "date": deck.event_date,
+            "source": deck.event_source,
+            "uri": deck.event_uri,
+        },
+        "mainboard_count": sum(deck.main.values()),
+        "sideboard_count": sum(deck.side.values()),
+    }
+
+
 def representative_list(
     decks: list[Deck], image_uris: dict[str, str]
 ) -> dict[str, Any]:
@@ -382,29 +441,18 @@ def representative_list(
     best = representative_deck(decks)
     if best is None:
         return {"mainboard": [], "sideboard": []}
+    payload = serialize_deck_list(best, image_uris)
+    # Price and older consumers only need the original representative-list fields.
+    for extra in ("standing", "player_count", "published"):
+        payload.pop(extra, None)
+    return payload
 
-    def board(cards: dict[str, int]) -> list[dict[str, Any]]:
-        rows = [
-            {"name": best.display.get(k, k), "quantity": q, "image_uri": image_uris.get(k, "")}
-            for k, q in cards.items()
-        ]
-        return sorted(rows, key=lambda r: (-r["quantity"], r["name"]))
 
-    return {
-        "mainboard": board(best.main),
-        "sideboard": board(best.side),
-        "decklist_id": best.id,
-        "player": best.player_name,
-        "event": {
-            "id": best.tournament_id,
-            "name": best.event_name,
-            "date": best.event_date,
-            "source": best.event_source,
-            "uri": best.event_uri,
-        },
-        "mainboard_count": sum(best.main.values()),
-        "sideboard_count": sum(best.side.values()),
-    }
+def representative_finish_lists(
+    decks: list[Deck], image_uris: dict[str, str]
+) -> list[dict[str, Any]]:
+    """The 75s of the three best stored finishes, including unpublished lists."""
+    return [serialize_deck_list(deck, image_uris) for deck in best_finish_decks(decks)]
 
 
 def compute_preset(
@@ -464,6 +512,7 @@ def compute_preset(
             arch, decks_by_id, matches, deck_arch, colors, block["win_rate"], min_n=15
         )
         rep = representative_list(members, image_uris)
+        finishes = representative_finish_lists(members, image_uris)
         prior = None if prior_shares is None else prior_shares.get(arch, 0.0)
         share = shares[arch]
         out_arches.append(
@@ -489,6 +538,7 @@ def compute_preset(
                 "sideboard_against": shown_against,
                 "sideboard_against_hidden": len(against) - len(shown_against),
                 "representative_list": rep,
+                "representative_lists": finishes,
             }
         )
 

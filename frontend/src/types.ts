@@ -60,6 +60,10 @@ export interface RepresentativeList {
   sideboard: CardEntry[]
   decklist_id?: number
   player?: string | null
+  standing?: number | null
+  player_count?: number | null
+  published?: boolean
+  list_unavailable?: boolean
   event?: RepresentativeEvent | null
   mainboard_count?: number
   sideboard_count?: number
@@ -89,6 +93,7 @@ export interface Archetype extends Record3 {
   sideboard_against?: SideboardAgainstRow[]
   sideboard_against_hidden?: number
   representative_list: RepresentativeList
+  representative_lists?: RepresentativeList[]
 }
 
 export interface CardCensusArchetype {

@@ -276,7 +276,17 @@ excluded). The deck with the highest cosine similarity to that centroid is chose
 preferring complete 75s (at least 60 main and exactly 15 sideboard cards); an
 incomplete list is used only if the group has no complete one. Ties go to the lowest
 decklist id. `name` / `quantity` / `image_uri` keep their shape; `player`, `event`,
-`decklist_id` and the card counts say which list it is.
+`decklist_id` and the card counts say which list it is. Price estimates use this
+centroid list.
+
+**Representative finishes**: `representative_lists` holds up to three real 75s, the
+best stored standings for that archetype in the same window and size block. Only
+decks with a stored standing count; finishes are never inferred from a record. A
+better (lower) standing ranks first. Ties go to the larger published player count,
+then the more recent event date, then the lowest decklist id. Incomplete lists stay
+in, even when the centroid rule would have dropped them for a complete 75. A finish
+whose stored list has no cards is kept with `published: false` and empty boards.
+The drill-down Representative 75 section shows these three finishes.
 
 **Tournament pages**: `analyze` also writes `analytics/out/events.json` and
 `analytics/out/events/<id>.json` for every event in the 60-day window. Each event

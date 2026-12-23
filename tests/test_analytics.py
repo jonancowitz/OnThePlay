@@ -130,6 +130,13 @@ def test_payload_matches_contract(ready):
     for a in payload["archetypes"]:
         assert required <= set(a)
         assert {"mainboard", "sideboard", "player", "event", "decklist_id"} <= set(a["representative_list"])
+        assert isinstance(a["representative_lists"], list)
+        assert len(a["representative_lists"]) <= 3
+        standings = [row["standing"] for row in a["representative_lists"]]
+        assert standings == sorted(standings)
+        for row in a["representative_lists"]:
+            assert {"mainboard", "sideboard", "player", "event", "decklist_id", "standing", "published"} <= set(row)
+            assert row["standing"] is not None
         for cell in a["matchups"].values():
             assert {"wins", "losses", "draws", "n", "win_rate", "ci_low", "ci_high"} <= set(cell)
         assert isinstance(a["sideboard_against"], list)
@@ -434,6 +441,76 @@ def test_representative_prefers_a_complete_75():
     assert representative_deck(decks).id in (2, 3)
     assert representative_deck([short]).id == 1  # falls back to the only real list there is
     assert representative_deck([]) is None
+
+
+def test_best_finish_decks_keep_the_three_best_standings_including_incomplete_lists():
+    from ontheplay.analytics import best_finish_decks, representative_deck
+
+    def full(i, extra=None, standing=None, players=32, date="2026-11-12"):
+        main = {"bolt": 4, "dart": 4, "mountain": 52}
+        main.update(extra or {})
+        deck = _deck(i, main, {"pyroblast": 15})
+        deck.standing = standing
+        deck.player_count = players
+        deck.event_date = date
+        return deck
+
+    incomplete_first = _deck(1, {"bolt": 4, "dart": 4, "mountain": 52}, {})  # 60/0
+    incomplete_first.standing = 1
+    incomplete_first.player_count = 40
+    incomplete_first.event_date = "2026-11-10"
+
+    decks = [
+        incomplete_first,
+        full(2, standing=2, players=32),
+        full(3, standing=3, players=16),
+        full(4, {"skred": 1}, standing=8, players=64),
+        full(5, standing=None, players=32),  # league list, no standing
+        full(6, {"skred": 1}, standing=4, players=16),
+    ]
+    picked = best_finish_decks(decks)
+    assert [d.id for d in picked] == [1, 2, 3]
+    assert representative_deck(decks).id != 1  # centroid rule prefers a complete 75
+    assert best_finish_decks([]) == []
+    assert [d.id for d in best_finish_decks([full(9, standing=None)])] == []
+
+
+def test_best_finish_ties_prefer_larger_event_then_newer_date():
+    from ontheplay.analytics import best_finish_decks
+
+    def placed(i, standing, players, date):
+        deck = _deck(i, {"bolt": 4, "mountain": 56}, {"pyroblast": 15})
+        deck.standing = standing
+        deck.player_count = players
+        deck.event_date = date
+        return deck
+
+    decks = [
+        placed(1, 1, 16, "2026-11-12"),
+        placed(2, 1, 64, "2026-11-10"),
+        placed(3, 1, 64, "2026-11-14"),
+        placed(4, 2, 128, "2026-11-15"),
+    ]
+    assert [d.id for d in best_finish_decks(decks)] == [3, 2, 1]
+
+
+def test_representative_finish_lists_mark_unpublished_and_keep_real_cards():
+    from ontheplay.analytics import representative_finish_lists
+
+    published = _deck(7, {"bolt": 4, "mountain": 56}, {"pyroblast": 15}, player="Ana")
+    published.standing = 2
+    published.player_count = 32
+    blank = _deck(8, {}, {}, player="Bo")
+    blank.standing = 1
+    blank.player_count = 32
+    lists = representative_finish_lists([published, blank], {"bolt": "http://img/bolt"})
+    assert [row["decklist_id"] for row in lists] == [8, 7]
+    assert lists[0]["published"] is False
+    assert lists[0]["mainboard"] == [] and lists[0]["sideboard"] == []
+    assert lists[0]["player"] == "Bo" and lists[0]["standing"] == 1
+    bolt = next(c for c in lists[1]["mainboard"] if c["name"] == "Bolt")
+    assert bolt == {"name": "Bolt", "quantity": 4, "image_uri": "http://img/bolt"}
+    assert lists[1]["published"] is True
 
 
 def test_representative_list_fields_and_counts():
