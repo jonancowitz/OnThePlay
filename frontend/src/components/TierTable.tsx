@@ -40,7 +40,7 @@ const TIER_COLUMN_OPTIONS = [
   { id: 'price', label: 'Price (est.)', locked: false },
 ] as const
 
-const DEFAULT_VISIBLE = new Set(['name', 'meta_share', 'tier', 'win_rate', 'ev'])
+const DEFAULT_VISIBLE = new Set(TIER_COLUMN_OPTIONS.map((column) => column.id))
 const TOGGLEABLE_IDS = TIER_COLUMN_OPTIONS.filter((c) => !c.locked).map((c) => c.id)
 
 function parseVisibleColumns(raw: string | null): Set<string> {
