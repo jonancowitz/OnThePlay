@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { imageFor } from '../cardImages'
 import { MIN_N, hasRate, hoverPreviewEnabled, pct } from '../lib'
 import type { ColorGroup, SideboardAgainstRow } from '../types'
+import CardNameArt from './CardNameArt'
 import CardPreview, { type CardHover, type PreviewCard } from './CardPreview'
 
 const COLOR_ORDER: ColorGroup[] = ['W', 'U', 'B', 'R', 'G', 'M', 'C']
@@ -100,26 +101,28 @@ export default function SideboardAgainst({
             {COLOR_LABEL[group]} <span className="font-normal text-dim">({groupRows.length})</span>
           </h3>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[36rem] text-sm">
+            <table className="w-full min-w-[36rem] text-sm sm:table-fixed">
               <thead>
                 <tr className="border-b border-line text-left text-xs uppercase tracking-wider text-dim">
-                  <th className="min-w-40 px-2 py-2 font-medium sm:px-3">Card</th>
+                  <th className="min-w-40 px-2 py-2 font-medium sm:w-[22rem] sm:px-3">Card</th>
                   <th className="w-[7.5rem] px-2 py-2 font-medium sm:w-36 sm:px-3">With card</th>
                   <th className="w-[7.5rem] px-2 py-2 font-medium sm:w-36 sm:px-3">Without</th>
                   <th className="w-[5.5rem] px-2 py-2 font-medium sm:w-28 sm:px-3">Vs without</th>
                 </tr>
               </thead>
               <tbody>
-                {groupRows.map((row) => (
+                {groupRows.map((row, index) => (
                   <tr key={row.card} className="border-b border-line/60">
                     <td
-                      className="min-w-40 cursor-default break-words px-2 py-2 font-medium hover:bg-panel-2 sm:px-3"
+                      className="min-w-40 cursor-default break-words px-2 py-2 font-medium sm:px-3"
                       data-testid="sideboard-against-card"
                       onMouseEnter={(e) => show(row.card, e.clientX, e.clientY)}
                       onMouseMove={(e) => show(row.card, e.clientX, e.clientY)}
                       onMouseLeave={() => setHover(null)}
                     >
-                      {row.card}
+                      <CardNameArt card={row.card} images={images} tone={index % 2 === 1 ? 'panel2' : 'panel'}>
+                        {row.card}
+                      </CardNameArt>
                     </td>
                     <td className="px-2 py-2 sm:px-3">
                       <div className="font-medium tabular-nums">{pct(row.win_rate)}</div>

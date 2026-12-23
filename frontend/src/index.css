@@ -102,6 +102,76 @@ table tbody tr:nth-child(even) {
   scroll-margin-top: 1.25rem;
 }
 
+/* Card art behind the right of a listed card name, faded from the left. */
+.card-name-art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: min(100%, 22rem);
+  min-height: 2.75rem;
+  overflow: hidden;
+}
+
+.card-name-art__art,
+.card-name-art__fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.card-name-art__art {
+  left: auto;
+  width: 70%;
+  background-size: cover;
+  background-position: 55% 38%;
+  background-repeat: no-repeat;
+  opacity: 0.96;
+  filter: brightness(1.08) saturate(1.06);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.35) 14%, #000 32%, #000 90%, rgb(0 0 0 / 0.35) 100%);
+  mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.35) 14%, #000 32%, #000 90%, rgb(0 0 0 / 0.35) 100%);
+}
+
+.card-name-art--panel .card-name-art__fade {
+  background: linear-gradient(
+    to right,
+    #101216 0%,
+    #101216 18%,
+    rgb(16 18 22 / 0.97) 30%,
+    rgb(16 18 22 / 0.88) 42%,
+    rgb(16 18 22 / 0.70) 54%,
+    rgb(16 18 22 / 0.48) 66%,
+    rgb(16 18 22 / 0.26) 78%,
+    rgb(16 18 22 / 0.12) 90%,
+    rgb(16 18 22 / 0.20) 100%
+  );
+}
+
+.card-name-art--panel2 .card-name-art__fade {
+  background: linear-gradient(
+    to right,
+    #171a1f 0%,
+    #171a1f 18%,
+    rgb(23 26 31 / 0.97) 30%,
+    rgb(23 26 31 / 0.88) 42%,
+    rgb(23 26 31 / 0.70) 54%,
+    rgb(23 26 31 / 0.48) 66%,
+    rgb(23 26 31 / 0.26) 78%,
+    rgb(23 26 31 / 0.12) 90%,
+    rgb(23 26 31 / 0.20) 100%
+  );
+}
+
+.card-name-art__label {
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 1px 3px rgb(7 8 10 / 0.9), 0 0 10px rgb(7 8 10 / 0.45);
+}
+
+td:has(.card-name-art) {
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
