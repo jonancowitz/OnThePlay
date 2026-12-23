@@ -32,6 +32,23 @@ FAMILY_MIN_SHARE = 0.5
 COLOR_MIN_SHARE = 0.25
 HISTORY_WEEKS = 8
 
+# Hand-set labels. These win over the weekly Melee vote so a later run cannot
+# restore the rule name or a different registered title. golgari-dread-return
+# stays on the rule name until the Spy split is published.
+HARDCODED_DISPLAY_LABELS: dict[str, str] = {
+    "mono-red-snacker": "Mono-Red Madness",
+    "boros-snacker": "Boros Moxite",
+    "mono-red-goblins": "Mono-Red Rally",
+    "green-tron": "Monster Tron",
+    "affinity": "Esper Affinity",
+    "golgari-lembas": "Golgari Food",
+    "tron": "Pactdoll Tron",
+    "mono-blue-flicker": "UWx Familiars",
+    "simic-fog": "Turbo Fog",
+    "mono-black-aristocrats": "Mono Black Sac",
+    "green-ramp": "Gruul Ponza",
+}
+
 
 def iso_week(day: date) -> str:
     year, week, _ = day.isocalendar()
@@ -169,6 +186,16 @@ def _consecutive_leader(history: dict[str, str | None], week: str) -> str | None
     return this if this and this == last else None
 
 
+def apply_hardcoded_display_labels(labels: dict[str, Any]) -> None:
+    """Force the hand-set labels onto matching archetype entries."""
+    for slug, label in HARDCODED_DISPLAY_LABELS.items():
+        entry = labels.get(slug)
+        if not entry:
+            continue
+        entry["display_label"] = label
+        entry["label_source"] = "hardcoded"
+
+
 def build_display_names(
     conn: sqlite3.Connection,
     rules: RuleSet,
@@ -272,6 +299,8 @@ def build_display_names(
         for key, n in counts.items():
             if key != "melee_decks":
                 parse_stats[key] += n
+
+    apply_hardcoded_display_labels(labels)
 
     return {
         "format": rules.format,

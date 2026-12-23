@@ -370,6 +370,10 @@ How a title becomes a label:
    before it replaces the rule name as `display_label`. The rule name is only the fallback.
 4. A failed fetch keeps that archetype's previous entry. Labels use the fixed 60-day
    all-events set, so they do not change with the UI's window or player floor.
+5. A small set of slugs have hardcoded `display_label` values in
+   `HARDCODED_DISPLAY_LABELS` (`src/ontheplay/display_names.py`) and the matching
+   frontend map. Those labels win over the weekly vote. `golgari-dread-return` is
+   not in that set.
 
 `archetype_rules.yaml` is never edited. `ontheplay lint-rules` uses the same
 dictionary and fails when a hand-written rule name's color words disagree with its

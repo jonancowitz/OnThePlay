@@ -9,9 +9,35 @@ interface DisplayNamesFile {
   labels?: Record<string, { rule_name?: string; display_label?: string | null }>
 }
 
+// Hand-set labels. These win over display_names.json so a weekly Melee vote
+// cannot restore the rule name. golgari-dread-return is omitted until the Spy
+// split is on the site. mono-green-elves stays Mono-Green Elves.
+export const HARDCODED_DISPLAY_NAMES: Record<string, string> = {
+  'mono-red-snacker': 'Mono-Red Madness',
+  'boros-snacker': 'Boros Moxite',
+  'mono-red-goblins': 'Mono-Red Rally',
+  'green-tron': 'Monster Tron',
+  affinity: 'Esper Affinity',
+  'golgari-lembas': 'Golgari Food',
+  tron: 'Pactdoll Tron',
+  'mono-blue-flicker': 'UWx Familiars',
+  'simic-fog': 'Turbo Fog',
+  'mono-black-aristocrats': 'Mono Black Sac',
+  'green-ramp': 'Gruul Ponza',
+}
+
 // One fixed label set (the pipeline's 60-day, all-events vote), so a deck's name never
 // changes with the time window or the player floor. Loaded once per page load.
 let pending: Promise<Record<string, DisplayLabel>> | null = null
+
+function applyHardcoded(labels: Record<string, DisplayLabel>): Record<string, DisplayLabel> {
+  const out = { ...labels }
+  for (const [slug, label] of Object.entries(HARDCODED_DISPLAY_NAMES)) {
+    const prev = out[slug]
+    out[slug] = { label, ruleName: prev?.ruleName ?? label }
+  }
+  return out
+}
 
 function load(): Promise<Record<string, DisplayLabel>> {
   pending ??= fetch(`${import.meta.env.BASE_URL}data/display_names.json`)
@@ -22,9 +48,9 @@ function load(): Promise<Record<string, DisplayLabel>> {
         const label = entry.display_label?.trim()
         if (label) out[slug] = { label, ruleName: entry.rule_name ?? label }
       }
-      return out
+      return applyHardcoded(out)
     })
-    .catch(() => ({}))
+    .catch(() => applyHardcoded({}))
   return pending
 }
 

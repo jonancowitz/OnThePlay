@@ -27,8 +27,8 @@
   "labels": {
     "affinity": {
       "rule_name": "Affinity",
-      "display_label": "Affinity",
-      "label_source": "rule",
+      "display_label": "Esper Affinity",
+      "label_source": "hardcoded",
       "leader": {
         "title": "Esper Affinity",
         "decks": 128
@@ -176,8 +176,8 @@
     },
     "boros-snacker": {
       "rule_name": "Boros Snacker",
-      "display_label": "Boros Snacker",
-      "label_source": "rule",
+      "display_label": "Boros Moxite",
+      "label_source": "hardcoded",
       "leader": {
         "title": "Mardu Moxite",
         "decks": 44
@@ -592,8 +592,8 @@
     },
     "golgari-lembas": {
       "rule_name": "Golgari Lembas",
-      "display_label": "Golgari Lembas",
-      "label_source": "rule",
+      "display_label": "Golgari Food",
+      "label_source": "hardcoded",
       "leader": {
         "title": "Golgari Gardens",
         "decks": 30
@@ -643,8 +643,8 @@
     },
     "green-ramp": {
       "rule_name": "Green Ramp",
-      "display_label": "Green Ramp",
-      "label_source": "rule",
+      "display_label": "Gruul Ponza",
+      "label_source": "hardcoded",
       "leader": {
         "title": "Gruul Ponza",
         "decks": 7
@@ -693,8 +693,8 @@
     },
     "green-tron": {
       "rule_name": "Green Tron",
-      "display_label": "Green Tron",
-      "label_source": "rule",
+      "display_label": "Monster Tron",
+      "label_source": "hardcoded",
       "leader": {
         "title": "Temur Tron",
         "decks": 69
@@ -1021,8 +1021,8 @@
     },
     "mono-black-aristocrats": {
       "rule_name": "Mono-Black Aristocrats",
-      "display_label": "Mono-Black Aristocrats",
-      "label_source": "rule",
+      "display_label": "Mono Black Sac",
+      "label_source": "hardcoded",
       "leader": {
         "title": "Mono-Black Aggro",
         "decks": 24
@@ -1153,8 +1153,8 @@
     },
     "mono-blue-flicker": {
       "rule_name": "Mono-Blue Flicker",
-      "display_label": "Mono-Blue Flicker",
-      "label_source": "rule",
+      "display_label": "UWx Familiars",
+      "label_source": "hardcoded",
       "leader": {
         "title": "Jeskai Ephemerate",
         "decks": 6
@@ -1361,8 +1361,8 @@
     },
     "mono-red-goblins": {
       "rule_name": "Mono-Red Goblins",
-      "display_label": "Mono-Red Goblins",
-      "label_source": "rule",
+      "display_label": "Mono-Red Rally",
+      "label_source": "hardcoded",
       "leader": {
         "title": "Mono-Red Aggro",
         "decks": 79
@@ -1437,8 +1437,8 @@
     },
     "mono-red-snacker": {
       "rule_name": "Mono-Red Snacker",
-      "display_label": "Mono-Red Snacker",
-      "label_source": "rule",
+      "display_label": "Mono-Red Madness",
+      "label_source": "hardcoded",
       "leader": {
         "title": "Mono-Red Madness Burn",
         "decks": 190
@@ -1710,8 +1710,8 @@
     },
     "simic-fog": {
       "rule_name": "Simic Fog",
-      "display_label": "Simic Fog",
-      "label_source": "rule",
+      "display_label": "Turbo Fog",
+      "label_source": "hardcoded",
       "leader": {
         "title": "Simic Turbofog",
         "decks": 17
@@ -1804,8 +1804,8 @@
     },
     "tron": {
       "rule_name": "Tron",
-      "display_label": "Tron",
-      "label_source": "rule",
+      "display_label": "Pactdoll Tron",
+      "label_source": "hardcoded",
       "leader": {
         "title": "Golgari Altar Tron",
         "decks": 47

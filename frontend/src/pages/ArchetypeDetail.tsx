@@ -224,7 +224,7 @@ function LoadedArchetype({ archetype: a, data }: { archetype: Archetype; data: V
           </h2>
           {a.rule_name && (
             <p className="mt-0.5 text-xs text-dim" data-testid="rule-name">
-              Melee label. Classified by the rule “{a.rule_name}”.
+              Display name. Classified by the rule “{a.rule_name}”.
             </p>
           )}
         </div>
