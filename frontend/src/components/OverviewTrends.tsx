@@ -1,0 +1,57 @@
+import { useMemo, useState } from 'react'
+import { useDisplayNames } from '../displayNames'
+import type { EventSize, Source } from '../types'
+import { useWeeklyTrends, type TrendWeeks } from '../weekly'
+import ChartRange from './ChartRange'
+import MetaShareTrend from './MetaShareTrend'
+import Panel from './Panel'
+import WinRateTrend from './WinRateTrend'
+
+export default function OverviewTrends({
+  source,
+  size,
+  names,
+}: {
+  source: Source
+  size: EventSize
+  names: Record<string, string>
+}) {
+  const { data, error } = useWeeklyTrends()
+  const { labels } = useDisplayNames()
+  const [shareRange, setShareRange] = useState<TrendWeeks>(12)
+  const [rateRange, setRateRange] = useState<TrendWeeks>(12)
+  const labelNames = useMemo(() => {
+    const out = { ...names }
+    for (const [id, label] of Object.entries(labels)) out[id] = label.label
+    return out
+  }, [labels, names])
+
+  return (
+    <>
+      <Panel
+        id="section-share-trend"
+        title="Meta share over time"
+        subtitle="Each week is a continuous slice that adds up to 100%. Other sits on the bottom. The top 16 decks by share in this chart range stack above it. A star marks a partial week. Source and event size follow the filters above. The chart range does not."
+      >
+        <div className="mb-2 px-1">
+          <ChartRange value={shareRange} onChange={setShareRange} />
+        </div>
+        {error && <p className="p-4 text-sm text-dim">Could not load weekly trends ({error}).</p>}
+        {!error && !data && <p className="p-4 text-sm text-dim">Loading weekly trends…</p>}
+        {data && <MetaShareTrend data={data} source={source} size={size} range={shareRange} names={labelNames} />}
+      </Panel>
+      <Panel
+        id="section-win-rate-trend"
+        title="Win rate over time"
+        subtitle="Weekly match win rate for the top 9 decks in this chart range. Draws and mirrors are left out. Fainter dots are weeks under 40 games. The pale line is 50%. The line curves through the weekly points. Source and event size follow the filters above. The chart range does not."
+      >
+        <div className="mb-2 px-1">
+          <ChartRange value={rateRange} onChange={setRateRange} />
+        </div>
+        {error && <p className="p-4 text-sm text-dim">Could not load weekly trends ({error}).</p>}
+        {!error && !data && <p className="p-4 text-sm text-dim">Loading weekly trends…</p>}
+        {data && <WinRateTrend data={data} source={source} size={size} range={rateRange} names={labelNames} />}
+      </Panel>
+    </>
+  )
+}

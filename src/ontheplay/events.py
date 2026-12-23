@@ -326,4 +326,7 @@ def export_events(
         for r in conn.execute("SELECT name, image_uri FROM cards WHERE image_uri IS NOT NULL")
     }
     written.append(write_json(Path(out_dir) / "card_images.json", images, compact=True))
+    from .weekly import write_weekly
+
+    written.append(write_weekly(out_dir))
     return written
