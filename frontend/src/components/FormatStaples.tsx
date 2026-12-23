@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { imageFor } from '../cardImages'
 import { hoverPreviewEnabled, pct } from '../lib'
 import type { CardCensus, CardCensusRow, TimeWindow } from '../types'
+import CardNameArt from './CardNameArt'
 import CardPreview, { type CardHover, type PreviewCard } from './CardPreview'
 
 const STAPLE_RATE = 0.15
@@ -140,6 +141,8 @@ export default function FormatStaples({
                 scale={scale}
                 priorKnown={priorKnown}
                 headers={headers}
+                images={images}
+                tone={index % 2 === 1 ? 'panel2' : 'panel'}
                 onToggle={() => setOpen(expanded ? null : row.card)}
                 onHover={show}
                 onLeave={() => setHover(null)}
@@ -177,6 +180,8 @@ function StapleRow({
   scale,
   priorKnown,
   headers,
+  images,
+  tone,
   onToggle,
   onHover,
   onLeave,
@@ -186,6 +191,8 @@ function StapleRow({
   scale: number
   priorKnown: boolean
   headers: { current: string; prior: string }
+  images: Record<string, string>
+  tone: 'panel' | 'panel2'
   onToggle: () => void
   onHover: (card: string, x: number, y: number) => void
   onLeave: () => void
@@ -207,12 +214,14 @@ function StapleRow({
         }}
         data-testid="staple-card"
         aria-expanded={expanded}
-        className="cursor-pointer text-left font-medium hover:text-accent"
+        className="w-full cursor-pointer text-left font-medium hover:text-accent"
         onMouseEnter={(e) => onHover(row.card, e.clientX, e.clientY)}
         onMouseMove={(e) => onHover(row.card, e.clientX, e.clientY)}
         onMouseLeave={onLeave}
       >
-        {row.card}
+        <CardNameArt card={row.card} images={images} tone={tone}>
+          {row.card}
+        </CardNameArt>
       </button>
       <div
         className="relative h-2.5 w-full rounded-full bg-bg"

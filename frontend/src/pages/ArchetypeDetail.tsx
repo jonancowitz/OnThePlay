@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { imageFor, useCardImages } from '../cardImages'
+import CardNameArt from '../components/CardNameArt'
 import CardPreview, { type CardHover, type PreviewCard } from '../components/CardPreview'
 import DeckList from '../components/DeckList'
 import EventMatchupFlags from '../components/EventMatchupFlags'
@@ -86,7 +87,7 @@ function FlexTable({
         <table className="w-full text-sm" data-testid={testId}>
           <thead>
             <tr className="border-b border-line text-left text-xs uppercase tracking-wider text-dim">
-              <th className="px-3 py-2 font-medium">Card</th>
+              <th className="min-w-40 px-3 py-2 font-medium">Card</th>
               {columns.map((c) => (
                 <th key={c} className="whitespace-nowrap px-3 py-2 font-medium">
                   {c} {c === 1 ? 'copy' : 'copies'}
@@ -95,16 +96,18 @@ function FlexTable({
             </tr>
           </thead>
           <tbody>
-            {slots.map((s) => (
+            {slots.map((s, index) => (
               <tr key={`${s.card}-${s.board}`} className="border-b border-line/60">
                 <td
-                  className="cursor-default px-3 py-2 font-medium hover:bg-panel-2"
+                  className="min-w-40 cursor-default px-3 py-2 font-medium"
                   data-testid="flex-card"
                   onMouseEnter={(e) => show(s.card, e.clientX, e.clientY)}
                   onMouseMove={(e) => show(s.card, e.clientX, e.clientY)}
                   onMouseLeave={() => setHover(null)}
                 >
-                  {s.card}
+                  <CardNameArt card={s.card} images={images} tone={index % 2 === 1 ? 'panel2' : 'panel'}>
+                    {s.card}
+                  </CardNameArt>
                 </td>
                 {columns.map((c) => (
                   <FlexCell key={c} s={s.copies[String(c)]} deckWinRate={deckWinRate} />

@@ -4,6 +4,7 @@ import { imageFor } from '../cardImages'
 import { highImpactRows, IMPACT_MIN_DECKS, IMPACT_MIN_GAP, IMPACT_MIN_GAMES, type HighImpactRow } from '../features/high-impact'
 import { hoverPreviewEnabled, pct } from '../lib'
 import type { Archetype, HighImpactExportRow } from '../types'
+import CardNameArt from './CardNameArt'
 import CardPreview, { type CardHover, type PreviewCard } from './CardPreview'
 import ScrollHint from './ScrollHint'
 
@@ -60,7 +61,7 @@ export default function HighImpactCards({
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-line text-left text-xs uppercase tracking-wider text-dim">
-              <th scope="col" className="px-3 py-2 font-medium">Card</th>
+              <th scope="col" className="min-w-40 px-3 py-2 font-medium">Card</th>
               <th scope="col" className="px-3 py-2 font-medium">Deck</th>
               <th scope="col" className="px-3 py-2 font-medium">Without</th>
               <th scope="col" className="px-3 py-2 font-medium">With</th>
@@ -68,8 +69,16 @@ export default function HighImpactCards({
             </tr>
           </thead>
           <tbody>
-            {shown.map((row) => (
-              <ImpactRow key={`${row.archetypeId}-${row.card}-${row.board}`} row={row} search={search} onHover={show} onLeave={() => setHover(null)} />
+            {shown.map((row, index) => (
+              <ImpactRow
+                key={`${row.archetypeId}-${row.card}-${row.board}`}
+                row={row}
+                search={search}
+                images={images}
+                tone={index % 2 === 1 ? 'panel2' : 'panel'}
+                onHover={show}
+                onLeave={() => setHover(null)}
+              />
             ))}
           </tbody>
         </table>
@@ -85,27 +94,33 @@ export default function HighImpactCards({
 function ImpactRow({
   row,
   search,
+  images,
+  tone,
   onHover,
   onLeave,
 }: {
   row: HighImpactRow
   search: string
+  images: Record<string, string>
+  tone: 'panel' | 'panel2'
   onHover: (card: string, x: number, y: number) => void
   onLeave: () => void
 }) {
   return (
     <tr className="border-b border-line/60">
       <td
-        className="cursor-default px-3 py-2 font-medium hover:bg-panel-2"
+        className="min-w-40 cursor-default px-3 py-2 font-medium"
         data-testid="high-impact-card"
         onMouseEnter={(e) => onHover(row.card, e.clientX, e.clientY)}
         onMouseMove={(e) => onHover(row.card, e.clientX, e.clientY)}
         onMouseLeave={onLeave}
       >
-        {row.card}
-        <span className="ml-1 whitespace-nowrap text-[11px] font-normal text-dim">
-          {row.packageCards ? 'package' : row.board === 'side' ? 'side' : 'main'}
-        </span>
+        <CardNameArt card={row.card} images={images} tone={tone}>
+          {row.card}
+          <span className="ml-1 whitespace-nowrap text-[11px] font-normal text-dim">
+            {row.packageCards ? 'package' : row.board === 'side' ? 'side' : 'main'}
+          </span>
+        </CardNameArt>
       </td>
       <td className="px-3 py-2">
         <Link to={{ pathname: `/archetype/${row.archetypeId}`, search }} className="text-accent hover:underline">
