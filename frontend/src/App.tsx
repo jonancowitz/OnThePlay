@@ -1,4 +1,4 @@
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import EmptyState from './components/EmptyState'
 import FilterBar from './components/FilterBar'
 import CopyViewLink from './features/copy-view-link'
@@ -27,7 +27,9 @@ export default function App() {
       <header data-testid="app-header" className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-baseline gap-2">
           <h1 className="font-mono text-lg font-semibold tracking-tight text-accent">
-            OnThePlay
+            <Link to={{ pathname: '/', search }} className="hover:underline">
+              OnThePlay
+            </Link>
           </h1>
           <span className="rounded-full border border-line px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-dim">Pauper</span>
         </div>
