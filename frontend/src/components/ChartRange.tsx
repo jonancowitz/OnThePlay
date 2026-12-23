@@ -3,9 +3,11 @@ import { TREND_WEEK_CHOICES, type TrendWeeks } from '../weekly'
 export default function ChartRange({
   value,
   onChange,
+  smoothDaily = false,
 }: {
   value: TrendWeeks
   onChange: (weeks: TrendWeeks) => void
+  smoothDaily?: boolean
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2" data-testid="chart-range">
@@ -21,10 +23,15 @@ export default function ChartRange({
             value === weeks ? 'bg-accent text-bg' : 'border border-line text-dim hover:text-ink'
           }`}
         >
-          {weeks} weeks
+          {weeks} weeks{smoothDaily && weeks === 4 ? '*' : ''}
         </button>
       ))}
-      <span className="text-[11px] text-accent">This chart has its own range. The page time window does not change it.</span>
+      <span className="text-[11px] text-accent">Chart range is separate from the page time window.</span>
+      {smoothDaily && value === 4 && (
+        <span className="text-[11px] text-accent" data-testid="daily-wr-smooth-note">
+          * Daily win rates use a 5-day rolling window.
+        </span>
+      )}
     </div>
   )
 }

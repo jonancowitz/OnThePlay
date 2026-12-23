@@ -31,7 +31,7 @@ export default function OverviewTrends({
       <Panel
         id="section-share-trend"
         title="Meta share over time"
-        subtitle="Each week is a continuous slice that adds up to 100%. Other sits on the bottom. The top 16 decks by share in this chart range stack above it. A star marks a partial week. Source and event size follow the filters above. The chart range does not."
+        subtitle="Each point adds up to 100%. Other sits on the bottom. The top 16 decks by share in this chart range stack above it. Twelve weeks uses complete weeks. Eight weeks uses two-day points. Four weeks uses daily points. Incomplete weeks are left off."
       >
         <div className="mb-2 px-1">
           <ChartRange value={shareRange} onChange={setShareRange} />
@@ -43,10 +43,10 @@ export default function OverviewTrends({
       <Panel
         id="section-win-rate-trend"
         title="Win rate over time"
-        subtitle="Weekly match win rate for the top 9 decks in this chart range. Draws and mirrors are left out. Fainter dots are weeks under 40 games. The pale line is 50%. The line curves through the weekly points. Source and event size follow the filters above. The chart range does not."
+        subtitle="Match win rate for the top 9 decks in this chart range. Draws and mirrors are left out. Fainter dots are points under 40 games. The pale line is 50%. Twelve weeks uses complete weeks. Eight weeks uses two-day points. Four weeks uses daily points, with win rates smoothed over a 5-day window."
       >
         <div className="mb-2 px-1">
-          <ChartRange value={rateRange} onChange={setRateRange} />
+          <ChartRange value={rateRange} onChange={setRateRange} smoothDaily />
         </div>
         {error && <p className="p-4 text-sm text-dim">Could not load weekly trends ({error}).</p>}
         {!error && !data && <p className="p-4 text-sm text-dim">Loading weekly trends…</p>}

@@ -19,10 +19,22 @@ export interface WeeklyWeek {
   slices: Record<string, WeeklySlice>
 }
 
+export interface WeeklyDay {
+  date: string
+  slices: Record<string, WeeklySlice>
+}
+
+export interface TrendPoint {
+  key: string
+  label: string
+  slices: Record<string, WeeklySlice>
+}
+
 export interface WeeklyFile {
   generated_at: string
   window: { since?: string; until?: string; days?: number }
   weeks: WeeklyWeek[]
+  days?: WeeklyDay[]
 }
 
 export const TREND_COLORS = [
@@ -73,19 +85,62 @@ export function useWeeklyTrends(): { data: WeeklyFile | null; error: string | nu
   return { data, error }
 }
 
-export function weeksForRange(weeks: WeeklyWeek[], count: TrendWeeks): WeeklyWeek[] {
-  return weeks.slice(Math.max(0, weeks.length - count))
+export function completeWeeks(weeks: WeeklyWeek[]): WeeklyWeek[] {
+  return weeks.filter((week) => !week.partial)
 }
 
-export function sliceOf(week: WeeklyWeek, source: Source, size: EventSize): WeeklySlice | null {
-  return week.slices[sliceKey(source, size)] ?? null
+export function pointsForRange(data: WeeklyFile, count: TrendWeeks): TrendPoint[] {
+  const weeks = completeWeeks(data.weeks)
+  const chosen = weeks.slice(Math.max(0, weeks.length - count))
+  if (count === 12 || !data.days?.length || !chosen.length) {
+    return chosen.map((week) => ({ key: week.start, label: weekLabel(week), slices: week.slices }))
+  }
+  const start = chosen[0].start
+  const end = chosen[chosen.length - 1].end
+  const days = data.days.filter((day) => day.date >= start && day.date <= end)
+  if (count === 4) {
+    return days.map((day) => ({ key: day.date, label: dayLabel(day.date), slices: day.slices }))
+  }
+  const buckets: TrendPoint[] = []
+  for (let i = 0; i < days.length; i += 2) {
+    const group = days.slice(i, i + 2)
+    buckets.push({
+      key: group[0].date,
+      label: dayLabel(group[0].date),
+      slices: mergeSlices(group.map((day) => day.slices)),
+    })
+  }
+  return buckets
 }
 
-export function rankedDecks(weeks: WeeklyWeek[], source: Source, size: EventSize): { id: string; decks: number; share: number }[] {
+function mergeSlices(groups: Record<string, WeeklySlice>[]): Record<string, WeeklySlice> {
+  const out: Record<string, WeeklySlice> = {}
+  for (const slices of groups) {
+    for (const [key, slice] of Object.entries(slices)) {
+      const slot = out[key] ?? { decks: 0, decks_by_archetype: {}, matches: {} }
+      slot.decks += slice.decks
+      for (const [id, count] of Object.entries(slice.decks_by_archetype)) {
+        slot.decks_by_archetype[id] = (slot.decks_by_archetype[id] ?? 0) + count
+      }
+      for (const [id, rec] of Object.entries(slice.matches)) {
+        const prev = slot.matches[id] ?? { wins: 0, losses: 0 }
+        slot.matches[id] = { wins: prev.wins + rec.wins, losses: prev.losses + rec.losses }
+      }
+      out[key] = slot
+    }
+  }
+  return out
+}
+
+export function sliceOf(point: { slices: Record<string, WeeklySlice> }, source: Source, size: EventSize): WeeklySlice | null {
+  return point.slices[sliceKey(source, size)] ?? null
+}
+
+export function rankedDecks(points: { slices: Record<string, WeeklySlice> }[], source: Source, size: EventSize): { id: string; decks: number; share: number }[] {
   const totals = new Map<string, number>()
   let decks = 0
-  for (const week of weeks) {
-    const slice = sliceOf(week, source, size)
+  for (const point of points) {
+    const slice = sliceOf(point, source, size)
     if (!slice) continue
     decks += slice.decks
     for (const [id, count] of Object.entries(slice.decks_by_archetype)) {
@@ -100,7 +155,12 @@ export function rankedDecks(weeks: WeeklyWeek[], source: Source, size: EventSize
 
 export function weekLabel(week: WeeklyWeek): string {
   const [, month, day] = week.start.split('-')
-  return `${Number(month)}/${Number(day)}${week.partial ? '*' : ''}`
+  return `${Number(month)}/${Number(day)}`
+}
+
+export function dayLabel(iso: string): string {
+  const [, month, day] = iso.split('-')
+  return `${Number(month)}/${Number(day)}`
 }
 
 export function matchRate(slice: WeeklySlice | null, id: string): { rate: number | null; n: number } {
@@ -108,4 +168,35 @@ export function matchRate(slice: WeeklySlice | null, id: string): { rate: number
   if (!rec) return { rate: null, n: 0 }
   const n = rec.wins + rec.losses
   return { rate: n ? rec.wins / n : null, n }
+}
+
+export const DAILY_WR_RADIUS = 2
+
+export function usesDailyWinRateSmoothing(range: TrendWeeks): boolean {
+  return range === 4
+}
+
+export function rollingMatchRate(
+  days: WeeklyDay[],
+  date: string,
+  source: Source,
+  size: EventSize,
+  id: string,
+  radius = DAILY_WR_RADIUS,
+): { rate: number | null; n: number } {
+  const center = Date.parse(`${date}T00:00:00Z`)
+  if (Number.isNaN(center)) return { rate: null, n: 0 }
+  const span = radius * 86_400_000
+  let wins = 0
+  let losses = 0
+  for (const day of days) {
+    const stamp = Date.parse(`${day.date}T00:00:00Z`)
+    if (Number.isNaN(stamp) || Math.abs(stamp - center) > span) continue
+    const rec = sliceOf(day, source, size)?.matches[id]
+    if (!rec) continue
+    wins += rec.wins
+    losses += rec.losses
+  }
+  const n = wins + losses
+  return { rate: n ? wins / n : null, n }
 }

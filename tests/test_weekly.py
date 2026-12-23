@@ -82,3 +82,6 @@ def test_weekly_share_and_win_rate_follow_site_rules(tmp_path):
     assert paper_small["decks"] == 2
     assert "paper|16plus" not in week["slices"]
     assert week["slices"]["mtgo|32plus"]["decks"] == 4
+    assert len(payload["days"]) == 1
+    assert payload["days"][0]["date"] == "2026-12-22"
+    assert payload["days"][0]["slices"]["all|all"]["matches"]["burn"] == {"wins": 1, "losses": 0}
