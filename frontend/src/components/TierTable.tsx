@@ -304,7 +304,7 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
                 {hg.headers.map((h) => {
                   const dir = h.column.getIsSorted()
                   return (
-                    <th key={h.id} className="px-3 py-1.5 font-medium" aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none'}>
+                    <th key={h.id} className="px-2 py-1.5 font-medium" aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none'}>
                       <button type="button" onClick={h.column.getToggleSortingHandler()} className="inline-flex items-center gap-1 uppercase tracking-wider hover:text-ink">
                         {flexRender(h.column.columnDef.header, h.getContext())}
                         <span aria-hidden className="w-3 text-accent">{dir === 'asc' ? '▲' : dir === 'desc' ? '▼' : ''}</span>
@@ -328,7 +328,7 @@ export default function TierTable({ archetypes, source }: { archetypes: Archetyp
                   className={`border-b border-line/60 hover:bg-panel-2/60 ${stripe ? 'bg-panel-2/70' : ''}`}
                 >
                   {r.getVisibleCells().map((c) => (
-                    <td key={c.id} className={`px-2 py-1.5 tabular-nums sm:px-3 ${c.column.id === 'name' ? '' : 'whitespace-nowrap'}`}>
+                    <td key={c.id} className={`px-2 py-1.5 tabular-nums ${c.column.id === 'name' ? '' : 'whitespace-nowrap'}`}>
                       {flexRender(c.column.columnDef.cell, c.getContext())}
                     </td>
                   ))}

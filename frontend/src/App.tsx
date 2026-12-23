@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import EmptyState from './components/EmptyState'
 import FilterBar from './components/FilterBar'
@@ -9,6 +10,14 @@ import ArchetypeDetail from './pages/ArchetypeDetail'
 import Events from './pages/Events'
 import EventDetail from './pages/EventDetail'
 import { useFilters, usePresetData } from './state'
+
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+  return null
+}
 
 const navCls = ({ isActive }: { isActive: boolean }) =>
   `rounded-full px-3 py-1 font-mono text-xs font-medium transition-colors ${
@@ -24,6 +33,7 @@ export default function App() {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-[1760px] flex-col gap-3 px-3 py-3 sm:px-4">
+      <ScrollToTop />
       <header data-testid="app-header" className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-baseline gap-2">
           <h1 className="font-mono text-lg font-semibold tracking-tight text-accent">

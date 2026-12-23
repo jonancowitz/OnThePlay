@@ -4,10 +4,12 @@ export default function ChartRange({
   value,
   onChange,
   smoothDaily = false,
+  availableWeeks,
 }: {
   value: TrendWeeks
   onChange: (weeks: TrendWeeks) => void
   smoothDaily?: boolean
+  availableWeeks?: number
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2" data-testid="chart-range">
@@ -27,6 +29,11 @@ export default function ChartRange({
         </button>
       ))}
       <span className="text-[11px] text-accent">Chart range is separate from the page time window.</span>
+      {availableWeeks !== undefined && availableWeeks < value && (
+        <span className="text-[11px] text-dim" data-testid="chart-range-available">
+          Showing {availableWeeks} complete {availableWeeks === 1 ? 'week' : 'weeks'}.
+        </span>
+      )}
       {smoothDaily && value === 4 && (
         <span className="text-[11px] text-accent" data-testid="daily-wr-smooth-note">
           * Daily win rates use a 5-day rolling window.

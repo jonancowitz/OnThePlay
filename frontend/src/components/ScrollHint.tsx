@@ -3,5 +3,5 @@ export default function ScrollHint({
 }: {
   children?: string
 }) {
-  return <p className="mb-2 px-1 text-[11px] text-dim md:hidden">{children}</p>
+  return <p className="mb-2 px-1 text-[11px] text-dim">{children}</p>
 }

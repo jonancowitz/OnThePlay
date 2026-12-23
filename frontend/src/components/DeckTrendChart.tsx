@@ -10,6 +10,7 @@ import {
   pointsForRange,
   rollingMatchRate,
   usesWinRateSmoothing,
+  completeWeekCount,
   type TrendWeeks,
   type WeeklyFile,
 } from '../weekly'
@@ -87,7 +88,7 @@ export default function DeckTrendChart({
   return (
     <div data-testid="deck-trend" ref={root}>
       <div className="mb-2 flex flex-wrap items-center gap-3">
-        <ChartRange value={range} onChange={setRange} smoothDaily />
+        <ChartRange value={range} onChange={setRange} smoothDaily availableWeeks={completeWeekCount(data)} />
         <div className="relative">
           <button
             type="button"
