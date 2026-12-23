@@ -195,6 +195,8 @@ def export_events(
     index_rows = []
 
     decks_by_event: dict[int, list] = defaultdict(list)
+    # load_decks rewrites Omenpaths printed names to oracle names, so event 75s
+    # and card_images.json (keyed by oracle name) stay aligned.
     for deck in load_decks(conn, format_key, since=since, until=until):
         decks_by_event[deck.tournament_id].append(deck)
 

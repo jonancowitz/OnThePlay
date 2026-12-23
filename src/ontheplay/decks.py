@@ -13,7 +13,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from typing import Iterator
 
-from .names import CardIndex, normalize_name
+from .names import CardIndex, canonical_card_name, normalize_name
 from .parser import normalize_keys, _parse_cards
 
 BASIC_LAND_KEYS = frozenset(
@@ -56,7 +56,12 @@ def _board(entries, index: CardIndex, names_by_oracle: dict[str, str], display: 
     board: dict[str, int] = defaultdict(int)
     for entry in entries:
         oracle_id = index.lookup(entry.name)
-        name = names_by_oracle.get(oracle_id, entry.name) if oracle_id else entry.name
+        if oracle_id:
+            name = names_by_oracle.get(oracle_id) or canonical_card_name(entry.name)
+        else:
+            # Keep the oracle name even when the card row is missing, so
+            # Omenpaths printed names still merge with their counterparts.
+            name = canonical_card_name(entry.name)
         key = normalize_name(name)
         board[key] += entry.quantity
         display.setdefault(key, name)

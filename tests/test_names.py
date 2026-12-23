@@ -1,6 +1,6 @@
 import pytest
 
-from ontheplay.names import CardIndex, name_keys, normalize_name
+from ontheplay.names import CardIndex, canonical_card_name, name_keys, normalize_name
 
 
 @pytest.mark.parametrize(
@@ -44,3 +44,11 @@ def test_full_name_beats_face_collision():
     index.add("Wear // Tear", "oid-split")
     index.add("Wear", "oid-single")
     assert index.lookup("Wear") == "oid-single"
+
+
+def test_omenpaths_printed_name_maps_to_oracle():
+    assert canonical_card_name("Wonderweave Aerialist") == "Skyward Spider"
+    assert canonical_card_name("Shock") == "Shock"
+    index = CardIndex()
+    index.add("Skyward Spider", "oid-skyward")
+    assert index.lookup("Wonderweave Aerialist") == "oid-skyward"
