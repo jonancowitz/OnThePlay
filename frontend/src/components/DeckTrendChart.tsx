@@ -32,6 +32,7 @@ export default function DeckTrendChart({
 }) {
   const [range, setRange] = useState<TrendWeeks>(12)
   const [compareId, setCompareId] = useState<string | null>(null)
+  const [hovered, setHovered] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const points = pointsForRange(data, range)
@@ -163,42 +164,56 @@ export default function DeckTrendChart({
             <ReferenceLine yAxisId="rate" y={0.5} stroke={THEME.dim} strokeDasharray="4 4" />
             <Tooltip
               content={({ active, payload, label }) => {
-                if (!active || !payload?.length) return null
-                const row = payload[0]?.payload
+                if (!active || !hovered || !payload?.length) return null
+                const item = payload.find((entry) => String(entry.dataKey) === hovered)
+                if (!item) return null
+                const row = item.payload
+                const lines: Record<string, { label: string; value: string; color: string }> = {
+                  share: { label: 'Share', value: pct(Number(row.share)), color: THEME.under },
+                  rate: { label: 'Win rate', value: `${row.rate == null ? '–' : pct(Number(row.rate))} · n=${row.n}`, color: THEME.good },
+                  compareShare: { label: `${compareName} share`, value: pct(Number(row.compareShare)), color: THEME.accent },
+                  compareRate: { label: `${compareName} win rate`, value: `${row.compareRate == null ? '–' : pct(Number(row.compareRate))} · n=${row.compareN}`, color: THEME.bad },
+                }
+                const line = lines[hovered]
+                if (!line) return null
                 return (
-                  <div className="rounded-xl border border-line bg-panel px-3 py-2 text-xs shadow-xl">
+                  <div className="rounded-xl border border-line bg-panel px-3 py-2 text-xs shadow-xl" data-testid="deck-trend-tooltip">
                     <div className="font-mono text-dim">{label}</div>
-                    <div className="mt-1 text-under">Share {pct(Number(row.share))}</div>
-                    <div className="text-good">Win rate {row.rate == null ? '–' : pct(Number(row.rate))} · n={row.n}</div>
-                    {compareId && (
-                      <>
-                        <div className="mt-1 text-accent">{compareName} share {pct(Number(row.compareShare))}</div>
-                        <div className="text-bad">{compareName} win rate {row.compareRate == null ? '–' : pct(Number(row.compareRate))} · n={row.compareN}</div>
-                      </>
-                    )}
+                    <div className="mt-0.5 flex justify-between gap-4">
+                      <span style={{ color: line.color }}>{line.label}</span>
+                      <span className="tabular-nums">{line.value}</span>
+                    </div>
                   </div>
                 )
               }}
             />
-            <Line yAxisId="share" type="monotone" dataKey="share" stroke={THEME.under} strokeWidth={2.4} dot={{ r: 3 }} isAnimationActive={false} />
+            <Line yAxisId="share" type="monotone" dataKey="share" stroke={THEME.under} strokeWidth={hovered === 'share' ? 3.2 : 2.4} strokeOpacity={hovered && hovered !== 'share' ? 0.25 : 1} dot={{ r: 3 }} activeDot={hovered === 'share' ? { r: 5 } : false} isAnimationActive={false} onMouseEnter={() => setHovered('share')} onMouseLeave={() => setHovered(null)} />
+            <Line yAxisId="share" type="monotone" dataKey="share" stroke="transparent" strokeWidth={14} dot={false} activeDot={false} legendType="none" tooltipType="none" isAnimationActive={false} onMouseEnter={() => setHovered('share')} onMouseLeave={() => setHovered(null)} />
             <Line
               yAxisId="rate"
               type="monotone"
               dataKey="rate"
               stroke={THEME.good}
-              strokeWidth={2.4}
+              strokeWidth={hovered === 'rate' ? 3.2 : 2.4}
+              strokeOpacity={hovered && hovered !== 'rate' ? 0.25 : 1}
               connectNulls={false}
               isAnimationActive={false}
+              activeDot={hovered === 'rate' ? { r: 5 } : false}
+              onMouseEnter={() => setHovered('rate')}
+              onMouseLeave={() => setHovered(null)}
               dot={(props) => {
                 const n = Number(props.payload?.n ?? 0)
                 if (props.cx == null || props.cy == null || props.value == null) return null
                 return <circle cx={props.cx} cy={props.cy} r={3} fill={THEME.good} opacity={n >= THIN_N ? 1 : 0.45} />
               }}
             />
+            <Line yAxisId="rate" type="monotone" dataKey="rate" stroke="transparent" strokeWidth={14} dot={false} activeDot={false} legendType="none" tooltipType="none" connectNulls={false} isAnimationActive={false} onMouseEnter={() => setHovered('rate')} onMouseLeave={() => setHovered(null)} />
             {compareId && (
               <>
-                <Line yAxisId="share" type="monotone" dataKey="compareShare" stroke={THEME.accent} strokeWidth={2.2} strokeDasharray="6 4" dot={{ r: 3 }} isAnimationActive={false} />
-                <Line yAxisId="rate" type="monotone" dataKey="compareRate" stroke={THEME.bad} strokeWidth={2.2} strokeDasharray="6 4" connectNulls={false} dot={{ r: 3 }} isAnimationActive={false} />
+                <Line yAxisId="share" type="monotone" dataKey="compareShare" stroke={THEME.accent} strokeWidth={hovered === 'compareShare' ? 3 : 2.2} strokeOpacity={hovered && hovered !== 'compareShare' ? 0.25 : 1} strokeDasharray="6 4" dot={{ r: 3 }} activeDot={hovered === 'compareShare' ? { r: 5 } : false} isAnimationActive={false} onMouseEnter={() => setHovered('compareShare')} onMouseLeave={() => setHovered(null)} />
+                <Line yAxisId="share" type="monotone" dataKey="compareShare" stroke="transparent" strokeWidth={14} dot={false} activeDot={false} legendType="none" tooltipType="none" isAnimationActive={false} onMouseEnter={() => setHovered('compareShare')} onMouseLeave={() => setHovered(null)} />
+                <Line yAxisId="rate" type="monotone" dataKey="compareRate" stroke={THEME.bad} strokeWidth={hovered === 'compareRate' ? 3 : 2.2} strokeOpacity={hovered && hovered !== 'compareRate' ? 0.25 : 1} strokeDasharray="6 4" connectNulls={false} dot={{ r: 3 }} activeDot={hovered === 'compareRate' ? { r: 5 } : false} isAnimationActive={false} onMouseEnter={() => setHovered('compareRate')} onMouseLeave={() => setHovered(null)} />
+                <Line yAxisId="rate" type="monotone" dataKey="compareRate" stroke="transparent" strokeWidth={14} dot={false} activeDot={false} legendType="none" tooltipType="none" connectNulls={false} isAnimationActive={false} onMouseEnter={() => setHovered('compareRate')} onMouseLeave={() => setHovered(null)} />
               </>
             )}
           </LineChart>

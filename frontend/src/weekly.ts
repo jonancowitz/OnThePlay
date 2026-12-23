@@ -170,7 +170,7 @@ export function matchRate(slice: WeeklySlice | null, id: string): { rate: number
   return { rate: n ? rec.wins / n : null, n }
 }
 
-export const DAILY_WR_RADIUS = 3
+export const DAILY_WR_RADIUS = 2
 
 export function usesDailyWinRateSmoothing(range: TrendWeeks): boolean {
   return range === 4

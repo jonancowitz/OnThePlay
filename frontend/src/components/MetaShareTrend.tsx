@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { pct } from '../lib'
@@ -31,6 +31,7 @@ export default function MetaShareTrend({
 }) {
   const navigate = useNavigate()
   const { search } = useLocation()
+  const [hovered, setHovered] = useState<string | null>(null)
   const points = pointsForRange(data, range)
   const ranked = rankedDecks(points, source, size)
   const top = ranked.slice(0, TOP)
@@ -71,22 +72,33 @@ export default function MetaShareTrend({
             />
             <Tooltip
               content={({ active, payload, label }) => {
-                if (!active || !payload?.length) return null
-                const decks = payload[0]?.payload?.decks
+                if (!active || !hovered || !payload?.length) return null
+                const item = payload.find((entry) => String(entry.dataKey) === hovered)
+                if (!item) return null
+                const decks = item.payload?.decks
                 return (
-                  <div className="rounded-xl border border-line bg-panel px-3 py-2 text-xs shadow-xl">
+                  <div className="rounded-xl border border-line bg-panel px-3 py-2 text-xs shadow-xl" data-testid="meta-share-tooltip">
                     <div className="font-mono text-dim">{label}{decks ? ` · ${decks} decks` : ''}</div>
-                    {[...payload].reverse().map((item) => (
-                      <div key={String(item.dataKey)} className="mt-0.5 flex justify-between gap-4">
-                        <span style={{ color: item.color }}>{item.dataKey === 'other' ? 'Other' : names[String(item.dataKey)] ?? item.dataKey}</span>
-                        <span className="tabular-nums">{pct(Number(item.value))}</span>
-                      </div>
-                    ))}
+                    <div className="mt-0.5 flex justify-between gap-4">
+                      <span style={{ color: item.color }}>{hovered === 'other' ? 'Other' : names[hovered] ?? hovered}</span>
+                      <span className="tabular-nums">{pct(Number(item.value))}</span>
+                    </div>
                   </div>
                 )
               }}
             />
-            <Area type="linear" dataKey="other" stackId="share" stroke={OTHER_COLOR} fill={OTHER_COLOR} fillOpacity={0.9} isAnimationActive={false} />
+            <Area
+              type="linear"
+              dataKey="other"
+              stackId="share"
+              stroke={OTHER_COLOR}
+              fill={OTHER_COLOR}
+              fillOpacity={hovered && hovered !== 'other' ? 0.35 : 0.9}
+              activeDot={hovered === 'other'}
+              isAnimationActive={false}
+              onMouseEnter={() => setHovered('other')}
+              onMouseLeave={() => setHovered(null)}
+            />
             {top.map((deck, index) => (
               <Area
                 key={deck.id}
@@ -95,10 +107,13 @@ export default function MetaShareTrend({
                 stackId="share"
                 stroke={TREND_COLORS[index % TREND_COLORS.length]}
                 fill={TREND_COLORS[index % TREND_COLORS.length]}
-                fillOpacity={0.92}
+                fillOpacity={hovered && hovered !== deck.id ? 0.35 : 0.92}
+                activeDot={hovered === deck.id}
                 isAnimationActive={false}
                 style={{ cursor: 'pointer' }}
                 onClick={() => navigate({ pathname: `/archetype/${deck.id}`, search })}
+                onMouseEnter={() => setHovered(deck.id)}
+                onMouseLeave={() => setHovered(null)}
               />
             ))}
           </AreaChart>

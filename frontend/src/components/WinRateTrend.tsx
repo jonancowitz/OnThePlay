@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { pct } from '../lib'
 import { THEME } from '../theme'
@@ -30,6 +31,7 @@ export default function WinRateTrend({
   range: TrendWeeks
   names: Record<string, string>
 }) {
+  const [hovered, setHovered] = useState<string | null>(null)
   const points = pointsForRange(data, range)
   const top = rankedDecks(points, source, size).slice(0, TOP)
   const smooth = usesDailyWinRateSmoothing(range) && !!data.days?.length
@@ -69,20 +71,17 @@ export default function WinRateTrend({
             <ReferenceLine y={0.5} stroke={THEME.ink} strokeOpacity={0.45} />
             <Tooltip
               content={({ active, payload, label }) => {
-                if (!active || !payload?.length) return null
+                if (!active || !hovered || !payload?.length) return null
+                const item = payload.find((entry) => String(entry.dataKey) === hovered)
+                if (!item) return null
+                const n = Number(item.payload?.[`${hovered}__n`] ?? 0)
                 return (
-                  <div className="rounded-xl border border-line bg-panel px-3 py-2 text-xs shadow-xl">
+                  <div className="rounded-xl border border-line bg-panel px-3 py-2 text-xs shadow-xl" data-testid="win-rate-tooltip">
                     <div className="font-mono text-dim">{label}</div>
-                    {payload.map((item) => {
-                      const id = String(item.dataKey)
-                      const n = Number(item.payload?.[`${id}__n`] ?? 0)
-                      return (
-                        <div key={id} className="mt-0.5 flex justify-between gap-4">
-                          <span style={{ color: item.color }}>{names[id] ?? id}</span>
-                          <span className="tabular-nums">{item.value == null ? '–' : pct(Number(item.value))} · n={n}</span>
-                        </div>
-                      )
-                    })}
+                    <div className="mt-0.5 flex justify-between gap-4">
+                      <span style={{ color: item.color }}>{names[hovered] ?? hovered}</span>
+                      <span className="tabular-nums">{item.value == null ? '–' : pct(Number(item.value))} · n={n}</span>
+                    </div>
                   </div>
                 )
               }}
@@ -93,14 +92,35 @@ export default function WinRateTrend({
                 type="monotone"
                 dataKey={deck.id}
                 stroke={TREND_COLORS[index % TREND_COLORS.length]}
-                strokeWidth={2}
+                strokeWidth={hovered === deck.id ? 3 : 2}
+                strokeOpacity={hovered && hovered !== deck.id ? 0.25 : 1}
                 dot={(props) => {
                   const n = Number(props.payload?.[`${deck.id}__n`] ?? 0)
                   if (props.cx == null || props.cy == null || props.value == null) return null
                   return <circle cx={props.cx} cy={props.cy} r={3} fill={TREND_COLORS[index % TREND_COLORS.length]} opacity={n >= THIN_N ? 1 : 0.4} />
                 }}
+                activeDot={hovered === deck.id ? { r: 5 } : false}
                 connectNulls={false}
                 isAnimationActive={false}
+                onMouseEnter={() => setHovered(deck.id)}
+                onMouseLeave={() => setHovered(null)}
+              />
+            ))}
+            {top.map((deck) => (
+              <Line
+                key={`${deck.id}-hit`}
+                type="monotone"
+                dataKey={deck.id}
+                stroke="transparent"
+                strokeWidth={14}
+                dot={false}
+                activeDot={false}
+                legendType="none"
+                tooltipType="none"
+                connectNulls={false}
+                isAnimationActive={false}
+                onMouseEnter={() => setHovered(deck.id)}
+                onMouseLeave={() => setHovered(null)}
               />
             ))}
           </LineChart>

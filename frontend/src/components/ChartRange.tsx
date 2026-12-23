@@ -29,7 +29,7 @@ export default function ChartRange({
       <span className="text-[11px] text-accent">Chart range is separate from the page time window.</span>
       {smoothDaily && value === 4 && (
         <span className="text-[11px] text-accent" data-testid="daily-wr-smooth-note">
-          * Daily win rates use a 7-day rolling window.
+          * Daily win rates use a 5-day rolling window.
         </span>
       )}
     </div>
