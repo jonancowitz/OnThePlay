@@ -43,7 +43,7 @@ table {
   font-size: 0.8125rem;
 }
 
-table tbody tr:nth-child(even):not([data-testid='staple-detail']) {
+table tbody tr:nth-child(even) {
   background-color: rgb(23 26 31 / 0.72);
 }
 
