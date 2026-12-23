@@ -130,6 +130,8 @@ def ingest_decklists(
         totals: dict[tuple[str, int], int] = defaultdict(int)
         for is_side, entries in ((0, deck.mainboard), (1, deck.sideboard)):
             for entry in entries:
+                # CardIndex.lookup maps Through the Omenpaths printed names
+                # (Wonderweave Aerialist) to the oracle card (Skyward Spider).
                 oracle_id = index.lookup(entry.name)
                 if oracle_id is None:
                     stats.unresolved_card_names += 1
