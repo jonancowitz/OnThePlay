@@ -10,7 +10,7 @@ import {
   sliceOf,
   pointsForRange,
   rollingMatchRate,
-  usesDailyWinRateSmoothing,
+  usesWinRateSmoothing,
   type TrendWeeks,
   type WeeklyFile,
 } from '../weekly'
@@ -34,7 +34,7 @@ export default function WinRateTrend({
   const [hovered, setHovered] = useState<string | null>(null)
   const points = pointsForRange(data, range)
   const top = rankedDecks(points, source, size).slice(0, TOP)
-  const smooth = usesDailyWinRateSmoothing(range) && !!data.days?.length
+  const smooth = usesWinRateSmoothing(range) && !!data.days?.length
   const days = data.days ?? []
   const rows = points.map((point) => {
     const slice = sliceOf(point, source, size)

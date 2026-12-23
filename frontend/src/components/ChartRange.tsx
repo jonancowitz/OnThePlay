@@ -23,13 +23,18 @@ export default function ChartRange({
             value === weeks ? 'bg-accent text-bg' : 'border border-line text-dim hover:text-ink'
           }`}
         >
-          {weeks} weeks{smoothDaily && weeks === 4 ? '*' : ''}
+          {weeks} weeks{smoothDaily && (weeks === 4 || weeks === 8) ? '*' : ''}
         </button>
       ))}
       <span className="text-[11px] text-accent">Chart range is separate from the page time window.</span>
       {smoothDaily && value === 4 && (
         <span className="text-[11px] text-accent" data-testid="daily-wr-smooth-note">
           * Daily win rates use a 5-day rolling window.
+        </span>
+      )}
+      {smoothDaily && value === 8 && (
+        <span className="text-[11px] text-accent" data-testid="daily-wr-smooth-note">
+          * Two-day win rates use a 5-day rolling window.
         </span>
       )}
     </div>

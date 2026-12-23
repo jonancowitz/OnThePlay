@@ -9,7 +9,7 @@ import {
   sliceOf,
   pointsForRange,
   rollingMatchRate,
-  usesDailyWinRateSmoothing,
+  usesWinRateSmoothing,
   type TrendWeeks,
   type WeeklyFile,
 } from '../weekly'
@@ -55,7 +55,7 @@ export default function DeckTrendChart({
   }, [open])
 
   const rows = useMemo(() => {
-    const smooth = usesDailyWinRateSmoothing(range) && !!data.days?.length
+    const smooth = usesWinRateSmoothing(range) && !!data.days?.length
     const days = data.days ?? []
     return points.map((point) => {
       const slice = sliceOf(point, source, size)
