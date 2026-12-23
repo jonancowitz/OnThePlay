@@ -3,18 +3,19 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { imageFor, useCardImages } from '../cardImages'
 import CardNameArt from '../components/CardNameArt'
 import CardPreview, { type CardHover, type PreviewCard } from '../components/CardPreview'
-import DeckList from '../components/DeckList'
 import DeckTrendChart from '../components/DeckTrendChart'
 import EventMatchupFlags from '../components/EventMatchupFlags'
 import MatchupBars, { type BarRow } from '../components/MatchupBars'
 import PageAppendix from '../components/PageAppendix'
 import Panel from '../components/Panel'
 import RecentResults from '../components/RecentResults'
+import RepresentativeFinishes from '../components/RepresentativeFinishes'
 import SideboardAgainst from '../components/SideboardAgainst'
 import { useDisplayNames } from '../displayNames'
 import { useEventMatchupFlags } from '../features/event-matchup-flags'
+import { useBestFinishLists, withListImages } from '../features/representative-finishes'
 import { BUY_URL, MIN_N, flexImpactColor, hasRate, hoverPreviewEnabled, pct, tierFor, winRateWithCi } from '../lib'
-import type { Archetype, CopyStat, RepresentativeList, View } from '../types'
+import type { Archetype, CopyStat, View } from '../types'
 import { useWeeklyTrends } from '../weekly'
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
@@ -143,34 +144,6 @@ function FlexTable({
   )
 }
 
-function Provenance({ list }: { list: RepresentativeList }) {
-  const ev = list.event
-  const when = [ev?.date, ev?.source].filter(Boolean).join(' · ')
-  return (
-    <span data-testid="list-provenance">
-      {list.player || ev?.name ? (
-        <>
-          A real list{list.player ? <> played by <span className="text-ink">{list.player}</span></> : null}
-          {ev?.name ? (
-            <>
-              {' '}at{' '}
-              {ev.uri ? (
-                <a href={ev.uri} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
-                  {ev.name}
-                </a>
-              ) : (
-                <span className="text-ink">{ev.name}</span>
-              )}
-            </>
-          ) : null}
-          {when ? ` (${when})` : ''}.{' '}
-        </>
-      ) : null}
-      Hover a card to preview it (images load from Scryfall).
-    </span>
-  )
-}
-
 export default function ArchetypeDetail({ data }: { data: View }) {
   const { id } = useParams()
   const { search } = useLocation()
@@ -205,6 +178,7 @@ function LoadedArchetype({ archetype: a, data }: { archetype: Archetype; data: V
   for (const [id, label] of Object.entries(labels)) trendNames[id] = label.label
   const weekly = useWeeklyTrends()
   const eventFlags = useEventMatchupFlags(a, data)
+  const finishes = useBestFinishLists(a.id, data)
   const rows: BarRow[] = Object.entries(a.matchups)
     .flatMap(([oid, m]) => {
       if (oid === a.id || m.n < MIN_N || !hasRate(m)) return []
@@ -310,8 +284,25 @@ function LoadedArchetype({ archetype: a, data }: { archetype: Archetype; data: V
 
       <EventMatchupFlags archetype={a} flags={eventFlags} />
 
-      <Panel id="section-representative-75" title="Representative 75" subtitle={<Provenance list={a.representative_list} />}>
-        <DeckList main={a.representative_list.mainboard} side={a.representative_list.sideboard} />
+      <Panel
+        id="section-representative-75"
+        title="Representative 75"
+        subtitle="The 75s of this deck's three best stored finishes in the current window. A better standing ranks first; ties go to the larger event, then the more recent date. Incomplete lists stay in. A finish with no published list is labeled here and is never filled in. Hover a card to preview it (images load from Scryfall)."
+      >
+        {finishes.error && (
+          <p role="alert" className="text-sm text-bad" data-testid="representative-error">
+            Could not load the best finishes ({finishes.error}).
+          </p>
+        )}
+        {!finishes.error && !finishes.lists && <p className="text-sm text-dim">Loading the best finishes…</p>}
+        {finishes.lists && finishes.lists.length === 0 && (
+          <p role="status" className="rounded-2xl border border-dashed border-line bg-panel/60 p-4 text-sm text-dim" data-testid="representative-empty">
+            No stored standing for this deck in the current window, so no finish is ranked.
+          </p>
+        )}
+        {finishes.lists && finishes.lists.length > 0 && (
+          <RepresentativeFinishes lists={finishes.lists.map((list) => withListImages(list, images))} />
+        )}
       </Panel>
 
       <Panel id="section-flex-main" title="Flex-slot impact: Mainboard" subtitle={flexSubtitle}>
