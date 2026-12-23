@@ -7,8 +7,7 @@ import {
   matchRate,
   rankedDecks,
   sliceOf,
-  weekLabel,
-  weeksForRange,
+  pointsForRange,
   type TrendWeeks,
   type WeeklyFile,
 } from '../weekly'
@@ -29,11 +28,11 @@ export default function WinRateTrend({
   range: TrendWeeks
   names: Record<string, string>
 }) {
-  const weeks = weeksForRange(data.weeks, range)
-  const top = rankedDecks(weeks, source, size).slice(0, TOP)
-  const rows = weeks.map((week) => {
-    const slice = sliceOf(week, source, size)
-    const row: Record<string, string | number | null> = { label: weekLabel(week) }
+  const points = pointsForRange(data, range)
+  const top = rankedDecks(points, source, size).slice(0, TOP)
+  const rows = points.map((point) => {
+    const slice = sliceOf(point, source, size)
+    const row: Record<string, string | number | null> = { label: point.label }
     for (const deck of top) {
       const { rate, n } = matchRate(slice, deck.id)
       row[deck.id] = rate
@@ -42,17 +41,17 @@ export default function WinRateTrend({
     return row
   })
 
-  if (!weeks.length || !top.length) {
+  if (!points.length || !top.length) {
     return <p className="p-4 text-sm text-dim">No stored events in this chart range for the current source and size.</p>
   }
 
   return (
     <div data-testid="win-rate-trend">
-      <div className="h-[320px] w-full">
+      <div className="h-[640px] w-full">
         <ResponsiveContainer>
           <LineChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid stroke={THEME.line} vertical={false} />
-            <XAxis dataKey="label" tick={{ fill: THEME.dim, fontSize: 11 }} axisLine={{ stroke: THEME.line }} tickLine={false} />
+            <XAxis dataKey="label" tick={{ fill: THEME.dim, fontSize: 11 }} axisLine={{ stroke: THEME.line }} tickLine={false} minTickGap={16} />
             <YAxis
               domain={[0, 1]}
               tickFormatter={(value: number) => pct(value, 0)}

@@ -24,7 +24,7 @@ export default function ChartRange({
           {weeks} weeks
         </button>
       ))}
-      <span className="text-[11px] text-accent">This chart has its own range. The page time window does not change it.</span>
+      <span className="text-[11px] text-accent">Chart range is separate from the page time window.</span>
     </div>
   )
 }

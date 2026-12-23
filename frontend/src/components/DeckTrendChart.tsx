@@ -7,8 +7,7 @@ import {
   matchRate,
   rankedDecks,
   sliceOf,
-  weekLabel,
-  weeksForRange,
+  pointsForRange,
   type TrendWeeks,
   type WeeklyFile,
 } from '../weekly'
@@ -33,8 +32,8 @@ export default function DeckTrendChart({
   const [compareId, setCompareId] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
-  const weeks = weeksForRange(data.weeks, range)
-  const ranked = rankedDecks(weeks, source, size).filter((deck) => deck.id !== archetypeId)
+  const points = pointsForRange(data, range)
+  const ranked = rankedDecks(points, source, size).filter((deck) => deck.id !== archetypeId)
 
   useEffect(() => {
     if (!open) return
@@ -53,13 +52,13 @@ export default function DeckTrendChart({
   }, [open])
 
   const rows = useMemo(() => {
-    return weeks.map((week) => {
-      const slice = sliceOf(week, source, size)
+    return points.map((point) => {
+      const slice = sliceOf(point, source, size)
       const decks = slice?.decks ?? 0
       const share = decks ? (slice?.decks_by_archetype[archetypeId] ?? 0) / decks : 0
       const rate = matchRate(slice, archetypeId)
       const row: Record<string, string | number | null> = {
-        label: weekLabel(week),
+        label: point.label,
         share,
         rate: rate.rate,
         n: rate.n,
@@ -72,7 +71,7 @@ export default function DeckTrendChart({
       }
       return row
     })
-  }, [weeks, source, size, archetypeId, compareId])
+  }, [points, source, size, archetypeId, compareId])
 
   const compareName = compareId ? names[compareId] ?? compareId : null
 
@@ -133,7 +132,7 @@ export default function DeckTrendChart({
         <ResponsiveContainer>
           <LineChart data={rows} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
             <CartesianGrid stroke={THEME.line} vertical={false} />
-            <XAxis dataKey="label" tick={{ fill: THEME.dim, fontSize: 11 }} axisLine={{ stroke: THEME.line }} tickLine={false} />
+            <XAxis dataKey="label" tick={{ fill: THEME.dim, fontSize: 11 }} axisLine={{ stroke: THEME.line }} tickLine={false} minTickGap={16} />
             <YAxis
               yAxisId="share"
               domain={[0, 'auto']}

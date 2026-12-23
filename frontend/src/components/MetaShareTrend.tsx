@@ -9,8 +9,7 @@ import {
   TREND_COLORS,
   rankedDecks,
   sliceOf,
-  weekLabel,
-  weeksForRange,
+  pointsForRange,
   type TrendWeeks,
   type WeeklyFile,
 } from '../weekly'
@@ -32,14 +31,14 @@ export default function MetaShareTrend({
 }) {
   const navigate = useNavigate()
   const { search } = useLocation()
-  const weeks = weeksForRange(data.weeks, range)
-  const ranked = rankedDecks(weeks, source, size)
+  const points = pointsForRange(data, range)
+  const ranked = rankedDecks(points, source, size)
   const top = ranked.slice(0, TOP)
   const rows = useMemo(() => {
-    return weeks.map((week) => {
-      const slice = sliceOf(week, source, size)
+    return points.map((point) => {
+      const slice = sliceOf(point, source, size)
       const decks = slice?.decks ?? 0
-      const row: Record<string, string | number> = { label: weekLabel(week), decks }
+      const row: Record<string, string | number> = { label: point.label, decks }
       let named = 0
       for (const deck of top) {
         const count = slice?.decks_by_archetype[deck.id] ?? 0
@@ -49,9 +48,9 @@ export default function MetaShareTrend({
       row.other = decks ? (decks - named) / decks : 0
       return row
     })
-  }, [weeks, source, size, top])
+  }, [points, source, size, top])
 
-  if (!weeks.length || !top.length) {
+  if (!points.length || !top.length) {
     return <p className="p-4 text-sm text-dim">No stored events in this chart range for the current source and size.</p>
   }
 
@@ -61,7 +60,7 @@ export default function MetaShareTrend({
         <ResponsiveContainer>
           <AreaChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid stroke={THEME.line} vertical={false} />
-            <XAxis dataKey="label" tick={{ fill: THEME.dim, fontSize: 11 }} axisLine={{ stroke: THEME.line }} tickLine={false} />
+            <XAxis dataKey="label" tick={{ fill: THEME.dim, fontSize: 11 }} axisLine={{ stroke: THEME.line }} tickLine={false} minTickGap={16} />
             <YAxis
               domain={[0, 1]}
               tickFormatter={(value: number) => pct(value, 0)}
