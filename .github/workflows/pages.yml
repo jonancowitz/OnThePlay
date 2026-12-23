@@ -62,6 +62,7 @@ jobs:
           test -f frontend/dist/index.html
           test -f frontend/dist/data/last_30d.json
           test -f frontend/dist/data/events.json
+          test -f frontend/dist/data/weekly.json
           test -f frontend/dist/data/appearances.json
           test -f frontend/dist/data/display_names.json
           grep -q '/OnThePlay/' frontend/dist/index.html

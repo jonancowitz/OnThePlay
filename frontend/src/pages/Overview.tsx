@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useCardImages } from '../cardImages'
 import FormatStaples from '../components/FormatStaples'
 import HighImpactCards from '../components/HighImpactCards'
+import OverviewTrends from '../components/OverviewTrends'
 import PageAppendix from '../components/PageAppendix'
 import Panel from '../components/Panel'
 import ScatterPlot from '../components/ScatterPlot'
@@ -65,6 +66,8 @@ export default function Overview({ data }: { data: View }) {
     <PageAppendix
       sections={[
         { id: 'section-scatter', label: 'Meta share vs win rate' },
+        { id: 'section-share-trend', label: 'Meta share over time' },
+        { id: 'section-win-rate-trend', label: 'Win rate over time' },
         { id: 'section-tier-table', label: 'Tier and EV table' },
         { id: 'section-staples', label: 'Format staples' },
         { id: 'section-high-impact', label: 'High-impact cards' },
@@ -90,6 +93,7 @@ export default function Overview({ data }: { data: View }) {
           </div>
         )}
       </Panel>
+      <OverviewTrends source={data.source} size={data.size} names={names} />
       <Panel id="section-tier-table" title="Tier and EV table" subtitle={`Click a column header to sort. A break under each group names the rows above it. Showing ${shown.length} of ${data.archetypes.length} archetypes (same small-sample and search filters as the chart). Sample (n) is games, not decks.`}>
         {shown.length > 0 ? (
           <TierTable archetypes={shown} source={data.source} />

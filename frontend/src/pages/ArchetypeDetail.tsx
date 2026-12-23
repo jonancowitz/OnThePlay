@@ -4,15 +4,18 @@ import { imageFor, useCardImages } from '../cardImages'
 import CardNameArt from '../components/CardNameArt'
 import CardPreview, { type CardHover, type PreviewCard } from '../components/CardPreview'
 import DeckList from '../components/DeckList'
+import DeckTrendChart from '../components/DeckTrendChart'
 import EventMatchupFlags from '../components/EventMatchupFlags'
 import MatchupBars, { type BarRow } from '../components/MatchupBars'
 import PageAppendix from '../components/PageAppendix'
 import Panel from '../components/Panel'
 import RecentResults from '../components/RecentResults'
 import SideboardAgainst from '../components/SideboardAgainst'
+import { useDisplayNames } from '../displayNames'
 import { useEventMatchupFlags } from '../features/event-matchup-flags'
 import { BUY_URL, MIN_N, flexImpactColor, hasRate, hoverPreviewEnabled, pct, tierFor, winRateWithCi } from '../lib'
 import type { Archetype, CopyStat, RepresentativeList, View } from '../types'
+import { useWeeklyTrends } from '../weekly'
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
@@ -188,6 +191,10 @@ function LoadedArchetype({ archetype: a, data }: { archetype: Archetype; data: V
   const { search } = useLocation()
   const images = useCardImages()
   const names = Object.fromEntries(data.archetypes.map((x) => [x.id, x.name]))
+  const { labels } = useDisplayNames()
+  const trendNames = { ...names }
+  for (const [id, label] of Object.entries(labels)) trendNames[id] = label.label
+  const weekly = useWeeklyTrends()
   const eventFlags = useEventMatchupFlags(a, data)
   const rows: BarRow[] = Object.entries(a.matchups)
     .flatMap(([oid, m]) => {
@@ -205,6 +212,7 @@ function LoadedArchetype({ archetype: a, data }: { archetype: Archetype; data: V
     <PageAppendix
       sections={[
         { id: 'section-summary', label: 'Summary' },
+        { id: 'section-deck-trend', label: 'Share and win rate over time' },
         { id: 'section-best-matchups', label: 'Best matchups' },
         { id: 'section-worst-matchups', label: 'Worst matchups' },
         { id: 'section-event-flags', label: 'Event matchup flags' },
@@ -265,6 +273,18 @@ function LoadedArchetype({ archetype: a, data }: { archetype: Archetype; data: V
         <Stat label="Matchup spread" value={`σ ${pct(a.matchup_stdev)}`} sub={a.matchup_stdev === null ? 'Too few matchups' : a.matchup_stdev > 0.1 ? 'Polarized' : 'Flat'} />
       </div>
       </div>
+
+      <Panel
+        id="section-deck-trend"
+        title="Share and win rate over time"
+        subtitle="One chart. Meta share is the left axis. Match win rate is the right axis. The line curves through the weekly points. Compare with adds one other deck, listed by meta share in this chart range. The chart range is separate from the page time window."
+      >
+        {weekly.error && <p className="p-4 text-sm text-dim">Could not load weekly trends ({weekly.error}).</p>}
+        {!weekly.error && !weekly.data && <p className="p-4 text-sm text-dim">Loading weekly trends…</p>}
+        {weekly.data && (
+          <DeckTrendChart data={weekly.data} archetypeId={a.id} source={data.source} size={data.size} names={trendNames} />
+        )}
+      </Panel>
 
       <div className="grid gap-3 lg:grid-cols-2">
         <Panel id="section-best-matchups" title="Best matchups" subtitle={`Top ${best.length} by win rate. Matchups with n < ${MIN_N} are left out (${ignored} hidden).`}>
