@@ -277,7 +277,7 @@ function LoadedArchetype({ archetype: a, data }: { archetype: Archetype; data: V
       <Panel
         id="section-deck-trend"
         title="Share and win rate over time"
-        subtitle="One chart. Meta share is the left axis. Match win rate is the right axis. Twelve weeks uses complete weeks. Eight weeks uses two-day points. Four weeks uses daily points. Compare with adds one other deck, listed by meta share."
+        subtitle="One chart. Meta share is the left axis. Match win rate is the right axis. Twelve weeks uses complete weeks. Eight weeks uses two-day points. Four weeks uses daily points, with win rates smoothed over a 7-day window. Compare with adds one other deck, listed by meta share."
       >
         {weekly.error && <p className="p-4 text-sm text-dim">Could not load weekly trends ({weekly.error}).</p>}
         {!weekly.error && !weekly.data && <p className="p-4 text-sm text-dim">Loading weekly trends…</p>}

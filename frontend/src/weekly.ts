@@ -169,3 +169,34 @@ export function matchRate(slice: WeeklySlice | null, id: string): { rate: number
   const n = rec.wins + rec.losses
   return { rate: n ? rec.wins / n : null, n }
 }
+
+export const DAILY_WR_RADIUS = 3
+
+export function usesDailyWinRateSmoothing(range: TrendWeeks): boolean {
+  return range === 4
+}
+
+export function rollingMatchRate(
+  days: WeeklyDay[],
+  date: string,
+  source: Source,
+  size: EventSize,
+  id: string,
+  radius = DAILY_WR_RADIUS,
+): { rate: number | null; n: number } {
+  const center = Date.parse(`${date}T00:00:00Z`)
+  if (Number.isNaN(center)) return { rate: null, n: 0 }
+  const span = radius * 86_400_000
+  let wins = 0
+  let losses = 0
+  for (const day of days) {
+    const stamp = Date.parse(`${day.date}T00:00:00Z`)
+    if (Number.isNaN(stamp) || Math.abs(stamp - center) > span) continue
+    const rec = sliceOf(day, source, size)?.matches[id]
+    if (!rec) continue
+    wins += rec.wins
+    losses += rec.losses
+  }
+  const n = wins + losses
+  return { rate: n ? wins / n : null, n }
+}

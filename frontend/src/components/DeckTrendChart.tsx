@@ -8,6 +8,8 @@ import {
   rankedDecks,
   sliceOf,
   pointsForRange,
+  rollingMatchRate,
+  usesDailyWinRateSmoothing,
   type TrendWeeks,
   type WeeklyFile,
 } from '../weekly'
@@ -52,11 +54,15 @@ export default function DeckTrendChart({
   }, [open])
 
   const rows = useMemo(() => {
+    const smooth = usesDailyWinRateSmoothing(range) && !!data.days?.length
+    const days = data.days ?? []
     return points.map((point) => {
       const slice = sliceOf(point, source, size)
       const decks = slice?.decks ?? 0
       const share = decks ? (slice?.decks_by_archetype[archetypeId] ?? 0) / decks : 0
-      const rate = matchRate(slice, archetypeId)
+      const rate = smooth
+        ? rollingMatchRate(days, point.key, source, size, archetypeId)
+        : matchRate(slice, archetypeId)
       const row: Record<string, string | number | null> = {
         label: point.label,
         share,
@@ -65,20 +71,22 @@ export default function DeckTrendChart({
       }
       if (compareId) {
         row.compareShare = decks ? (slice?.decks_by_archetype[compareId] ?? 0) / decks : 0
-        const other = matchRate(slice, compareId)
+        const other = smooth
+          ? rollingMatchRate(days, point.key, source, size, compareId)
+          : matchRate(slice, compareId)
         row.compareRate = other.rate
         row.compareN = other.n
       }
       return row
     })
-  }, [points, source, size, archetypeId, compareId])
+  }, [points, source, size, archetypeId, compareId, range, data.days])
 
   const compareName = compareId ? names[compareId] ?? compareId : null
 
   return (
     <div data-testid="deck-trend" ref={root}>
       <div className="mb-2 flex flex-wrap items-center gap-3">
-        <ChartRange value={range} onChange={setRange} />
+        <ChartRange value={range} onChange={setRange} smoothDaily />
         <div className="relative">
           <button
             type="button"
