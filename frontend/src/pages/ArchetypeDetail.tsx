@@ -27,15 +27,24 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
   )
 }
 
+const FLEX_COPY_COL = 'min-w-[9.5rem] px-2 py-1.5'
+const FLEX_COPY_BOX = 'flex h-full min-h-[3.625rem] w-full flex-col justify-center rounded-lg px-2 py-1'
+
 function FlexCell({ s, deckWinRate }: { s?: CopyStat; deckWinRate: number | null }) {
-  if (!s) return <td className="px-3 py-2 text-dim">–</td>
+  if (!s) {
+    return (
+      <td className={`${FLEX_COPY_COL} h-px`} data-kind="empty">
+        <div className={`${FLEX_COPY_BOX} items-center bg-panel-2/70 text-dim`}>–</div>
+      </td>
+    )
+  }
   const low = s.n < MIN_N || s.win_rate === null
   const color = flexImpactColor(s.win_rate, deckWinRate)
   const vsDeck = color === undefined ? 'none' : (s.win_rate as number) > (deckWinRate as number) ? 'above' : 'below'
   return (
-    <td className="px-3 py-1.5" data-kind={low ? 'low' : 'ok'} data-vs-deck={vsDeck}>
+    <td className={`${FLEX_COPY_COL} h-px`} data-kind={low ? 'low' : 'ok'} data-vs-deck={vsDeck}>
       <div
-        className={`rounded-lg px-2 py-1 ${low ? 'hatch-readable' : ''}`}
+        className={`${FLEX_COPY_BOX} ${low ? 'hatch-readable' : color ? '' : 'bg-panel-2/70'}`}
         style={color ? { backgroundColor: color } : undefined}
         title={low ? `Low sample (n < ${MIN_N})` : undefined}
       >
@@ -92,7 +101,7 @@ function FlexTable({
             <tr className="border-b border-line text-left text-xs uppercase tracking-wider text-dim">
               <th className="min-w-40 px-3 py-2 font-medium">Card</th>
               {columns.map((c) => (
-                <th key={c} className="whitespace-nowrap px-3 py-2 font-medium">
+                <th key={c} className={`${FLEX_COPY_COL} whitespace-nowrap py-2 font-medium`}>
                   {c} {c === 1 ? 'copy' : 'copies'}
                 </th>
               ))}
@@ -102,7 +111,7 @@ function FlexTable({
             {slots.map((s, index) => (
               <tr key={`${s.card}-${s.board}`} className="border-b border-line/60">
                 <td
-                  className="min-w-40 cursor-default px-3 py-2 font-medium"
+                  className="h-px min-w-40 cursor-default px-3 py-2 font-medium"
                   data-testid="flex-card"
                   onMouseEnter={(e) => show(s.card, e.clientX, e.clientY)}
                   onMouseMove={(e) => show(s.card, e.clientX, e.clientY)}
