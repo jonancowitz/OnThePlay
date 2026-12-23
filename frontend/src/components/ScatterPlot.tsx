@@ -448,7 +448,13 @@ function layoutExtraLabels(svg: SVGSVGElement, points: Point[], fontSize: number
   return extra
 }
 
-export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype[] }) {
+export default function ScatterPlot({
+  archetypes: all,
+  scaleArchetypes,
+}: {
+  archetypes: Archetype[]
+  scaleArchetypes?: Archetype[]
+}) {
   const navigate = useNavigate()
   const { search } = useLocation()
   const [hoverId, setHoverId] = useState<string | null>(null)
@@ -456,7 +462,10 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
   const [size, setSize] = useState({ width: 960, height: 540 })
   const [labelPos, setLabelPos] = useState<Record<string, LabelPlace>>({})
   const archetypes = all.filter(hasRate)
-  const avgShare = 1 / all.length
+  // Search hides points, but quadrant split and colors stay on the unsearched field.
+  const scaleFrom = scaleArchetypes ?? all
+  const scalePoints = scaleFrom.filter(hasRate)
+  const avgShare = 1 / scaleFrom.length
   const points: Point[] = archetypes.map((a) => {
     const hi = a.meta_share >= avgShare
     const strong = a.win_rate >= 0.5
@@ -496,7 +505,7 @@ export default function ScatterPlot({ archetypes: all }: { archetypes: Archetype
   const byId = new Map(points.map((p) => [p.id, p]))
   const hovered = points.find((p) => p.id === hoverId)
   const narrow = size.width < 640
-  const rightmost = Math.max(...points.map((p) => p.x), 1)
+  const rightmost = Math.max(...scalePoints.map((a) => a.meta_share * 100), 1)
   const xMax = narrow ? Math.ceil(rightmost + 0.6) : Math.ceil(rightmost + 2)
   const fontSize = narrow ? 10 : 11
   const pointKey = points.map((p) => `${p.id}:${p.x}:${p.y}:${p.err[0]}:${p.err[1]}:${p.name}`).join('|')
