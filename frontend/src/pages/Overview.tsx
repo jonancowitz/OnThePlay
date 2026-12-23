@@ -80,7 +80,7 @@ export default function Overview({ data }: { data: View }) {
         actions={toggle}
       >
         {shown.length > 0 ? (
-          <ScatterPlot archetypes={shown} />
+          <ScatterPlot archetypes={shown} scaleArchetypes={sampled} />
         ) : (
           <div className="p-6 text-sm text-dim">
             <p>No archetypes match this search.</p>
