@@ -45,7 +45,7 @@ Conventions the UI relies on:
 
 Each page has an **On this page** sidebar on a wide screen. It sits on the left, stays in view while the page scrolls, and lists the page sections with even spacing. The current section is highlighted, and clicking a label jumps to that section. Below the desktop width, pages with more than one section show the same labels in an **On this page** menu.
 
-**Display names.** `public/data/display_names.json` is a copy of `analytics/names/display_names.json` (the weekly Melee deck-title vote, keyed by archetype slug, copied by `npm run sync-data`). When a slug has a non-empty `display_label` it replaces the rule name everywhere (scatter, tier table, matrix, drill-down, exports); otherwise the rule name from the window file is kept. The labels come from one fixed 60-day, all-events vote, so a deck's name never changes with the time window or event size. The drill-down notes the underlying rule name when the label differs.
+**Display names.** `public/data/display_names.json` is a copy of `analytics/names/display_names.json` (the weekly Melee deck-title vote, keyed by archetype slug, copied by `npm run sync-data`). When a slug has a non-empty `display_label` it replaces the rule name everywhere (scatter, tier table, matrix, drill-down, exports); otherwise the rule name from the window file is kept. The labels come from one fixed 60-day, all-events vote, so a deck's name never changes with the time window or event size. A hardcoded map in `src/displayNames.ts` then overrides a settled set of slugs. The drill-down notes the underlying rule name when the label differs.
 
 Scatter and matrix have an "Export PNG" button (html-to-image, rendered client-side).
 

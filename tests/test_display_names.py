@@ -7,7 +7,9 @@ import pytest
 
 from ontheplay import cli, db
 from ontheplay.display_names import (
+    HARDCODED_DISPLAY_LABELS,
     Cluster,
+    apply_hardcoded_display_labels,
     build_display_names,
     card_colors,
     iso_week,
@@ -396,3 +398,37 @@ def test_missing_color_in_cluster_still_rejects_free_form_titles():
     conn, rules, titles = make_db({"mono-blue-faeries": ["Esper Gardens"] * 4})
     entry = run(conn, rules, titles, WEEK2)["labels"]["mono-blue-faeries"]
     assert entry["leader"] is None and entry["counts"]["rejected_color_not_in_cluster"] == 4
+
+
+def test_hardcoded_labels_win_over_the_weekly_vote():
+    labels = {
+        "affinity": {"display_label": "Affinity", "label_source": "rule", "rule_name": "Affinity"},
+        "golgari-dread-return": {
+            "display_label": "Golgari Dread Return",
+            "label_source": "rule",
+            "rule_name": "Golgari Dread Return",
+        },
+        "mono-green-elves": {
+            "display_label": "Mono-Green Elves",
+            "label_source": "rule",
+            "rule_name": "Mono-Green Elves",
+        },
+    }
+    apply_hardcoded_display_labels(labels)
+    assert labels["affinity"]["display_label"] == "Esper Affinity"
+    assert labels["affinity"]["label_source"] == "hardcoded"
+    assert labels["golgari-dread-return"]["display_label"] == "Golgari Dread Return"
+    assert labels["mono-green-elves"]["display_label"] == "Mono-Green Elves"
+    assert "golgari-dread-return" not in HARDCODED_DISPLAY_LABELS
+    assert "mono-green-elves" not in HARDCODED_DISPLAY_LABELS
+    assert HARDCODED_DISPLAY_LABELS["green-tron"] == "Monster Tron"
+
+
+def test_committed_display_names_carry_the_hardcoded_labels():
+    payload = json.loads((ROOT / "analytics" / "names" / "display_names.json").read_text())
+    labels = payload["labels"]
+    for slug, name in HARDCODED_DISPLAY_LABELS.items():
+        assert labels[slug]["display_label"] == name, slug
+        assert labels[slug]["label_source"] == "hardcoded", slug
+    assert labels["golgari-dread-return"]["display_label"] == "Golgari Dread Return"
+    assert labels["mono-green-elves"]["display_label"] == "Mono-Green Elves"
