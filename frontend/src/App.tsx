@@ -7,6 +7,7 @@ import { useWindowShortcuts } from './features/window-shortcuts'
 import Matchups from './pages/Matchups'
 import Overview from './pages/Overview'
 import ArchetypeDetail from './pages/ArchetypeDetail'
+import DeckPicker from './pages/DeckPicker'
 import Events from './pages/Events'
 import EventDetail from './pages/EventDetail'
 import { useFilters, usePresetData } from './state'
@@ -51,6 +52,9 @@ export default function App() {
             <NavLink to={{ pathname: '/matchups', search }} className={navCls}>
               Matchup matrix
             </NavLink>
+            <NavLink to={{ pathname: '/picker', search }} className={navCls}>
+              Deck picker
+            </NavLink>
             <NavLink to={{ pathname: '/events', search }} className={navCls}>
               Tournaments
             </NavLink>
@@ -80,6 +84,7 @@ export default function App() {
               <>
                 <Route path="/" element={<Overview data={view} />} />
                 <Route path="/matchups" element={<Matchups data={view} />} />
+                <Route path="/picker" element={<DeckPicker data={view} />} />
                 <Route path="/archetype/:id" element={<ArchetypeDetail data={view} />} />
               </>
             )}
