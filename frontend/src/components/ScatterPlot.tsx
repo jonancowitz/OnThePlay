@@ -88,6 +88,31 @@ function overlaps(a: Box, b: Box, pad = 2) {
   return a.l < b.r + pad && a.r + pad > b.l && a.t < b.b + pad && a.b + pad > b.t
 }
 
+function stemObstacles(svg: SVGSVGElement, origin: DOMRect): Box[] {
+  const boxes: Box[] = []
+  for (const line of svg.querySelectorAll('.recharts-errorBar line')) {
+    const box = screenBox(line, origin)
+    const vertical = box.b - box.t >= box.r - box.l
+    if (vertical) {
+      const x = (box.l + box.r) / 2
+      boxes.push({ l: x - 7, t: box.t - 2, r: x + 7, b: box.b + 2 })
+    } else {
+      const y = (box.t + box.b) / 2
+      boxes.push({ l: box.l - 2, t: y - 5, r: box.r + 2, b: y + 5 })
+    }
+  }
+  return boxes
+}
+
+function markObstacles(svg: SVGSVGElement, origin: DOMRect): Box[] {
+  const boxes: Box[] = []
+  for (const mark of svg.querySelectorAll('[data-point-id] .scatter-mark')) {
+    const box = screenBox(mark, origin)
+    boxes.push({ l: box.l - 6, t: box.t - 6, r: box.r + 6, b: box.b + 6 })
+  }
+  return boxes
+}
+
 function fittedDomain(points: Point[]) {
   const yLows = points.flatMap((p) => [p.y, p.y - p.err[0]])
   const yHighs = points.flatMap((p) => [p.y, p.y + p.err[1]])
@@ -230,22 +255,13 @@ function layoutLabels(svg: SVGSVGElement, points: Point[], fontSize: number): Re
   const obstacles: Box[] = []
   const centers = new Map<string, { cx: number; cy: number }>()
 
-  for (const line of svg.querySelectorAll('.recharts-errorBar line')) {
-    const box = screenBox(line, origin)
-    const vertical = box.b - box.t >= box.r - box.l
-    obstacles.push(
-      vertical
-        ? { l: box.l - 3, t: box.t - 1, r: box.r + 3, b: box.b + 1 }
-        : { l: box.l - 1, t: box.t - 3, r: box.r + 1, b: box.b + 3 },
-    )
-  }
+  obstacles.push(...stemObstacles(svg, origin), ...markObstacles(svg, origin))
   for (const mark of svg.querySelectorAll('[data-point-id]')) {
     const id = mark.getAttribute('data-point-id')
     const markEl = mark.querySelector('.scatter-mark')
     if (!id || !markEl) continue
     const box = screenBox(markEl, origin)
     centers.set(id, { cx: (box.l + box.r) / 2, cy: (box.t + box.b) / 2 })
-    obstacles.push({ l: box.l - 2, t: box.t - 2, r: box.r + 2, b: box.b + 2 })
   }
   for (const label of svg.querySelectorAll('.recharts-label')) {
     obstacles.push(screenBox(label, origin))
@@ -282,8 +298,8 @@ function layoutLabels(svg: SVGSVGElement, points: Point[], fontSize: number): Re
 
   const fits = (box: Box, line: Leader) => {
     if (box.l < 4 || box.r > width - 4 || box.t < 4 || box.b > height - 10) return false
-    if (placed.some((other) => overlaps(box, other.box, 4))) return false
-    if (obstacles.some((other) => overlaps(box, other, 3))) return false
+    if (placed.some((other) => overlaps(box, other.box, 6))) return false
+    if (obstacles.some((other) => overlaps(box, other, 2))) return false
     if (Math.hypot(line.x2 - line.x1, line.y2 - line.y1) < 12) return false
     if (placed.some((other) => segmentsCross(line, other.line) || segmentHitsBox(line, other.box))) return false
     if (placed.some((other) => segmentHitsBox(other.line, box))) return false
@@ -353,22 +369,13 @@ function layoutExtraLabels(svg: SVGSVGElement, points: Point[], fontSize: number
   const width = origin.width
   const height = origin.height
 
-  for (const line of svg.querySelectorAll('.recharts-errorBar line')) {
-    const box = screenBox(line, origin)
-    const vertical = box.b - box.t >= box.r - box.l
-    obstacles.push(
-      vertical
-        ? { l: box.l - 3, t: box.t - 1, r: box.r + 3, b: box.b + 1 }
-        : { l: box.l - 1, t: box.t - 3, r: box.r + 1, b: box.b + 3 },
-    )
-  }
+  obstacles.push(...stemObstacles(svg, origin), ...markObstacles(svg, origin))
   for (const mark of svg.querySelectorAll('[data-point-id]')) {
     const id = mark.getAttribute('data-point-id')
     const markEl = mark.querySelector('.scatter-mark')
     if (!id || !markEl) continue
     const box = screenBox(markEl, origin)
     centers.set(id, { cx: (box.l + box.r) / 2, cy: (box.t + box.b) / 2 })
-    obstacles.push({ l: box.l - 2, t: box.t - 2, r: box.r + 2, b: box.b + 2 })
   }
   for (const label of svg.querySelectorAll('.recharts-label')) {
     obstacles.push(screenBox(label, origin))
@@ -386,7 +393,7 @@ function layoutExtraLabels(svg: SVGSVGElement, points: Point[], fontSize: number
   const fits = (id: string, cx: number, cy: number, box: Box, line: Leader) => {
     if (box.l < 3 || box.r > width - 3 || box.t < 3 || box.b > height - 8) return false
     const hit = { l: box.l - 2, t: box.t - 1, r: box.r + 2, b: box.b + 1 }
-    if (placed.some((other) => overlaps(hit, other.box, 2))) return false
+    if (placed.some((other) => overlaps(hit, other.box, 6))) return false
     if (obstacles.some((other) => overlaps(hit, other, 2))) return false
     const len = Math.hypot(line.x2 - line.x1, line.y2 - line.y1)
     if (len < 14 || len > 112) return false
@@ -521,7 +528,7 @@ export default function ScatterPlot({
     const run = () => {
       if (cancelled) return
       const svg = root.querySelector('svg')
-      if (!svg || !root.querySelector('[data-point-id]')) {
+      if (!svg || !root.querySelector('[data-point-id]') || !root.querySelector('.recharts-errorBar line')) {
         requestAnimationFrame(run)
         return
       }
@@ -529,7 +536,8 @@ export default function ScatterPlot({
       setLabelPos((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
       const prune = (live: SVGSVGElement, current: Record<string, LabelPlace>) => {
         const origin = live.getBoundingClientRect()
-        const stems = [...live.querySelectorAll('.recharts-errorBar line')].map((line) => screenBox(line, origin))
+        const stems = stemObstacles(live, origin)
+        const marks = markObstacles(live, origin)
         const kept: { box: Box; line: Leader }[] = []
         const pruned: Record<string, LabelPlace> = {}
         const ranked = [...points].sort((a, b) => b.src.meta_share - a.src.meta_share || b.src.n - a.src.n)
@@ -539,10 +547,11 @@ export default function ScatterPlot({
           const leader = live.querySelector(`[data-leader-id="${CSS.escape(p.id)}"]`)
           if (!node || !leader || !current[p.id]) continue
           const box = screenBox(node, origin)
-          const padded = { l: box.l - 1, t: box.t - 1, r: box.r + 1, b: box.b + 1 }
+          const padded = { l: box.l - 2, t: box.t - 2, r: box.r + 2, b: box.b + 2 }
           const line = readLeader(live, leader, origin)
-          if (kept.some((other) => overlaps(padded, other.box, 2))) continue
-          if (stems.some((stem) => overlaps(padded, { l: stem.l - 3, t: stem.t - 1, r: stem.r + 3, b: stem.b + 1 }, 1))) continue
+          if (kept.some((other) => overlaps(padded, other.box, 4))) continue
+          if (stems.some((stem) => overlaps(padded, stem, 0))) continue
+          if (marks.some((mark) => overlaps(padded, mark, 0))) continue
           if (kept.some((other) => segmentsCross(line, other.line) || segmentHitsBox(line, other.box) || segmentHitsBox(other.line, padded))) continue
           pruned[p.id] = current[p.id]
           kept.push({ box: padded, line })
