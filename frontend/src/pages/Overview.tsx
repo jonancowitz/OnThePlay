@@ -1,13 +1,16 @@
+import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useCardImages } from '../cardImages'
 import FormatStaples from '../components/FormatStaples'
 import HighImpactCards from '../components/HighImpactCards'
+import LeagueSharePlot from '../components/LeagueSharePlot'
 import OverviewTrends from '../components/OverviewTrends'
 import PageAppendix from '../components/PageAppendix'
 import Panel from '../components/Panel'
 import ScatterPlot from '../components/ScatterPlot'
 import TierTable from '../components/TierTable'
 import ArchetypeSearch, { matchesArchetypeQuery, useArchetypeQuery } from '../features/archetype-search'
+import { filterLeagueShare, namedLeagueShare, useLeagueShare } from '../features/league-share'
 import LowSampleBanner from '../features/low-sample-banner'
 import type { View } from '../types'
 
@@ -41,8 +44,19 @@ export default function Overview({ data }: { data: View }) {
   const shown = sampled.filter((a) => matchesArchetypeQuery(a, query))
   const hidden = data.archetypes.length - sampled.length
   const images = useCardImages()
-  const names = Object.fromEntries(data.archetypes.map((a) => [a.id, a.name]))
+  const names = useMemo(() => Object.fromEntries(data.archetypes.map((a) => [a.id, a.name])), [data.archetypes])
   const priorKnown = Boolean(data.block.card_census?.prior_lists)
+  const league = useLeagueShare(data)
+  const leagueShare = useMemo(() => {
+    if (!league.data) return null
+    return filterLeagueShare(namedLeagueShare(league.data, names), query, (id, name) => {
+      const known = data.archetypes.find((a) => a.id === id)
+      return matchesArchetypeQuery(
+        known ?? { id, name, color_identity: '', meta_share: 0, wins: 0, losses: 0, draws: 0, n: 0, win_rate: null, ci_low: null, ci_high: null, ev: null, bad_matchups_45: 0, bad_matchups_40: 0, matchup_stdev: null, matchups: {}, flex_slots: [], representative_list: { mainboard: [], sideboard: [] } },
+        query,
+      )
+    })
+  }, [league.data, names, query, data.archetypes])
 
   const toggle = (
     <div className="flex w-full flex-wrap items-center justify-end gap-3 sm:w-auto">
@@ -66,6 +80,7 @@ export default function Overview({ data }: { data: View }) {
     <PageAppendix
       sections={[
         { id: 'section-scatter', label: 'Meta share vs win rate' },
+        { id: 'section-league-share', label: 'Challenge share vs 5-0 share' },
         { id: 'section-share-trend', label: 'Meta share over time' },
         { id: 'section-win-rate-trend', label: 'Win rate over time' },
         { id: 'section-tier-table', label: 'Tier and EV table' },
@@ -91,6 +106,34 @@ export default function Overview({ data }: { data: View }) {
               Clear search
             </button>
           </div>
+        )}
+      </Panel>
+      <Panel
+        id="section-league-share"
+        title="Challenge share vs 5-0 share"
+        subtitle="Published MTGO 5-0 lists compared with MTGO challenge lists. League losses are unpublished, so this is not a conversion rate and it stays out of match win rate. The dashed line is 5-0s as often as the deck shows up in challenges. Solid marks have at least 9 five-ohs or 25 challenge lists. Event size does not drop league dumps. Hover or tap a point for the counts. Click a point to open the archetype."
+        exportName={`onetheplay-league-share-${data.preset}-${data.size}`}
+        actions={<ArchetypeSearch query={query} onChange={setQuery} />}
+      >
+        {data.source === 'paper' ? (
+          <p className="p-6 text-sm text-dim">Paper events have no MTGO 5-0 lists. Switch Source to All or MTGO to see this chart.</p>
+        ) : league.error ? (
+          <p className="p-6 text-sm text-dim">Could not load league lists ({league.error}).</p>
+        ) : !leagueShare ? (
+          <p className="p-6 text-sm text-dim">Loading league lists…</p>
+        ) : (
+          <>
+            <p className="px-1 pb-2 font-mono text-xs text-dim">
+              {leagueShare.five_oh_lists} classified 5-0 lists and {leagueShare.challenge_lists} classified challenge lists.
+            </p>
+            <LeagueSharePlot rows={leagueShare.rows} />
+            {leagueShare.no_challenge.length > 0 && (
+              <p className="px-1 pt-2 text-xs text-dim">
+                5-0 lists with no challenge lists, left off the chart:{' '}
+                {leagueShare.no_challenge.map((row) => `${row.name} (${row.five_oh})`).join(', ')}.
+              </p>
+            )}
+          </>
         )}
       </Panel>
       <OverviewTrends source={data.source} size={data.size} names={names} />
