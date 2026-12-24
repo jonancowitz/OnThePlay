@@ -89,6 +89,10 @@ export function completeWeeks(weeks: WeeklyWeek[]): WeeklyWeek[] {
   return weeks.filter((week) => !week.partial)
 }
 
+export function completeWeekCount(data: WeeklyFile): number {
+  return completeWeeks(data.weeks).length
+}
+
 export function pointsForRange(data: WeeklyFile, count: TrendWeeks): TrendPoint[] {
   const weeks = completeWeeks(data.weeks)
   const chosen = weeks.slice(Math.max(0, weeks.length - count))

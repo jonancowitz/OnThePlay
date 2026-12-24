@@ -48,6 +48,11 @@ export default function WinRateTrend({
     }
     return row
   })
+  const plotted = rows.flatMap((row) => top.map((deck) => row[deck.id]).filter((value): value is number => typeof value === 'number'))
+  const low = plotted.length ? Math.min(0.5, ...plotted) : 0.35
+  const high = plotted.length ? Math.max(0.5, ...plotted) : 0.65
+  const pad = Math.max(0.04, (high - low) * 0.12)
+  const domain: [number, number] = [Math.max(0, low - pad), Math.min(1, high + pad)]
 
   if (!points.length || !top.length) {
     return <p className="p-4 text-sm text-dim">No stored events in this chart range for the current source and size.</p>
@@ -55,13 +60,13 @@ export default function WinRateTrend({
 
   return (
     <div data-testid="win-rate-trend">
-      <div className="h-[640px] w-full">
+      <div className="h-[360px] w-full">
         <ResponsiveContainer>
           <LineChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid stroke={THEME.line} vertical={false} />
             <XAxis dataKey="label" tick={{ fill: THEME.dim, fontSize: 11 }} axisLine={{ stroke: THEME.line }} tickLine={false} minTickGap={16} />
             <YAxis
-              domain={[0, 1]}
+              domain={domain}
               tickFormatter={(value: number) => pct(value, 0)}
               tick={{ fill: THEME.dim, fontSize: 11 }}
               axisLine={false}

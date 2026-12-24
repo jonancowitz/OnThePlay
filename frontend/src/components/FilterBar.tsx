@@ -23,14 +23,14 @@ function Segmented<T extends string>({
   return (
     <div className="flex flex-col gap-1">
       <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-dim">{label}</span>
-      <div role="group" aria-label={label} className="inline-flex rounded-full border border-line bg-panel p-0.5">
+      <div role="group" aria-label={label} className="inline-flex max-w-full overflow-x-auto rounded-full border border-line bg-panel p-0.5">
         {options.map((o) => (
           <button
             key={o.value}
             type="button"
             aria-pressed={value === o.value}
             onClick={() => onChange(o.value)}
-            className={`rounded-full px-2.5 py-1 font-mono text-xs transition-colors ${
+            className={`whitespace-nowrap rounded-full px-1.5 py-1 font-mono text-[11px] transition-colors sm:px-2.5 sm:text-xs ${
               value === o.value ? 'bg-accent text-bg font-semibold' : 'text-dim hover:text-ink'
             }`}
           >

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useDisplayNames } from '../displayNames'
 import type { EventSize, Source } from '../types'
-import { useWeeklyTrends, type TrendWeeks } from '../weekly'
+import { completeWeekCount, useWeeklyTrends, type TrendWeeks } from '../weekly'
 import ChartRange from './ChartRange'
 import MetaShareTrend from './MetaShareTrend'
 import Panel from './Panel'
@@ -34,7 +34,7 @@ export default function OverviewTrends({
         subtitle="Each point adds up to 100%. Other sits on the bottom. The top 16 decks by share in this chart range stack above it. Twelve weeks uses complete weeks. Eight weeks uses two-day points. Four weeks uses daily points. Incomplete weeks are left off."
       >
         <div className="mb-2 px-1">
-          <ChartRange value={shareRange} onChange={setShareRange} />
+          <ChartRange value={shareRange} onChange={setShareRange} availableWeeks={data ? completeWeekCount(data) : undefined} />
         </div>
         {error && <p className="p-4 text-sm text-dim">Could not load weekly trends ({error}).</p>}
         {!error && !data && <p className="p-4 text-sm text-dim">Loading weekly trends…</p>}
@@ -46,7 +46,7 @@ export default function OverviewTrends({
         subtitle="Match win rate for the top 9 decks in this chart range. Draws and mirrors are left out. Fainter dots are points under 40 games. The pale line is 50%. Twelve weeks uses complete weeks. Eight weeks uses two-day points, with win rates smoothed over a 5-day window. Four weeks uses daily points, with win rates smoothed over a 5-day window."
       >
         <div className="mb-2 px-1">
-          <ChartRange value={rateRange} onChange={setRateRange} smoothDaily />
+          <ChartRange value={rateRange} onChange={setRateRange} smoothDaily availableWeeks={data ? completeWeekCount(data) : undefined} />
         </div>
         {error && <p className="p-4 text-sm text-dim">Could not load weekly trends ({error}).</p>}
         {!error && !data && <p className="p-4 text-sm text-dim">Loading weekly trends…</p>}
