@@ -134,6 +134,24 @@ export interface HighImpactExportRow {
   package: string[] | null
 }
 
+export interface LeagueShareRow {
+  id: string
+  name: string
+  five_oh: number
+  challenge: number
+  five_oh_share: number | null
+  challenge_share: number | null
+}
+
+export interface LeagueShare {
+  five_oh_lists: number
+  challenge_lists: number
+  unclassified_five_oh: number
+  unclassified_challenge: number
+  rows: LeagueShareRow[]
+  no_challenge: LeagueShareRow[]
+}
+
 export interface DatasetBlock {
   window?: { since?: string; until?: string; min_players?: number | null; source?: string }
   prior_window?: { since?: string; until?: string } | null
@@ -143,6 +161,7 @@ export interface DatasetBlock {
   archetypes?: Archetype[]
   card_census?: CardCensus
   high_impact?: HighImpactExportRow[]
+  league_share?: LeagueShare | null
 }
 
 export interface PresetData extends DatasetBlock {

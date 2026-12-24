@@ -16,6 +16,9 @@ Rules (see README):
     rows unless both sides have n >= 15.
   * `card_census` counts how often each nonbasic card appears in stored 75s,
     with the same rate in the prior window of equal length.
+  * `league_share` compares classified MTGO 5-0 lists with classified MTGO
+    challenge lists. League dumps stay out of win rate. Event-size floors do
+    not drop league dumps. Paper exports leave `league_share` empty.
 """
 
 from __future__ import annotations
@@ -571,6 +574,73 @@ def _archetype_infos(
     return row_to_slug, infos
 
 
+def _is_mtgo_league(deck: Deck) -> bool:
+    return deck.event_source == "MTGO" and "league" in (deck.event_name or "").casefold()
+
+
+def league_share_block(
+    decks: list[Deck],
+    deck_arch: dict[int, str | None],
+    infos: dict[str, ArchetypeInfo],
+    *,
+    min_players: int | None = None,
+) -> dict[str, Any]:
+    """5-0 share versus MTGO challenge share.
+
+    League dumps ignore `min_players`: that field is the day's 5-0 count, not a
+    field size. Challenge lists still honor the player floor. Unclassified lists
+    stay out of both shares. Paper lists never enter.
+    """
+    five: dict[str, int] = defaultdict(int)
+    challenge: dict[str, int] = defaultdict(int)
+    unclassified_five = 0
+    unclassified_challenge = 0
+    for deck in decks:
+        if deck.event_source != "MTGO":
+            continue
+        slug = deck_arch.get(deck.id)
+        if _is_mtgo_league(deck):
+            if slug is None:
+                unclassified_five += 1
+            else:
+                five[slug] += 1
+            continue
+        if min_players and (deck.player_count or 0) < min_players:
+            continue
+        if slug is None:
+            unclassified_challenge += 1
+        else:
+            challenge[slug] += 1
+
+    five_total = sum(five.values())
+    challenge_total = sum(challenge.values())
+    rows = []
+    no_challenge = []
+    for slug in sorted(set(five) | set(challenge), key=lambda s: (-five[s], -challenge[s], s)):
+        info = infos.get(slug) or ArchetypeInfo(slug, slug, "")
+        n5, nc = five[slug], challenge[slug]
+        row = {
+            "id": slug,
+            "name": info.name,
+            "five_oh": n5,
+            "challenge": nc,
+            "five_oh_share": _round(n5 / five_total) if five_total else None,
+            "challenge_share": _round(nc / challenge_total) if challenge_total else None,
+        }
+        if nc <= 0:
+            no_challenge.append(row)
+        else:
+            rows.append(row)
+    return {
+        "five_oh_lists": five_total,
+        "challenge_lists": challenge_total,
+        "unclassified_five_oh": unclassified_five,
+        "unclassified_challenge": unclassified_challenge,
+        "rows": rows,
+        "no_challenge": no_challenge,
+    }
+
+
 def latest_tournament_date(conn: sqlite3.Connection, format_key: str) -> date | None:
     row = conn.execute("SELECT MAX(date) FROM tournaments WHERE format = ?", (format_key,)).fetchone()
     return date.fromisoformat(row[0]) if row and row[0] else None
@@ -759,6 +829,15 @@ def _build_payload(
         for r in conn.execute("SELECT name, type_line FROM cards")
     }
     payload["high_impact"] = high_impact_rows(decks, deck_arch, matches, type_lines)
+    if source_key == "paper":
+        payload["league_share"] = None
+    else:
+        mtgo_decks = list(
+            load_decks(conn, format_key, since=since, until=until, sources=("MTGO",))
+        )
+        payload["league_share"] = league_share_block(
+            mtgo_decks, deck_arch, infos, min_players=preset.min_players
+        )
     return payload
 
 

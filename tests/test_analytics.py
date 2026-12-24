@@ -115,6 +115,36 @@ def test_league_events_are_excluded_from_win_rates_but_count_for_meta_share(read
     assert burn["deck_count"] == 5 and burn["meta_share"] == pytest.approx(5 / 12, abs=1e-4)
     assert payload["tournaments"] == 4 and payload["tournaments_with_pairings"] == 3
     assert payload["tournaments_list_only"] == 1
+    league_share = payload["league_share"]
+    assert league_share["five_oh_lists"] >= 1
+    assert all(row["five_oh"] + row["challenge"] > 0 for row in league_share["rows"])
+    # Five-oh lists stay out of the win-rate sample.
+    assert (burn["wins"], burn["losses"], burn["draws"], burn["n"]) == (2, 1, 2, 5)
+
+
+def test_league_share_uses_mtgo_lists_and_keeps_leagues_under_a_player_floor(ready):
+    conn, rules = ready
+    all_src = build_preset(conn, rules, Preset("all", days=30), as_of=AS_OF, generated_at="t")
+    paper = build_preset(
+        conn, rules, Preset("all", days=30), as_of=AS_OF, generated_at="t",
+        sources=("MELEE", "TOPDECK", "CARDSREALM"), source_key="paper",
+    )
+    sized = build_preset(
+        conn, rules, Preset("all", days=30, min_players=32), as_of=AS_OF, generated_at="t",
+    )
+    assert paper["league_share"] is None
+    assert all_src["league_share"]["five_oh_lists"] == sized["league_share"]["five_oh_lists"]
+    assert sized["league_share"]["challenge_lists"] <= all_src["league_share"]["challenge_lists"]
+    league_ids = {
+        r[0]
+        for r in conn.execute(
+            "SELECT d.id FROM decklists d JOIN tournaments t ON t.id = d.tournament_id "
+            "WHERE t.name = 'Pauper League'"
+        )
+    }
+    assert league_ids
+    five_oh = all_src["league_share"]["five_oh_lists"] + all_src["league_share"]["unclassified_five_oh"]
+    assert five_oh == len(league_ids)
 
 
 def test_payload_matches_contract(ready):
