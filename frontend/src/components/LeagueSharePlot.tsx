@@ -38,7 +38,7 @@ function TooltipBody({ active, payload }: TooltipContentProps) {
   const p = payload[0].payload as Point
   const index = leagueIndex(p.src)
   return (
-    <div className="rounded-2xl border border-line bg-bg/95 px-3 py-2 text-xs shadow-xl">
+    <div className="rounded-2xl border border-line bg-bg px-3 py-2 text-xs text-ink shadow-xl">
       <div className="mb-1 text-sm font-semibold">{p.name}</div>
       <div>Challenge share: {(p.x).toFixed(1)}%</div>
       <div>5-0 share: {(p.y).toFixed(1)}%</div>
@@ -211,7 +211,7 @@ export default function LeagueSharePlot({ rows }: { rows: LeagueShareRow[] }) {
         <span><i className="mr-1 inline-block h-2 w-2 bg-dim" />Within 0.4 points</span>
         <span><i className="mr-1 inline-block h-2 w-2 bg-dim opacity-40" />Thin sample</span>
       </div>
-      <div ref={wrapRef} className="relative h-[520px] w-full overflow-hidden rounded-2xl border border-line">
+      <div ref={wrapRef} className="relative z-0 h-[520px] w-full overflow-hidden rounded-2xl border border-line">
         <ResponsiveContainer width="100%" height="100%">
           <ScatterChart margin={{ top: 16, right: 24, bottom: 28, left: 8 }}>
             <CartesianGrid stroke={THEME.line} strokeDasharray="3 3" />
@@ -238,7 +238,13 @@ export default function LeagueSharePlot({ rows }: { rows: LeagueShareRow[] }) {
               strokeDasharray="5 5"
               label={{ value: 'as often as played', fill: THEME.accent, fontSize: 12, position: 'insideBottomRight' }}
             />
-            <Tooltip content={TooltipBody} cursor={{ strokeDasharray: '3 3', stroke: THEME.dim }} isAnimationActive={false} trigger={hoverPreviewEnabled() ? 'hover' : 'click'} />
+            <Tooltip
+              content={TooltipBody}
+              cursor={{ strokeDasharray: '3 3', stroke: THEME.dim }}
+              isAnimationActive={false}
+              trigger={hoverPreviewEnabled() ? 'hover' : 'click'}
+              wrapperStyle={{ zIndex: 20, outline: 'none' }}
+            />
             <Scatter
               data={points}
               isAnimationActive={false}
@@ -263,7 +269,7 @@ export default function LeagueSharePlot({ rows }: { rows: LeagueShareRow[] }) {
           </ScatterChart>
         </ResponsiveContainer>
         {!narrow && (
-          <svg className="pointer-events-none absolute inset-0 h-full w-full">
+          <svg className="pointer-events-none absolute inset-0 z-0 h-full w-full">
             {points.map((p) => {
               const place = labels[p.id]
               if (!place) return null
