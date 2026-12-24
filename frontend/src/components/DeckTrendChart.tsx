@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { SnapDot, useSnappedChartHover } from '../features/chart-snap'
 import { pct } from '../lib'
 import { THEME } from '../theme'
 import type { EventSize, Source } from '../types'
@@ -33,16 +34,17 @@ export default function DeckTrendChart({
 }) {
   const [range, setRange] = useState<TrendWeeks>(12)
   const [compareId, setCompareId] = useState<string | null>(null)
-  const [hovered, setHovered] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
-  const root = useRef<HTMLDivElement>(null)
+  const picker = useRef<HTMLDivElement>(null)
+  const snap = useSnappedChartHover()
+  const hovered = snap.hovered
   const points = pointsForRange(data, range)
   const ranked = rankedDecks(points, source, size).filter((deck) => deck.id !== archetypeId)
 
   useEffect(() => {
     if (!open) return
     const onPointer = (event: MouseEvent) => {
-      if (root.current && !root.current.contains(event.target as Node)) setOpen(false)
+      if (picker.current && !picker.current.contains(event.target as Node)) setOpen(false)
     }
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false)
@@ -86,7 +88,7 @@ export default function DeckTrendChart({
   const compareName = compareId ? names[compareId] ?? compareId : null
 
   return (
-    <div data-testid="deck-trend" ref={root}>
+    <div data-testid="deck-trend" ref={picker}>
       <div className="mb-2 flex flex-wrap items-center gap-3">
         <ChartRange value={range} onChange={setRange} smoothDaily availableWeeks={completeWeekCount(data)} />
         <div className="relative">
@@ -138,9 +140,16 @@ export default function DeckTrendChart({
           )}
         </div>
       </div>
-      <div className="relative h-[320px] w-full">
+      <div className="relative h-[320px] w-full" ref={snap.root}>
         <ResponsiveContainer>
-          <LineChart data={rows} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+          <LineChart
+            data={rows}
+            margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
+            onMouseMove={snap.onMouseMove}
+            onMouseLeave={snap.onMouseLeave}
+            onTouchMove={snap.onTouchMove}
+            onTouchStart={snap.onTouchStart}
+          >
             <CartesianGrid stroke={THEME.line} vertical={false} />
             <XAxis dataKey="label" tick={{ fill: THEME.dim, fontSize: 11 }} axisLine={{ stroke: THEME.line }} tickLine={false} minTickGap={16} />
             <YAxis
@@ -164,6 +173,10 @@ export default function DeckTrendChart({
             />
             <ReferenceLine yAxisId="rate" y={0.5} stroke={THEME.dim} strokeDasharray="4 4" />
             <Tooltip
+              position={snap.position ? { y: snap.position.y } : undefined}
+              offset={14}
+              cursor={{ stroke: THEME.dim, strokeWidth: 1 }}
+              isAnimationActive={false}
               content={({ active, payload, label }) => {
                 if (!active || !hovered || !payload?.length) return null
                 const item = payload.find((entry) => String(entry.dataKey) === hovered)
@@ -188,8 +201,18 @@ export default function DeckTrendChart({
                 )
               }}
             />
-            <Line yAxisId="share" type="monotone" dataKey="share" stroke={THEME.under} strokeWidth={hovered === 'share' ? 3.2 : 2.4} strokeOpacity={hovered && hovered !== 'share' ? 0.25 : 1} dot={{ r: 3 }} activeDot={hovered === 'share' ? { r: 5 } : false} isAnimationActive={false} onMouseEnter={() => setHovered('share')} onMouseLeave={() => setHovered(null)} />
-            <Line yAxisId="share" type="monotone" dataKey="share" stroke="transparent" strokeWidth={14} dot={false} activeDot={false} legendType="none" tooltipType="none" isAnimationActive={false} onMouseEnter={() => setHovered('share')} onMouseLeave={() => setHovered(null)} />
+            <Line
+              yAxisId="share"
+              type="monotone"
+              dataKey="share"
+              stroke={THEME.under}
+              strokeWidth={hovered === 'share' ? 3.2 : 2.4}
+              strokeOpacity={hovered && hovered !== 'share' ? 0.25 : 1}
+              dot={(props) => <SnapDot cx={props.cx} cy={props.cy} fill={THEME.under} series="share" index={props.index} />}
+              activeDot={hovered === 'share' ? { r: 6 } : false}
+              isAnimationActive={false}
+            />
+            <Line yAxisId="share" type="monotone" dataKey="share" stroke="transparent" strokeWidth={28} dot={false} activeDot={false} legendType="none" tooltipType="none" isAnimationActive={false} />
             <Line
               yAxisId="rate"
               type="monotone"
@@ -199,22 +222,43 @@ export default function DeckTrendChart({
               strokeOpacity={hovered && hovered !== 'rate' ? 0.25 : 1}
               connectNulls={false}
               isAnimationActive={false}
-              activeDot={hovered === 'rate' ? { r: 5 } : false}
-              onMouseEnter={() => setHovered('rate')}
-              onMouseLeave={() => setHovered(null)}
+              activeDot={hovered === 'rate' ? { r: 6 } : false}
               dot={(props) => {
                 const n = Number(props.payload?.n ?? 0)
-                if (props.cx == null || props.cy == null || props.value == null) return null
-                return <circle cx={props.cx} cy={props.cy} r={3} fill={THEME.good} opacity={n >= THIN_N ? 1 : 0.45} />
+                if (props.value == null) return null
+                return <SnapDot cx={props.cx} cy={props.cy} fill={THEME.good} opacity={n >= THIN_N ? 1 : 0.45} series="rate" index={props.index} />
               }}
             />
-            <Line yAxisId="rate" type="monotone" dataKey="rate" stroke="transparent" strokeWidth={14} dot={false} activeDot={false} legendType="none" tooltipType="none" connectNulls={false} isAnimationActive={false} onMouseEnter={() => setHovered('rate')} onMouseLeave={() => setHovered(null)} />
+            <Line yAxisId="rate" type="monotone" dataKey="rate" stroke="transparent" strokeWidth={28} dot={false} activeDot={false} legendType="none" tooltipType="none" connectNulls={false} isAnimationActive={false} />
             {compareId && (
               <>
-                <Line yAxisId="share" type="monotone" dataKey="compareShare" stroke={THEME.accent} strokeWidth={hovered === 'compareShare' ? 3 : 2.2} strokeOpacity={hovered && hovered !== 'compareShare' ? 0.25 : 1} strokeDasharray="6 4" dot={{ r: 3 }} activeDot={hovered === 'compareShare' ? { r: 5 } : false} isAnimationActive={false} onMouseEnter={() => setHovered('compareShare')} onMouseLeave={() => setHovered(null)} />
-                <Line yAxisId="share" type="monotone" dataKey="compareShare" stroke="transparent" strokeWidth={14} dot={false} activeDot={false} legendType="none" tooltipType="none" isAnimationActive={false} onMouseEnter={() => setHovered('compareShare')} onMouseLeave={() => setHovered(null)} />
-                <Line yAxisId="rate" type="monotone" dataKey="compareRate" stroke={THEME.bad} strokeWidth={hovered === 'compareRate' ? 3 : 2.2} strokeOpacity={hovered && hovered !== 'compareRate' ? 0.25 : 1} strokeDasharray="6 4" connectNulls={false} dot={{ r: 3 }} activeDot={hovered === 'compareRate' ? { r: 5 } : false} isAnimationActive={false} onMouseEnter={() => setHovered('compareRate')} onMouseLeave={() => setHovered(null)} />
-                <Line yAxisId="rate" type="monotone" dataKey="compareRate" stroke="transparent" strokeWidth={14} dot={false} activeDot={false} legendType="none" tooltipType="none" connectNulls={false} isAnimationActive={false} onMouseEnter={() => setHovered('compareRate')} onMouseLeave={() => setHovered(null)} />
+                <Line
+                  yAxisId="share"
+                  type="monotone"
+                  dataKey="compareShare"
+                  stroke={THEME.accent}
+                  strokeWidth={hovered === 'compareShare' ? 3 : 2.2}
+                  strokeOpacity={hovered && hovered !== 'compareShare' ? 0.25 : 1}
+                  strokeDasharray="6 4"
+                  dot={(props) => <SnapDot cx={props.cx} cy={props.cy} fill={THEME.accent} series="compareShare" index={props.index} />}
+                  activeDot={hovered === 'compareShare' ? { r: 6 } : false}
+                  isAnimationActive={false}
+                />
+                <Line yAxisId="share" type="monotone" dataKey="compareShare" stroke="transparent" strokeWidth={28} dot={false} activeDot={false} legendType="none" tooltipType="none" isAnimationActive={false} />
+                <Line
+                  yAxisId="rate"
+                  type="monotone"
+                  dataKey="compareRate"
+                  stroke={THEME.bad}
+                  strokeWidth={hovered === 'compareRate' ? 3 : 2.2}
+                  strokeOpacity={hovered && hovered !== 'compareRate' ? 0.25 : 1}
+                  strokeDasharray="6 4"
+                  connectNulls={false}
+                  dot={(props) => (props.value == null ? null : <SnapDot cx={props.cx} cy={props.cy} fill={THEME.bad} series="compareRate" index={props.index} />)}
+                  activeDot={hovered === 'compareRate' ? { r: 6 } : false}
+                  isAnimationActive={false}
+                />
+                <Line yAxisId="rate" type="monotone" dataKey="compareRate" stroke="transparent" strokeWidth={28} dot={false} activeDot={false} legendType="none" tooltipType="none" connectNulls={false} isAnimationActive={false} />
               </>
             )}
           </LineChart>
