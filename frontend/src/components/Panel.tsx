@@ -6,11 +6,12 @@ interface Props {
   title: string
   subtitle?: ReactNode
   exportName?: string
+  repeatTitle?: boolean
   children: ReactNode
   actions?: ReactNode
 }
 
-export default function Panel({ id, title, subtitle, exportName, children, actions }: Props) {
+export default function Panel({ id, title, subtitle, exportName, repeatTitle = true, children, actions }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
@@ -32,7 +33,7 @@ export default function Panel({ id, title, subtitle, exportName, children, actio
     <section id={id} className={`rounded-2xl border border-line bg-panel p-3${id ? ' scroll-mt-5' : ''}`}>
       <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="font-mono text-sm font-semibold uppercase tracking-wide">{title}</h2>
+          <h2 className="font-mono text-sm font-semibold uppercase leading-snug tracking-wide">{title}</h2>
           {subtitle && <p className="mt-0.5 max-w-3xl text-xs text-dim">{subtitle}</p>}
         </div>
         <div className="flex items-center gap-2">
@@ -51,7 +52,7 @@ export default function Panel({ id, title, subtitle, exportName, children, actio
       </div>
       {err && <p role="alert" className="mb-2 text-xs text-bad">{err}</p>}
       <div ref={ref} className="overflow-visible bg-panel p-1">
-        {exportName && <div className="mb-2 px-1 font-mono text-sm font-semibold">{title} <span className="font-normal text-dim">· OnThePlay Pauper</span></div>}
+        {exportName && repeatTitle && <div className="mb-2 px-1 font-mono text-sm font-semibold">{title} <span className="font-normal text-dim">· OnThePlay Pauper</span></div>}
         {children}
       </div>
     </section>

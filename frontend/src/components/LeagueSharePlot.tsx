@@ -205,13 +205,13 @@ export default function LeagueSharePlot({ rows }: { rows: LeagueShareRow[] }) {
 
   return (
     <div>
-      <div className="mb-2 flex flex-wrap gap-3 px-1 font-mono text-xs text-dim">
+      <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 px-1 text-[11px] text-dim">
         <span><i className="mr-1 inline-block h-2 w-2 bg-good" />5-0 share above challenge share</span>
         <span><i className="mr-1 inline-block h-2 w-2 bg-bad" />5-0 share below challenge share</span>
         <span><i className="mr-1 inline-block h-2 w-2 bg-dim" />Within 0.4 points</span>
         <span><i className="mr-1 inline-block h-2 w-2 bg-dim opacity-40" />Thin sample</span>
       </div>
-      <div ref={wrapRef} className="relative z-0 h-[520px] w-full overflow-hidden rounded-2xl border border-line">
+      <div ref={wrapRef} className="relative z-0 h-[420px] w-full overflow-hidden rounded-2xl border border-line sm:h-[520px]">
         <ResponsiveContainer width="100%" height="100%">
           <ScatterChart margin={{ top: 16, right: 24, bottom: 28, left: 8 }}>
             <CartesianGrid stroke={THEME.line} strokeDasharray="3 3" />
