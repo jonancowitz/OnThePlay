@@ -117,81 +117,119 @@ export default function LeagueSharePlot({ rows }: { rows: LeagueShareRow[] }) {
         requestAnimationFrame(run)
         return
       }
-      const origin = svg.getBoundingClientRect()
+      const origin = root.getBoundingClientRect()
       const axisLine = svg.querySelector('.recharts-xAxis .recharts-cartesian-axis-line')
       const axisY = axisLine ? axisLine.getBoundingClientRect().top - origin.top : origin.height - 48
-      const marks = [...svg.querySelectorAll('[data-league-point] rect')].map((mark) => {
-        const box = mark.getBoundingClientRect()
+      const markBoxes = [...svg.querySelectorAll('[data-league-point]')].map((node) => {
+        const mark = node.querySelector('rect')
+        const box = mark?.getBoundingClientRect()
         return {
-          l: box.left - origin.left - 2,
-          r: box.right - origin.left + 2,
-          t: box.top - origin.top - 2,
-          b: box.bottom - origin.top + 2,
+          id: node.getAttribute('data-league-point') ?? '',
+          l: (box?.left ?? 0) - origin.left - 5,
+          r: (box?.right ?? 0) - origin.left + 5,
+          t: (box?.top ?? 0) - origin.top - 5,
+          b: (box?.bottom ?? 0) - origin.top + 5,
+          cx: ((box?.left ?? 0) + (box?.right ?? 0)) / 2 - origin.left,
+          cy: ((box?.top ?? 0) + (box?.bottom ?? 0)) / 2 - origin.top,
         }
       })
-      const placed: { l: number; r: number; t: number; b: number }[] = []
+      const canvas = document.createElement('canvas')
+      const ctx = canvas.getContext('2d')
+      if (ctx) ctx.font = '11px "JetBrains Mono", ui-monospace, monospace'
+      const textWidth = (name: string) => Math.ceil(ctx?.measureText(name).width ?? name.length * 6.6) + 2
+      type Box = { l: number; r: number; t: number; b: number }
+      const placed: Box[] = []
+      const leaders: { x1: number; y1: number; x2: number; y2: number }[] = []
       const next: Record<string, { x: number; y: number; left: boolean; cx: number; cy: number }> = {}
       const ranked = [...points].filter((p) => p.solid).sort((a, b) => b.src.five_oh - a.src.five_oh || b.src.challenge - a.src.challenge)
       const slots: [number, number, boolean][] = [
-        [14, -10, false], [14, 16, false], [-14, -10, true], [-14, 16, true],
-        [20, -22, false], [-20, -22, true], [20, 26, false], [-20, 26, true],
-        [10, -32, false], [-10, 34, true], [32, 4, false], [-32, 4, true],
-        [36, -16, false], [-36, 18, true], [12, 40, false], [-12, -38, true],
-        [44, -28, false], [44, 30, false], [8, -46, false], [8, 48, false],
-        [52, 4, false], [-20, 46, true], [24, -48, false], [-24, 50, true],
+        [16, -12, false], [16, 18, false], [-16, -12, true], [-16, 18, true],
+        [22, -24, false], [-22, -24, true], [22, 28, false], [-22, 28, true],
+        [12, -34, false], [-12, 36, true], [34, 4, false], [-34, 4, true],
+        [38, -18, false], [-38, 20, true], [14, 42, false], [-14, -40, true],
+        [46, -30, false], [46, 32, false], [10, -48, false], [10, 50, false],
+        [54, 4, false], [-22, 48, true], [26, -50, false], [-26, 52, true],
+        [64, -12, false], [-64, -12, true], [64, 18, false], [-64, 18, true],
+        [18, -62, false], [-18, 64, true], [40, -58, false], [-40, 60, true],
       ]
-      const hits = (a: { l: number; r: number; t: number; b: number }, b: { l: number; r: number; t: number; b: number }) =>
-        a.l < b.r + 3 && a.r + 3 > b.l && a.t < b.b + 2 && a.b + 2 > b.t
-      for (const point of ranked) {
-        const mark = svg.querySelector(`[data-league-point="${point.id}"] rect`)
-        if (!mark) continue
-        const box = mark.getBoundingClientRect()
-        const cx = box.left + box.width / 2 - origin.left
-        const cy = box.top + box.height / 2 - origin.top
-        const width = point.name.length * 6.6
-        const ordered = point.x < 4 ? [...slots].sort((a, b) => Number(a[2]) - Number(b[2])) : slots
-        for (const [dx, dy, left] of ordered) {
-          const x = cx + dx
-          const y = cy + dy
-          const label = left
-            ? { l: x - width, r: x, t: y - 11, b: y + 3 }
-            : { l: x, r: x + width, t: y - 11, b: y + 3 }
-          if (label.l < 56 || label.r > origin.width - 4 || label.t < 4 || label.b > axisY - 4) continue
-          if (placed.some((other) => hits(label, other))) continue
-          if (marks.some((other) => hits(label, other))) continue
-          placed.push(label)
-          next[point.id] = { x, y, left, cx, cy }
-          break
-        }
+      const hits = (a: Box, b: Box, pad = 4) => a.l < b.r + pad && a.r + pad > b.l && a.t < b.b + pad && a.b + pad > b.t
+      const orient = (ax: number, ay: number, bx: number, by: number, cx: number, cy: number) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+      const crosses = (a: { x1: number; y1: number; x2: number; y2: number }, b: { x1: number; y1: number; x2: number; y2: number }) => {
+        const d1 = orient(a.x1, a.y1, a.x2, a.y2, b.x1, b.y1)
+        const d2 = orient(a.x1, a.y1, a.x2, a.y2, b.x2, b.y2)
+        const d3 = orient(b.x1, b.y1, b.x2, b.y2, a.x1, a.y1)
+        const d4 = orient(b.x1, b.y1, b.x2, b.y2, a.x2, a.y2)
+        return d1 * d2 < 0 && d3 * d4 < 0
       }
+      const segmentHits = (line: { x1: number; y1: number; x2: number; y2: number }, box: Box) => {
+        const inside = (x: number, y: number) => x >= box.l && x <= box.r && y >= box.t && y <= box.b
+        if (inside(line.x1, line.y1) || inside(line.x2, line.y2)) return true
+        const edges = [
+          { x1: box.l, y1: box.t, x2: box.r, y2: box.t },
+          { x1: box.r, y1: box.t, x2: box.r, y2: box.b },
+          { x1: box.r, y1: box.b, x2: box.l, y2: box.b },
+          { x1: box.l, y1: box.b, x2: box.l, y2: box.t },
+        ]
+        return edges.some((edge) => crosses(line, edge))
+      }
+      const clear = (pointId: string, label: Box, line: { x1: number; y1: number; x2: number; y2: number }) => {
+        if (label.l < 56 || label.r > origin.width - 6 || label.t < 6 || label.b > axisY - 6) return false
+        if (placed.some((other) => hits(label, other, 5))) return false
+        if (markBoxes.some((mark) => hits(label, mark, 2))) return false
+        if (placed.some((other) => segmentHits(line, other))) return false
+        if (leaders.some((other) => crosses(line, other) || segmentHits(other, label))) return false
+        if (markBoxes.some((mark) => mark.id !== pointId && segmentHits(line, { l: mark.l + 3, r: mark.r - 3, t: mark.t + 3, b: mark.b - 3 }))) return false
+        return true
+      }
+      const tryPlace = (point: Point, candidates: [number, number, boolean][]) => {
+        const mark = markBoxes.find((item) => item.id === point.id)
+        if (!mark) return false
+        const width = textWidth(point.name)
+        const ordered = point.x < 4 ? [...candidates].sort((a, b) => Number(a[2]) - Number(b[2])) : candidates
+        for (const [dx, dy, left] of ordered) {
+          const x = mark.cx + dx
+          const y = mark.cy + dy
+          const label = left ? { l: x - width, r: x, t: y - 12, b: y + 4 } : { l: x, r: x + width, t: y - 12, b: y + 4 }
+          const line = { x1: mark.cx, y1: mark.cy, x2: left ? x + 3 : x - 3, y2: y - 3 }
+          if (!clear(point.id, label, line)) continue
+          placed.push(label)
+          leaders.push(line)
+          next[point.id] = { x, y, left, cx: mark.cx, cy: mark.cy }
+          return true
+        }
+        return false
+      }
+      for (const point of ranked) tryPlace(point, slots)
       for (const point of ranked) {
         if (next[point.id]) continue
-        const mark = svg.querySelector(`[data-league-point="${point.id}"] rect`)
-        if (!mark) continue
-        const box = mark.getBoundingClientRect()
-        const cx = box.left + box.width / 2 - origin.left
-        const cy = box.top + box.height / 2 - origin.top
-        const width = point.name.length * 6.6
-        for (const dist of [18, 28, 40, 54, 70]) {
-          let placedNow = false
-          for (const [dx, dy, left] of [[dist, -8, false], [dist, 14, false], [-dist, -8, true], [-dist, 14, true], [10, -dist, false], [10, dist, false]] as [number, number, boolean][]) {
-            const x = cx + dx
-            const y = cy + dy
-            const label = left
-              ? { l: x - width, r: x, t: y - 11, b: y + 3 }
-              : { l: x, r: x + width, t: y - 11, b: y + 3 }
-            if (label.l < 56 || label.r > origin.width - 4 || label.t < 4 || label.b > axisY - 4) continue
-            if (placed.some((other) => hits(label, other))) continue
-            if (marks.some((other) => hits(label, other))) continue
-            placed.push(label)
-            next[point.id] = { x, y, left, cx, cy }
-            placedNow = true
-            break
-          }
-          if (placedNow) break
+        const extra: [number, number, boolean][] = []
+        for (const dist of [20, 32, 44, 58, 72]) {
+          extra.push([dist, -10, false], [dist, 16, false], [-dist, -10, true], [-dist, 16, true], [12, -dist, false], [-12, -dist, true], [12, dist, false], [-12, dist, true])
         }
+        tryPlace(point, extra)
       }
       setLabels((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
+      requestAnimationFrame(() => {
+        if (cancelled || !wrapRef.current) return
+        const live = wrapRef.current
+        const liveOrigin = live.getBoundingClientRect()
+        const kept: Box[] = []
+        const pruned: typeof next = {}
+        for (const point of ranked) {
+          const place = next[point.id]
+          const node = live.querySelector(`[data-league-label="${CSS.escape(point.id)}"]`)
+          if (!place || !node) continue
+          const box = node.getBoundingClientRect()
+          const label = { l: box.left - liveOrigin.left - 2, r: box.right - liveOrigin.left + 2, t: box.top - liveOrigin.top - 2, b: box.bottom - liveOrigin.top + 2 }
+          const line = { x1: place.cx, y1: place.cy, x2: place.left ? place.x + 3 : place.x - 3, y2: place.y - 3 }
+          if (kept.some((other) => hits(label, other, 4))) continue
+          if (markBoxes.some((mark) => hits(label, { l: mark.l + 1, r: mark.r - 1, t: mark.t + 1, b: mark.b - 1 }, 3))) continue
+          if (markBoxes.some((mark) => mark.id !== point.id && segmentHits(line, { l: mark.l + 4, r: mark.r - 4, t: mark.t + 4, b: mark.b - 4 }))) continue
+          kept.push(label)
+          pruned[point.id] = place
+        }
+        setLabels((prev) => (JSON.stringify(prev) === JSON.stringify(pruned) ? prev : pruned))
+      })
     }
     run()
     return () => {
@@ -205,13 +243,13 @@ export default function LeagueSharePlot({ rows }: { rows: LeagueShareRow[] }) {
 
   return (
     <div>
-      <div className="mb-2 flex flex-wrap gap-3 px-1 font-mono text-xs text-dim">
+      <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 px-1 text-[11px] text-dim">
         <span><i className="mr-1 inline-block h-2 w-2 bg-good" />5-0 share above challenge share</span>
         <span><i className="mr-1 inline-block h-2 w-2 bg-bad" />5-0 share below challenge share</span>
         <span><i className="mr-1 inline-block h-2 w-2 bg-dim" />Within 0.4 points</span>
         <span><i className="mr-1 inline-block h-2 w-2 bg-dim opacity-40" />Thin sample</span>
       </div>
-      <div ref={wrapRef} className="relative z-0 h-[520px] w-full overflow-hidden rounded-2xl border border-line">
+      <div ref={wrapRef} className="relative z-0 h-[420px] w-full overflow-hidden rounded-2xl border border-line sm:h-[520px]">
         <ResponsiveContainer width="100%" height="100%">
           <ScatterChart margin={{ top: 16, right: 24, bottom: 28, left: 8 }}>
             <CartesianGrid stroke={THEME.line} strokeDasharray="3 3" />
@@ -277,6 +315,7 @@ export default function LeagueSharePlot({ rows }: { rows: LeagueShareRow[] }) {
                 <g key={p.id}>
                   <line x1={place.cx} y1={place.cy} x2={place.left ? place.x + 3 : place.x - 3} y2={place.y - 3} stroke={THEME.stem} strokeWidth={1} opacity={0.85} />
                   <text
+                    data-league-label={p.id}
                     x={place.x}
                     y={place.y}
                     textAnchor={place.left ? 'end' : 'start'}

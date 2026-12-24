@@ -80,7 +80,7 @@ export default function Overview({ data }: { data: View }) {
     <PageAppendix
       sections={[
         { id: 'section-scatter', label: 'Meta share vs win rate' },
-        { id: 'section-league-share', label: 'Challenge share vs 5-0 share' },
+        { id: 'section-league-share', label: 'MTGO challenge vs 5-0 share' },
         { id: 'section-share-trend', label: 'Meta share over time' },
         { id: 'section-win-rate-trend', label: 'Win rate over time' },
         { id: 'section-tier-table', label: 'Tier and EV table' },
@@ -92,9 +92,10 @@ export default function Overview({ data }: { data: View }) {
       <LowSampleBanner total={data.archetypes.length} large={big.length} hideSmall={hideSmall} />
       <Panel
         id="section-scatter"
-        title="Meta share vs win rate"
-        subtitle="Vertical bars are 95% Wilson intervals. Quadrants split at average meta share and 50% win rate. Green is above-average share and a winning record; blue is strong but less played; red is popular and below 50%; grey is the rest. The y-axis starts just above the highest confidence-interval stem; use Y-axis zoom to change it. On a wide screen, names are placed where they fit without covering the chart, with a faint line back to the point. Narrow screens leave the names off. Hover or tap a point for its name. Click a point to open the archetype."
+        title="Meta share vs win rate · stored lists and paired matches"
+        subtitle="Meta share counts every stored list in this window, including MTGO 5-0 lists. Win rate uses paired matches only, so league lists stay out of the vertical axis. Vertical bars are 95% Wilson intervals. Quadrants split at average meta share and 50% win rate. Green is above-average share and a winning record; blue is strong but less played; red is popular and below 50%; grey is the rest. The y-axis starts just above the highest confidence-interval stem; use Y-axis zoom to change it. On a wide screen, names are placed where they fit without covering the chart, with a faint line back to the point. Narrow screens leave the names off. Hover or tap a point for its name. Click a point to open the archetype."
         exportName={`onetheplay-scatter-${data.preset}-${data.size}`}
+        repeatTitle={false}
         actions={toggle}
       >
         {shown.length > 0 ? (
@@ -110,9 +111,10 @@ export default function Overview({ data }: { data: View }) {
       </Panel>
       <Panel
         id="section-league-share"
-        title="Challenge share vs 5-0 share"
-        subtitle="Published MTGO 5-0 lists compared with MTGO challenge lists. League losses are unpublished, so this is not a conversion rate and it stays out of match win rate. The dashed line is 5-0s as often as the deck shows up in challenges. Solid marks have at least 9 five-ohs or 25 challenge lists. Event size does not drop league dumps. Hover or tap a point for the counts. Click a point to open the archetype."
+        title="Challenge share vs 5-0 share · MTGO lists only"
+        subtitle="This chart uses MTGO challenge lists and published MTGO 5-0 lists, even when Source is All. Paper lists stay out. League losses are unpublished, so this is not a conversion rate and it stays out of match win rate. The dashed line is 5-0s as often as the deck shows up in challenges. Solid marks have at least 9 five-ohs or 25 challenge lists. Event size does not drop league dumps. Hover or tap a point for the counts. Click a point to open the archetype."
         exportName={`onetheplay-league-share-${data.preset}-${data.size}`}
+        repeatTitle={false}
         actions={<ArchetypeSearch query={query} onChange={setQuery} />}
       >
         {data.source === 'paper' ? (
