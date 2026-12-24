@@ -33,8 +33,8 @@ COLOR_MIN_SHARE = 0.25
 HISTORY_WEEKS = 8
 
 # Hand-set labels. These win over the weekly Melee vote so a later run cannot
-# restore the rule name or a different registered title. golgari-dread-return
-# stays on the rule name until the Spy split is published.
+# restore the rule name or a different registered title. Keep archetype keys
+# unchanged. golgari-spy-combo stays Golgari Spy Combo.
 HARDCODED_DISPLAY_LABELS: dict[str, str] = {
     "mono-red-snacker": "Mono-Red Madness",
     "boros-snacker": "Boros Moxite",
@@ -47,6 +47,8 @@ HARDCODED_DISPLAY_LABELS: dict[str, str] = {
     "simic-fog": "Turbo Fog",
     "mono-black-aristocrats": "Mono Black Sac",
     "green-ramp": "Gruul Ponza",
+    "golgari-dread-return": "Dredge",
+    "boros-eidolons": "Inside Out Combo",
 }
 
 

@@ -10,8 +10,8 @@ interface DisplayNamesFile {
 }
 
 // Hand-set labels. These win over display_names.json so a weekly Melee vote
-// cannot restore the rule name. golgari-dread-return is omitted until the Spy
-// split is on the site. mono-green-elves stays Mono-Green Elves.
+// cannot restore the rule name. Keep archetype keys unchanged.
+// mono-green-elves stays Mono-Green Elves. golgari-spy-combo stays Golgari Spy Combo.
 export const HARDCODED_DISPLAY_NAMES: Record<string, string> = {
   'mono-red-snacker': 'Mono-Red Madness',
   'boros-snacker': 'Boros Moxite',
@@ -24,6 +24,8 @@ export const HARDCODED_DISPLAY_NAMES: Record<string, string> = {
   'simic-fog': 'Turbo Fog',
   'mono-black-aristocrats': 'Mono Black Sac',
   'green-ramp': 'Gruul Ponza',
+  'golgari-dread-return': 'Dredge',
+  'boros-eidolons': 'Inside Out Combo',
 }
 
 // One fixed label set (the pipeline's 60-day, all-events vote), so a deck's name never
