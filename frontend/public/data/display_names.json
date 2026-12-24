@@ -138,8 +138,8 @@
     },
     "boros-eidolons": {
       "rule_name": "Boros Eidolons",
-      "display_label": "Boros Eidolons",
-      "label_source": "rule",
+      "display_label": "Inside Out Combo",
+      "label_source": "hardcoded",
       "leader": {
         "title": "Boros Inside Out Combo",
         "decks": 23
@@ -542,8 +542,8 @@
     },
     "golgari-dread-return": {
       "rule_name": "Golgari Dread Return",
-      "display_label": "Golgari Dread Return",
-      "label_source": "rule",
+      "display_label": "Dredge",
+      "label_source": "hardcoded",
       "leader": {
         "title": "Golgari Spy Combo",
         "decks": 209

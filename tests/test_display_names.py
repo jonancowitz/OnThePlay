@@ -408,6 +408,16 @@ def test_hardcoded_labels_win_over_the_weekly_vote():
             "label_source": "rule",
             "rule_name": "Golgari Dread Return",
         },
+        "boros-eidolons": {
+            "display_label": "Boros Eidolons",
+            "label_source": "rule",
+            "rule_name": "Boros Eidolons",
+        },
+        "golgari-spy-combo": {
+            "display_label": "Golgari Spy Combo",
+            "label_source": "rule",
+            "rule_name": "Golgari Spy Combo",
+        },
         "mono-green-elves": {
             "display_label": "Mono-Green Elves",
             "label_source": "rule",
@@ -417,9 +427,13 @@ def test_hardcoded_labels_win_over_the_weekly_vote():
     apply_hardcoded_display_labels(labels)
     assert labels["affinity"]["display_label"] == "Esper Affinity"
     assert labels["affinity"]["label_source"] == "hardcoded"
-    assert labels["golgari-dread-return"]["display_label"] == "Golgari Dread Return"
+    assert labels["golgari-dread-return"]["display_label"] == "Dredge"
+    assert labels["golgari-dread-return"]["label_source"] == "hardcoded"
+    assert labels["boros-eidolons"]["display_label"] == "Inside Out Combo"
+    assert labels["boros-eidolons"]["label_source"] == "hardcoded"
+    assert labels["golgari-spy-combo"]["display_label"] == "Golgari Spy Combo"
     assert labels["mono-green-elves"]["display_label"] == "Mono-Green Elves"
-    assert "golgari-dread-return" not in HARDCODED_DISPLAY_LABELS
+    assert "golgari-spy-combo" not in HARDCODED_DISPLAY_LABELS
     assert "mono-green-elves" not in HARDCODED_DISPLAY_LABELS
     assert HARDCODED_DISPLAY_LABELS["green-tron"] == "Monster Tron"
 
@@ -430,5 +444,9 @@ def test_committed_display_names_carry_the_hardcoded_labels():
     for slug, name in HARDCODED_DISPLAY_LABELS.items():
         assert labels[slug]["display_label"] == name, slug
         assert labels[slug]["label_source"] == "hardcoded", slug
-    assert labels["golgari-dread-return"]["display_label"] == "Golgari Dread Return"
+    assert labels["golgari-dread-return"]["display_label"] == "Dredge"
+    assert labels["boros-eidolons"]["display_label"] == "Inside Out Combo"
     assert labels["mono-green-elves"]["display_label"] == "Mono-Green Elves"
+    spy = labels.get("golgari-spy-combo")
+    if spy:
+        assert spy["display_label"] != "Dredge"
