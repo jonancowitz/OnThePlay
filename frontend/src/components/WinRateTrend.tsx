@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { SnapDot, useSnappedChartHover } from '../features/chart-snap'
 import { pct } from '../lib'
 import { THEME } from '../theme'
 import type { EventSize, Source } from '../types'
@@ -31,7 +31,8 @@ export default function WinRateTrend({
   range: TrendWeeks
   names: Record<string, string>
 }) {
-  const [hovered, setHovered] = useState<string | null>(null)
+  const snap = useSnappedChartHover()
+  const hovered = snap.hovered
   const points = pointsForRange(data, range)
   const top = rankedDecks(points, source, size).slice(0, TOP)
   const smooth = usesWinRateSmoothing(range) && !!data.days?.length
@@ -60,9 +61,16 @@ export default function WinRateTrend({
 
   return (
     <div data-testid="win-rate-trend">
-      <div className="h-[360px] w-full">
+      <div className="h-[360px] w-full" ref={snap.root}>
         <ResponsiveContainer>
-          <LineChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <LineChart
+            data={rows}
+            margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+            onMouseMove={snap.onMouseMove}
+            onMouseLeave={snap.onMouseLeave}
+            onTouchMove={snap.onTouchMove}
+            onTouchStart={snap.onTouchStart}
+          >
             <CartesianGrid stroke={THEME.line} vertical={false} />
             <XAxis dataKey="label" tick={{ fill: THEME.dim, fontSize: 11 }} axisLine={{ stroke: THEME.line }} tickLine={false} minTickGap={16} />
             <YAxis
@@ -75,6 +83,10 @@ export default function WinRateTrend({
             />
             <ReferenceLine y={0.5} stroke={THEME.ink} strokeOpacity={0.45} />
             <Tooltip
+              position={snap.position ? { y: snap.position.y } : undefined}
+              offset={14}
+              cursor={{ stroke: THEME.dim, strokeWidth: 1 }}
+              isAnimationActive={false}
               content={({ active, payload, label }) => {
                 if (!active || !hovered || !payload?.length) return null
                 const item = payload.find((entry) => String(entry.dataKey) === hovered)
@@ -101,14 +113,21 @@ export default function WinRateTrend({
                 strokeOpacity={hovered && hovered !== deck.id ? 0.25 : 1}
                 dot={(props) => {
                   const n = Number(props.payload?.[`${deck.id}__n`] ?? 0)
-                  if (props.cx == null || props.cy == null || props.value == null) return null
-                  return <circle cx={props.cx} cy={props.cy} r={3} fill={TREND_COLORS[index % TREND_COLORS.length]} opacity={n >= THIN_N ? 1 : 0.4} />
+                  if (props.value == null) return null
+                  return (
+                    <SnapDot
+                      cx={props.cx}
+                      cy={props.cy}
+                      fill={TREND_COLORS[index % TREND_COLORS.length]}
+                      opacity={n >= THIN_N ? 1 : 0.4}
+                      series={deck.id}
+                      index={props.index}
+                    />
+                  )
                 }}
-                activeDot={hovered === deck.id ? { r: 5 } : false}
+                activeDot={hovered === deck.id ? { r: 6 } : false}
                 connectNulls={false}
                 isAnimationActive={false}
-                onMouseEnter={() => setHovered(deck.id)}
-                onMouseLeave={() => setHovered(null)}
               />
             ))}
             {top.map((deck) => (
@@ -117,15 +136,13 @@ export default function WinRateTrend({
                 type="monotone"
                 dataKey={deck.id}
                 stroke="transparent"
-                strokeWidth={14}
+                strokeWidth={28}
                 dot={false}
                 activeDot={false}
                 legendType="none"
                 tooltipType="none"
                 connectNulls={false}
                 isAnimationActive={false}
-                onMouseEnter={() => setHovered(deck.id)}
-                onMouseLeave={() => setHovered(null)}
               />
             ))}
           </LineChart>

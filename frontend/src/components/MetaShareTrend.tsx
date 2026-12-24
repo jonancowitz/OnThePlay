@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { SnapDot, useSnappedChartHover } from '../features/chart-snap'
 import { pct } from '../lib'
 import { THEME } from '../theme'
 import type { EventSize, Source } from '../types'
@@ -31,7 +32,8 @@ export default function MetaShareTrend({
 }) {
   const navigate = useNavigate()
   const { search } = useLocation()
-  const [hovered, setHovered] = useState<string | null>(null)
+  const snap = useSnappedChartHover()
+  const hovered = snap.hovered
   const points = pointsForRange(data, range)
   const ranked = rankedDecks(points, source, size)
   const top = ranked.slice(0, TOP)
@@ -57,9 +59,16 @@ export default function MetaShareTrend({
 
   return (
     <div data-testid="meta-share-trend">
-      <div className="h-[340px] w-full">
+      <div className="h-[340px] w-full" ref={snap.root}>
         <ResponsiveContainer>
-          <AreaChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <AreaChart
+            data={rows}
+            margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+            onMouseMove={snap.onMouseMove}
+            onMouseLeave={snap.onMouseLeave}
+            onTouchMove={snap.onTouchMove}
+            onTouchStart={snap.onTouchStart}
+          >
             <CartesianGrid stroke={THEME.line} vertical={false} />
             <XAxis dataKey="label" tick={{ fill: THEME.dim, fontSize: 11 }} axisLine={{ stroke: THEME.line }} tickLine={false} minTickGap={16} />
             <YAxis
@@ -71,6 +80,10 @@ export default function MetaShareTrend({
               width={42}
             />
             <Tooltip
+              position={snap.position ? { y: snap.position.y } : undefined}
+              offset={14}
+              cursor={{ stroke: THEME.dim, strokeWidth: 1 }}
+              isAnimationActive={false}
               content={({ active, payload, label }) => {
                 if (!active || !hovered || !payload?.length) return null
                 const item = payload.find((entry) => String(entry.dataKey) === hovered)
@@ -94,10 +107,9 @@ export default function MetaShareTrend({
               stroke={OTHER_COLOR}
               fill={OTHER_COLOR}
               fillOpacity={hovered && hovered !== 'other' ? 0.35 : 0.9}
-              activeDot={hovered === 'other'}
+              dot={(props) => <SnapDot cx={props.cx} cy={props.cy} fill="transparent" series="other" index={props.index} r={5} />}
+              activeDot={hovered === 'other' ? { r: 6 } : false}
               isAnimationActive={false}
-              onMouseEnter={() => setHovered('other')}
-              onMouseLeave={() => setHovered(null)}
             />
             {top.map((deck, index) => (
               <Area
@@ -108,12 +120,20 @@ export default function MetaShareTrend({
                 stroke={TREND_COLORS[index % TREND_COLORS.length]}
                 fill={TREND_COLORS[index % TREND_COLORS.length]}
                 fillOpacity={hovered && hovered !== deck.id ? 0.35 : 0.92}
-                activeDot={hovered === deck.id}
+                dot={(props) => (
+                  <SnapDot
+                    cx={props.cx}
+                    cy={props.cy}
+                    fill="transparent"
+                    series={deck.id}
+                    index={props.index}
+                    r={5}
+                  />
+                )}
+                activeDot={hovered === deck.id ? { r: 6 } : false}
                 isAnimationActive={false}
                 style={{ cursor: 'pointer' }}
                 onClick={() => navigate({ pathname: `/archetype/${deck.id}`, search })}
-                onMouseEnter={() => setHovered(deck.id)}
-                onMouseLeave={() => setHovered(null)}
               />
             ))}
           </AreaChart>
