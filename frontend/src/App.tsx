@@ -37,11 +37,11 @@ export default function App() {
       <ScrollToTop />
       <header data-testid="app-header" className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Link to={{ pathname: '/', search }} className="flex items-center gap-2 hover:underline">
+          <Link to={{ pathname: '/', search }} className="flex items-baseline gap-2 hover:underline">
             <img
               src={`${import.meta.env.BASE_URL}logo.svg`}
               alt=""
-              width={47}
+              width={50}
               height={28}
               className="block h-7 w-auto shrink-0"
             />
