@@ -14,7 +14,7 @@ import { MIN_N, money, pct, tierFor, trendLabel, winRateWithCi } from '../lib'
 import type { Archetype, Source } from '../types'
 import ScrollHint from './ScrollHint'
 
-type Row = Archetype & { tier: number; league_trophies: number | null }
+type Row = Archetype & { tier: number; league_trophies: number | null; trophy_rate: number | null }
 const col = createColumnHelper<Row>()
 
 const TIER_STYLE: Record<number, string> = {
@@ -34,6 +34,7 @@ const TIER_COLUMN_OPTIONS = [
   { id: 'ev', label: 'Field-Weighted EV', locked: false },
   { id: 'conversion_rate', label: 'Top 8 conversion', locked: false },
   { id: 'league_trophies', label: 'League Trophies', locked: false },
+  { id: 'trophy_rate', label: 'Trophy Rate', locked: false },
   { id: 'bad_matchups_45', label: 'Bad Matchups (<45%)', locked: false },
   { id: 'matchup_stdev', label: 'Matchup flatness', locked: false },
   { id: 'n', label: 'Sample (n)', locked: false },
@@ -148,11 +149,17 @@ export default function TierTable({
   const [params, setParams] = useSearchParams()
   const rows = useMemo<Row[]>(
     () =>
-      archetypes.map((a) => ({
-        ...a,
-        tier: tierFor(a.ev),
-        league_trophies: leaguePaper || !leagueTrophies ? null : (leagueTrophies[a.id] ?? 0),
-      })),
+      archetypes.map((a) => {
+        const trophies = leaguePaper || !leagueTrophies ? null : (leagueTrophies[a.id] ?? 0)
+        const trophy_rate =
+          trophies === null || a.meta_share <= 0 ? null : trophies / a.meta_share
+        return {
+          ...a,
+          tier: tierFor(a.ev),
+          league_trophies: trophies,
+          trophy_rate,
+        }
+      }),
     [archetypes, leaguePaper, leagueTrophies],
   )
   const [sorting, setSorting] = useState<SortingState>([{ id: 'tier', desc: false }])
@@ -253,6 +260,16 @@ export default function TierTable({
           return <span className="tabular-nums">{value.toLocaleString()}</span>
         },
       }),
+      col.accessor((r) => r.trophy_rate ?? undefined, {
+        id: 'trophy_rate',
+        sortUndefined: 'last',
+        header: 'Trophy Rate',
+        cell: (c) => {
+          const value = c.row.original.trophy_rate
+          if (value === null || value === undefined) return <span className="text-dim">–</span>
+          return <span className="tabular-nums">{Math.round(value).toLocaleString()}</span>
+        },
+      }),
       col.accessor('bad_matchups_45', {
         header: 'Bad Matchups (<45%)',
         cell: (c) => (
@@ -326,8 +343,8 @@ export default function TierTable({
       </div>
       {leaguePaper ? (
         <p className="mb-2 px-1 text-xs text-dim" data-testid="tier-paper-trophies">
-          Paper events have no MTGO league trophies. League Trophies stays blank. Switch Source to All or MTGO to see
-          classified MTGO league 5-0 counts.
+          Paper events have no MTGO league trophies. League Trophies and Trophy Rate stay blank. Switch Source to All
+          or MTGO to see classified MTGO league 5-0 counts.
         </p>
       ) : null}
       <ScrollHint />
@@ -399,8 +416,9 @@ export default function TierTable({
         Meta share trend is the change versus the prior window of the same length. Top 8 conversion is the share of
         this archetype&apos;s decks that finished in the event top 8, using stored standings; decks from events with no
         standings are left out of the sample, which is shown as top-8 finishes / decks with a standing. League Trophies
-        counts classified MTGO league 5-0 lists in this time window. Challenge lists stay out of that count. Paper
-        events have no MTGO league trophies, so the column is blank when Source is Paper. Price is an
+        counts classified MTGO league 5-0 lists in this time window. Challenge lists stay out of that count. Trophy
+        Rate is League Trophies divided by meta share. Paper events have no MTGO league trophies, so those columns
+        are blank when Source is Paper. Price is an
         estimate of the representative 75 from Scryfall bulk data (paper USD, and MTGO tix when Source is All or MTGO).
         The estimate is blank when any card in that 75 has no price. Tier by field-weighted EV: T1 ≥ 52%, T2 ≥ 50%,
         T3 ≥ 47%, T4 below. Matchup flatness is the spread of matchup win rates: lower means flatter matchups, higher

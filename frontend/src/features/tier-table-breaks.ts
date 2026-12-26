@@ -8,6 +8,7 @@ export type TierBreakRow = {
   ev: number | null
   conversion_rate?: number | null
   league_trophies?: number | null
+  trophy_rate?: number | null
   bad_matchups_45: number
   matchup_stdev?: number | null
   n: number
@@ -85,6 +86,8 @@ function numericValue(row: TierBreakRow, columnId: string, source: Source): numb
       return row.conversion_rate
     case 'league_trophies':
       return row.league_trophies
+    case 'trophy_rate':
+      return row.trophy_rate
     case 'matchup_stdev':
       return row.matchup_stdev
     case 'n':
@@ -123,6 +126,10 @@ export function sortGroupFor(
       // Live last-30-day counts run from 0 to a little over 60. A 10-trophy
       // band keeps the high-count decks apart from the long low-count tail.
       return numericGroup(row.league_trophies, 10, (band) => countBandLabel(band, 10, 'trophies'))
+    case 'trophy_rate':
+      // Last-30-day rates run from under 100 to a little under 1,000. A
+      // 100-point band matches that spread.
+      return numericGroup(row.trophy_rate, 100, (band) => countBandLabel(band, 100, 'rate'))
     case 'bad_matchups_45':
       return { key: `bad:${row.bad_matchups_45}`, label: `${row.bad_matchups_45} bad` }
     case 'matchup_stdev':
