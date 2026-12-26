@@ -9,8 +9,9 @@ import PageAppendix from '../components/PageAppendix'
 import Panel from '../components/Panel'
 import ScatterPlot from '../components/ScatterPlot'
 import TierTable from '../components/TierTable'
+import { useDisplayNames } from '../displayNames'
 import ArchetypeSearch, { matchesArchetypeQuery, useArchetypeQuery } from '../features/archetype-search'
-import { filterLeagueShare, leagueTrophyCounts, namedLeagueShare, useLeagueShare } from '../features/league-share'
+import { filterLeagueMetaShare, leagueTrophyCounts, metaLeagueShare, useLeagueShare } from '../features/league-share'
 import LowSampleBanner from '../features/low-sample-banner'
 import type { View } from '../types'
 
@@ -44,25 +45,32 @@ export default function Overview({ data }: { data: View }) {
   const shown = sampled.filter((a) => matchesArchetypeQuery(a, query))
   const hidden = data.archetypes.length - sampled.length
   const images = useCardImages()
+  const { labels: displayLabels } = useDisplayNames()
   const names = useMemo(() => Object.fromEntries(data.archetypes.map((a) => [a.id, a.name])), [data.archetypes])
+  const allNames = useMemo(() => {
+    const out: Record<string, string> = {}
+    for (const [id, entry] of Object.entries(displayLabels)) out[id] = entry.label
+    for (const [id, name] of Object.entries(names)) out[id] = name
+    return out
+  }, [displayLabels, names])
   const priorKnown = Boolean(data.block.card_census?.prior_lists)
   const league = useLeagueShare(data)
   const leagueTrophies = useMemo(() => (league.data ? leagueTrophyCounts(league.data) : null), [league.data])
   const leagueShare = useMemo(() => {
     if (!league.data) return null
-    return filterLeagueShare(namedLeagueShare(league.data, names), query, (id, name) => {
+    return filterLeagueMetaShare(metaLeagueShare(data, league.data, allNames), query, (id, name) => {
       const known = data.archetypes.find((a) => a.id === id)
       return matchesArchetypeQuery(
         known ?? { id, name, color_identity: '', meta_share: 0, wins: 0, losses: 0, draws: 0, n: 0, win_rate: null, ci_low: null, ci_high: null, ev: null, bad_matchups_45: 0, bad_matchups_40: 0, matchup_stdev: null, matchups: {}, flex_slots: [], representative_list: { mainboard: [], sideboard: [] } },
         query,
       )
     })
-  }, [league.data, names, query, data.archetypes])
+  }, [league.data, allNames, query, data])
 
   const toggle = (
-    <div className="flex w-full flex-wrap items-center justify-end gap-3 sm:w-auto">
+    <>
       <ArchetypeSearch query={query} onChange={setQuery} />
-      <label className="flex items-center gap-2 text-xs text-dim">
+      <label className="flex items-center gap-1.5 text-xs text-dim">
         <input
           type="checkbox"
           checked={hideSmall}
@@ -74,14 +82,14 @@ export default function Overview({ data }: { data: View }) {
         {hideSmall && hidden > 0 ? `: ${hidden} hidden` : ''}
         {hideSmall && big.length === 0 ? ': none qualify' : ''}
       </label>
-    </div>
+    </>
   )
 
   return (
     <PageAppendix
       sections={[
         { id: 'section-scatter', label: 'Meta share vs win rate' },
-        { id: 'section-league-share', label: 'MTGO challenge vs 5-0 share' },
+        { id: 'section-league-share', label: 'Meta share vs 5-0 share' },
         { id: 'section-share-trend', label: 'Meta share over time' },
         { id: 'section-win-rate-trend', label: 'Win rate over time' },
         { id: 'section-tier-table', label: 'Tier and EV table' },
@@ -94,7 +102,7 @@ export default function Overview({ data }: { data: View }) {
       <Panel
         id="section-scatter"
         title="Meta share vs win rate · stored lists and paired matches"
-        subtitle="Meta share counts every stored list in this window, including MTGO 5-0 lists. Win rate uses paired matches only, so league lists stay out of the vertical axis. Vertical bars are 95% Wilson intervals. Quadrants split at average meta share and 50% win rate. Green is above-average share and a winning record; blue is strong but less played; red is popular and below 50%; grey is the rest. The y-axis starts just above the highest confidence-interval stem; use Y-axis zoom to change it. On a wide screen, names are placed where they fit without covering the chart, with a faint line back to the point. Narrow screens leave the names off. Hover or tap a point for its name. Click a point to open the archetype."
+        subtitle="Meta share uses all stored lists; win rate uses paired matches only (no league 5-0s). Bars are 95% Wilson intervals; dashed lines mark average share and 50%. Hover for details; click to open."
         exportName={`onetheplay-scatter-${data.preset}-${data.size}`}
         repeatTitle={false}
         actions={toggle}
@@ -112,8 +120,8 @@ export default function Overview({ data }: { data: View }) {
       </Panel>
       <Panel
         id="section-league-share"
-        title="Challenge share vs 5-0 share · MTGO lists only"
-        subtitle="This chart uses MTGO challenge lists and published MTGO 5-0 lists, even when Source is All. Paper lists stay out. League losses are unpublished, so this is not a conversion rate and it stays out of match win rate. The dashed line is 5-0s as often as the deck shows up in challenges. Solid marks have at least 9 five-ohs or 25 challenge lists. Event size does not drop league dumps. Hover or tap a point for the counts. Click a point to open the archetype."
+        title="Meta share vs 5-0 share · stored lists and MTGO leagues"
+        subtitle="Raw meta share (stored lists in this view) vs published MTGO 5-0 share — not a conversion rate; losses are unpublished. Solid marks: 9+ 5-0s or 25+ lists. Click to open."
         exportName={`onetheplay-league-share-${data.preset}-${data.size}`}
         repeatTitle={false}
         actions={<ArchetypeSearch query={query} onChange={setQuery} />}
@@ -124,16 +132,23 @@ export default function Overview({ data }: { data: View }) {
           <p className="p-6 text-sm text-dim">Could not load league lists ({league.error}).</p>
         ) : !leagueShare ? (
           <p className="p-6 text-sm text-dim">Loading league lists…</p>
+        ) : leagueShare.rows.length === 0 && query.trim() ? (
+          <div className="p-6 text-sm text-dim">
+            <p>No archetypes match this search.</p>
+            <button type="button" onClick={clearLocalFilters} className="mt-3 rounded-full border border-line bg-panel-2 px-3 py-1 font-mono text-xs text-ink hover:border-accent">
+              Clear search
+            </button>
+          </div>
         ) : (
           <>
-            <p className="px-1 pb-2 font-mono text-xs text-dim">
-              {leagueShare.five_oh_lists} classified 5-0 lists and {leagueShare.challenge_lists} classified challenge lists.
-            </p>
-            <LeagueSharePlot rows={leagueShare.rows} />
-            {leagueShare.no_challenge.length > 0 && (
+            <LeagueSharePlot
+              rows={leagueShare.rows}
+              summary={`${leagueShare.five_oh_lists.toLocaleString()} MTGO 5-0 lists · ${leagueShare.total_lists.toLocaleString()} stored lists`}
+            />
+            {leagueShare.unplotted.length > 0 && (
               <p className="px-1 pt-2 text-xs text-dim">
-                5-0 lists with no challenge lists, left off the chart:{' '}
-                {leagueShare.no_challenge.map((row) => `${row.name} (${row.five_oh})`).join(', ')}.
+                5-0 lists outside this view&apos;s meta-share table:{' '}
+                {leagueShare.unplotted.map((row) => `${row.name} (${row.five_oh})`).join(', ')}.
               </p>
             )}
           </>
