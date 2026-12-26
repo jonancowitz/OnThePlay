@@ -36,12 +36,17 @@ export default function App() {
     <div className="mx-auto flex min-h-screen max-w-[1760px] flex-col gap-3 px-3 py-3 sm:px-4">
       <ScrollToTop />
       <header data-testid="app-header" className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-baseline gap-2">
-          <h1 className="font-mono text-lg font-semibold tracking-tight text-accent">
-            <Link to={{ pathname: '/', search }} className="hover:underline">
-              OnThePlay
-            </Link>
-          </h1>
+        <div className="flex items-center gap-2">
+          <Link to={{ pathname: '/', search }} className="flex items-center gap-2 hover:underline">
+            <img
+              src={`${import.meta.env.BASE_URL}logo.svg`}
+              alt=""
+              width={47}
+              height={28}
+              className="h-7 w-auto"
+            />
+            <h1 className="font-mono text-lg font-semibold tracking-tight text-accent">OnThePlay</h1>
+          </Link>
           <span className="rounded-full border border-line px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-dim">Pauper</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
