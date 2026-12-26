@@ -10,7 +10,7 @@ import Panel from '../components/Panel'
 import ScatterPlot from '../components/ScatterPlot'
 import TierTable from '../components/TierTable'
 import ArchetypeSearch, { matchesArchetypeQuery, useArchetypeQuery } from '../features/archetype-search'
-import { filterLeagueShare, namedLeagueShare, useLeagueShare } from '../features/league-share'
+import { filterLeagueShare, leagueTrophyCounts, namedLeagueShare, useLeagueShare } from '../features/league-share'
 import LowSampleBanner from '../features/low-sample-banner'
 import type { View } from '../types'
 
@@ -47,6 +47,7 @@ export default function Overview({ data }: { data: View }) {
   const names = useMemo(() => Object.fromEntries(data.archetypes.map((a) => [a.id, a.name])), [data.archetypes])
   const priorKnown = Boolean(data.block.card_census?.prior_lists)
   const league = useLeagueShare(data)
+  const leagueTrophies = useMemo(() => (league.data ? leagueTrophyCounts(league.data) : null), [league.data])
   const leagueShare = useMemo(() => {
     if (!league.data) return null
     return filterLeagueShare(namedLeagueShare(league.data, names), query, (id, name) => {
@@ -141,7 +142,12 @@ export default function Overview({ data }: { data: View }) {
       <OverviewTrends source={data.source} size={data.size} names={names} />
       <Panel id="section-tier-table" title="Tier and EV table" subtitle={`Click a column header to sort. A break under each group names the rows above it. Showing ${shown.length} of ${data.archetypes.length} archetypes (same small-sample and search filters as the chart). Sample (n) is games, not decks.`}>
         {shown.length > 0 ? (
-          <TierTable archetypes={shown} source={data.source} />
+          <TierTable
+            archetypes={shown}
+            source={data.source}
+            leagueTrophies={leagueTrophies}
+            leaguePaper={data.source === 'paper'}
+          />
         ) : (
           <div className="p-6 text-sm text-dim">
             <p>No archetypes match this search.</p>

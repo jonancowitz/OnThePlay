@@ -109,6 +109,14 @@ export function useLeagueShare(view: View) {
   return { data: exported ?? fallback, error, paper: false }
 }
 
+export function leagueTrophyCounts(share: LeagueShare): Record<string, number> {
+  const counts: Record<string, number> = {}
+  for (const row of [...share.rows, ...share.no_challenge]) {
+    counts[row.id] = row.five_oh
+  }
+  return counts
+}
+
 export function namedLeagueShare(share: LeagueShare, names: Record<string, string>): LeagueShare {
   const rename = (row: LeagueShareRow) => ({ ...row, name: names[row.id] ?? row.name })
   return { ...share, rows: share.rows.map(rename), no_challenge: share.no_challenge.map(rename) }

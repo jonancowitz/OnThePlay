@@ -60,6 +60,11 @@ table tbody tr:nth-child(even) {
   border: 0;
 }
 
+[data-testid='tier-table'] [data-league-col] {
+  border-left: 1px solid var(--color-line);
+  border-right: 1px solid var(--color-line);
+}
+
 .hatch {
   background-image: repeating-linear-gradient(
     135deg,
