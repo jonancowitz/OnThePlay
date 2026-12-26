@@ -127,9 +127,9 @@ export function sortGroupFor(
       // band keeps the high-count decks apart from the long low-count tail.
       return numericGroup(row.league_trophies, 10, (band) => countBandLabel(band, 10, 'trophies'))
     case 'trophy_rate':
-      // Last-30-day rates run from under 100 to a little under 1,000. A
-      // 100-point band matches that spread.
-      return numericGroup(row.trophy_rate, 100, (band) => countBandLabel(band, 100, 'rate'))
+      // Last-30-day rates run from about 2 to 24 trophies per 100 lists. A
+      // 5-point band matches that spread.
+      return numericGroup(row.trophy_rate, 5, (band) => countBandLabel(band, 5, 'per 100'))
     case 'bad_matchups_45':
       return { key: `bad:${row.bad_matchups_45}`, label: `${row.bad_matchups_45} bad` }
     case 'matchup_stdev':

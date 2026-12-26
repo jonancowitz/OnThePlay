@@ -151,8 +151,9 @@ export default function TierTable({
     () =>
       archetypes.map((a) => {
         const trophies = leaguePaper || !leagueTrophies ? null : (leagueTrophies[a.id] ?? 0)
+        const decks = a.deck_count ?? 0
         const trophy_rate =
-          trophies === null || a.meta_share <= 0 ? null : trophies / a.meta_share
+          trophies === null || decks <= 0 ? null : (trophies / decks) * 100
         return {
           ...a,
           tier: tierFor(a.ev),
@@ -267,7 +268,7 @@ export default function TierTable({
         cell: (c) => {
           const value = c.row.original.trophy_rate
           if (value === null || value === undefined) return <span className="text-dim">–</span>
-          return <span className="tabular-nums">{Math.round(value).toLocaleString()}</span>
+          return <span className="tabular-nums">{value.toFixed(1)}</span>
         },
       }),
       col.accessor('bad_matchups_45', {
@@ -417,7 +418,7 @@ export default function TierTable({
         this archetype&apos;s decks that finished in the event top 8, using stored standings; decks from events with no
         standings are left out of the sample, which is shown as top-8 finishes / decks with a standing. League Trophies
         counts classified MTGO league 5-0 lists in this time window. Challenge lists stay out of that count. Trophy
-        Rate is League Trophies divided by meta share. Paper events have no MTGO league trophies, so those columns
+        Rate is League Trophies per 100 of that deck&apos;s stored lists. Paper events have no MTGO league trophies, so those columns
         are blank when Source is Paper. Price is an
         estimate of the representative 75 from Scryfall bulk data (paper USD, and MTGO tix when Source is All or MTGO).
         The estimate is blank when any card in that 75 has no price. Tier by field-weighted EV: T1 ≥ 52%, T2 ≥ 50%,
