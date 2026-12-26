@@ -43,9 +43,9 @@ export default function App() {
               alt=""
               width={47}
               height={28}
-              className="h-7 w-auto"
+              className="block h-7 w-auto shrink-0"
             />
-            <h1 className="font-mono text-lg font-semibold tracking-tight text-accent">OnThePlay</h1>
+            <h1 className="font-mono text-lg font-semibold leading-none tracking-tight text-accent">OnThePlay</h1>
           </Link>
           <span className="rounded-full border border-line px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-dim">Pauper</span>
         </div>
