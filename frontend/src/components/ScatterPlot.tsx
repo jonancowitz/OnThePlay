@@ -559,14 +559,14 @@ export default function ScatterPlot({
 
   return (
     <div className="w-full" data-testid="scatter-chart">
-      <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-dim" data-testid="scatter-legend">
+      <div className="mb-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-dim" data-testid="scatter-legend">
         <span><span className="mr-1 inline-block h-2 w-2 bg-good" />Above-average share, 50%+ wins</span>
         <span><span className="mr-1 inline-block h-2 w-2 bg-under" />Underplayed and strong</span>
         <span><span className="mr-1 inline-block h-2 w-2 bg-bad" />Overplayed</span>
         <span><span className="mr-1 inline-block h-2 w-2 bg-dim" />Fringe</span>
       </div>
       <div
-        className="mb-3 flex flex-col gap-2 rounded-2xl border border-line bg-panel-2/40 px-3 py-2 sm:flex-row sm:flex-wrap sm:items-center"
+        className="mb-2 flex flex-col gap-1.5 rounded-2xl border border-line bg-panel-2/40 px-3 py-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2"
         data-testid="scatter-zoom"
       >
         <div className="flex items-center justify-between gap-2 sm:justify-start">
@@ -580,7 +580,7 @@ export default function ScatterPlot({
               setYMinUser(fitted.yMin)
               setYMaxUser(fitted.yMax)
             }}
-            className={`rounded-full border px-2.5 py-1 font-mono text-xs ${
+            className={`rounded-full border px-2.5 py-0.5 font-mono text-xs ${
               autoZoom ? 'border-accent bg-accent text-bg font-semibold' : 'border-line bg-panel text-dim hover:text-ink'
             }`}
           >
@@ -598,7 +598,7 @@ export default function ScatterPlot({
             data-testid="scatter-ymin"
             aria-label="Win-rate axis minimum"
             onChange={(e) => setManualMin(Number(e.target.value))}
-            className="h-8 w-full min-w-[8rem] accent-accent"
+            className="h-7 w-full min-w-[8rem] accent-accent sm:h-6"
           />
           <span className="w-10 shrink-0 tabular-nums text-ink">{yMin}%</span>
         </label>
@@ -613,7 +613,7 @@ export default function ScatterPlot({
             data-testid="scatter-ymax"
             aria-label="Win-rate axis maximum"
             onChange={(e) => setManualMax(Number(e.target.value))}
-            className="h-8 w-full min-w-[8rem] accent-accent"
+            className="h-7 w-full min-w-[8rem] accent-accent sm:h-6"
           />
           <span className="w-10 shrink-0 tabular-nums text-ink">{yMax}%</span>
         </label>

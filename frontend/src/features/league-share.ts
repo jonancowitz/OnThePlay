@@ -3,15 +3,37 @@ import { minPlayersOf } from '../lib'
 import type { AppearancesIndex, LeagueShare, LeagueShareRow, View } from '../types'
 
 const SOLID_FIVE = 9
-const SOLID_CHALLENGE = 25
+const SOLID_LISTS = 25
 
-export function isSolidLeagueSample(row: LeagueShareRow) {
-  return row.five_oh >= SOLID_FIVE || row.challenge >= SOLID_CHALLENGE
+export interface LeagueMetaRow {
+  id: string
+  name: string
+  meta_share: number
+  lists: number
+  five_oh: number
+  five_oh_share: number | null
 }
 
-export function leagueIndex(row: LeagueShareRow) {
-  if (!row.challenge_share) return null
-  return (row.five_oh_share ?? 0) / row.challenge_share
+export interface LeagueMetaUnplotted {
+  id: string
+  name: string
+  five_oh: number
+}
+
+export interface LeagueMetaShare {
+  five_oh_lists: number
+  total_lists: number
+  rows: LeagueMetaRow[]
+  unplotted: LeagueMetaUnplotted[]
+}
+
+export function isSolidLeagueSample(row: LeagueMetaRow) {
+  return row.five_oh >= SOLID_FIVE || row.lists >= SOLID_LISTS
+}
+
+export function leagueIndex(row: LeagueMetaRow) {
+  if (!row.meta_share || row.five_oh_share === null) return null
+  return row.five_oh_share / row.meta_share
 }
 
 function isMtgoLeague(source: string, name: string) {
@@ -117,16 +139,49 @@ export function leagueTrophyCounts(share: LeagueShare): Record<string, number> {
   return counts
 }
 
-export function namedLeagueShare(share: LeagueShare, names: Record<string, string>): LeagueShare {
-  const rename = (row: LeagueShareRow) => ({ ...row, name: names[row.id] ?? row.name })
-  return { ...share, rows: share.rows.map(rename), no_challenge: share.no_challenge.map(rename) }
+export function metaLeagueShare(
+  view: View,
+  share: LeagueShare,
+  names: Record<string, string> = {},
+): LeagueMetaShare {
+  const counts = leagueTrophyCounts(share)
+  const fiveTotal = share.five_oh_lists
+  const totalLists =
+    view.block.total_decks ?? view.archetypes.reduce((sum, a) => sum + (a.deck_count ?? 0), 0)
+  const plotted = new Set<string>()
+  const rows: LeagueMetaRow[] = view.archetypes.map((a) => {
+    plotted.add(a.id)
+    const fiveOh = counts[a.id] ?? 0
+    return {
+      id: a.id,
+      name: a.name,
+      meta_share: a.meta_share,
+      lists: a.deck_count ?? 0,
+      five_oh: fiveOh,
+      five_oh_share: fiveTotal > 0 ? fiveOh / fiveTotal : null,
+    }
+  })
+  const unplotted: LeagueMetaUnplotted[] = [...share.rows, ...share.no_challenge]
+    .filter((row) => row.five_oh > 0 && !plotted.has(row.id))
+    .map((row) => ({ id: row.id, name: names[row.id] ?? row.name, five_oh: row.five_oh }))
+    .sort((a, b) => b.five_oh - a.five_oh || a.name.localeCompare(b.name))
+  return {
+    five_oh_lists: fiveTotal,
+    total_lists: totalLists,
+    rows,
+    unplotted,
+  }
 }
 
-export function filterLeagueShare(share: LeagueShare, query: string, match: (id: string, name: string) => boolean) {
+export function filterLeagueMetaShare(
+  share: LeagueMetaShare,
+  query: string,
+  match: (id: string, name: string) => boolean,
+): LeagueMetaShare {
   if (!query.trim()) return share
   return {
     ...share,
     rows: share.rows.filter((row) => match(row.id, row.name)),
-    no_challenge: share.no_challenge.filter((row) => match(row.id, row.name)),
+    unplotted: share.unplotted.filter((row) => match(row.id, row.name)),
   }
 }

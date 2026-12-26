@@ -31,24 +31,26 @@ export default function Panel({ id, title, subtitle, exportName, repeatTitle = t
 
   return (
     <section id={id} className={`rounded-2xl border border-line bg-panel p-3${id ? ' scroll-mt-5' : ''}`}>
-      <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
-        <div>
+      <div className="mb-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
           <h2 className="font-mono text-sm font-semibold uppercase leading-snug tracking-wide">{title}</h2>
-          {subtitle && <p className="mt-0.5 max-w-3xl text-xs text-dim">{subtitle}</p>}
-        </div>
-        <div className="flex items-center gap-2">
-          {actions}
-          {exportName && (
-            <button
-              type="button"
-              onClick={onExport}
-              disabled={busy}
-              className="whitespace-nowrap rounded-full border border-line bg-panel-2 px-3 py-1 font-mono text-xs font-medium text-ink transition-colors hover:border-accent disabled:opacity-50"
-            >
-              {busy ? 'Exporting…' : 'Export PNG'}
-            </button>
+          {(actions || exportName) && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              {actions}
+              {exportName && (
+                <button
+                  type="button"
+                  onClick={onExport}
+                  disabled={busy}
+                  className="whitespace-nowrap rounded-full border border-line bg-panel-2 px-3 py-1 font-mono text-xs font-medium text-ink transition-colors hover:border-accent disabled:opacity-50"
+                >
+                  {busy ? 'Exporting…' : 'Export PNG'}
+                </button>
+              )}
+            </div>
           )}
         </div>
+        {subtitle && <p className="mt-1 text-xs leading-snug text-dim">{subtitle}</p>}
       </div>
       {err && <p role="alert" className="mb-2 text-xs text-bad">{err}</p>}
       <div ref={ref} className="overflow-visible bg-panel p-1">

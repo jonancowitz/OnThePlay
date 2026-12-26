@@ -28,10 +28,9 @@ import {
   type Box,
   type Leader,
 } from '../features/chart-labels'
-import { isSolidLeagueSample, leagueIndex } from '../features/league-share'
+import { isSolidLeagueSample, leagueIndex, type LeagueMetaRow } from '../features/league-share'
 import { hoverPreviewEnabled } from '../lib'
 import { THEME } from '../theme'
-import type { LeagueShareRow } from '../types'
 
 interface Point {
   id: string
@@ -40,7 +39,7 @@ interface Point {
   y: number
   fill: string
   solid: boolean
-  src: LeagueShareRow
+  src: LeagueMetaRow
 }
 
 interface PlacedLabel {
@@ -94,8 +93,8 @@ const EXTRA_SLOTS: [number, number, boolean][] = (() => {
   return out
 })()
 
-function markColor(row: LeagueShareRow) {
-  const gap = ((row.five_oh_share ?? 0) - (row.challenge_share ?? 0)) * 100
+function markColor(row: LeagueMetaRow) {
+  const gap = ((row.five_oh_share ?? 0) - row.meta_share) * 100
   if (Math.abs(gap) < 0.4) return THEME.dim
   return gap > 0 ? THEME.good : THEME.bad
 }
@@ -107,11 +106,11 @@ function TooltipBody({ active, payload }: TooltipContentProps) {
   return (
     <div className="rounded-2xl border border-line bg-bg px-3 py-2 text-xs text-ink shadow-xl">
       <div className="mb-1 text-sm font-semibold">{p.name}</div>
-      <div>Challenge share: {p.x.toFixed(1)}%</div>
+      <div>Meta share: {p.x.toFixed(1)}%</div>
       <div>5-0 share: {p.y.toFixed(1)}%</div>
-      <div>Challenge lists: {p.src.challenge}</div>
-      <div>5-0 lists: {p.src.five_oh}</div>
-      <div>5-0s vs play: {index === null ? '–' : `${index.toFixed(2)}×`}</div>
+      <div>Stored lists: {p.src.lists.toLocaleString()}</div>
+      <div>5-0 lists: {p.src.five_oh.toLocaleString()}</div>
+      <div>5-0s vs meta: {index === null ? '–' : `${index.toFixed(2)}×`}</div>
     </div>
   )
 }
@@ -171,7 +170,7 @@ function LeagueLabels({ points }: { points: Point[] }) {
     const placedIds = new Set<string>()
     const ranked = [...points]
       .filter((p) => p.solid && markById.has(p.id))
-      .sort((a, b) => b.src.five_oh - a.src.five_oh || b.src.challenge - a.src.challenge)
+      .sort((a, b) => b.src.five_oh - a.src.five_oh || b.src.lists - a.src.lists)
 
     const clear = (pointId: string, label: Box, line: Leader) => {
       if (label.l < plotLeft + 6 || label.r > plotRight - 4 || label.t < plotTop + 4 || label.b > plotBottom - 6) return false
@@ -260,18 +259,18 @@ function LeagueLabels({ points }: { points: Point[] }) {
   )
 }
 
-export default function LeagueSharePlot({ rows }: { rows: LeagueShareRow[] }) {
+export default function LeagueSharePlot({ rows, summary }: { rows: LeagueMetaRow[]; summary?: string }) {
   const navigate = useNavigate()
   const { search } = useLocation()
   const [picked, setPicked] = useState<string | null>(null)
   const points: Point[] = useMemo(
     () =>
       rows
-        .filter((row) => row.challenge > 0 && row.challenge_share !== null && row.five_oh_share !== null)
+        .filter((row) => row.meta_share > 0 && row.five_oh_share !== null)
         .map((row) => ({
           id: row.id,
           name: row.name,
-          x: (row.challenge_share ?? 0) * 100,
+          x: row.meta_share * 100,
           y: (row.five_oh_share ?? 0) * 100,
           fill: markColor(row),
           solid: isSolidLeagueSample(row),
@@ -285,16 +284,19 @@ export default function LeagueSharePlot({ rows }: { rows: LeagueShareRow[] }) {
   }, [points])
 
   if (points.length === 0) {
-    return <p className="p-6 text-sm text-dim">No classified challenge lists match this view.</p>
+    return <p className="p-6 text-sm text-dim">No classified MTGO 5-0 lists match this view.</p>
   }
 
   return (
     <div>
-      <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 px-1 text-[11px] text-dim">
-        <span><i className="mr-1 inline-block h-2 w-2 bg-good" />5-0 share above challenge share</span>
-        <span><i className="mr-1 inline-block h-2 w-2 bg-bad" />5-0 share below challenge share</span>
-        <span><i className="mr-1 inline-block h-2 w-2 bg-dim" />Within 0.4 points</span>
-        <span><i className="mr-1 inline-block h-2 w-2 bg-dim opacity-40" />Thin sample</span>
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1 text-[11px] text-dim" data-testid="league-share-legend">
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          <span><i className="mr-1 inline-block h-2 w-2 bg-good" />5-0 share above meta share</span>
+          <span><i className="mr-1 inline-block h-2 w-2 bg-bad" />5-0 share below meta share</span>
+          <span><i className="mr-1 inline-block h-2 w-2 bg-dim" />Within 0.4 points</span>
+          <span><i className="mr-1 inline-block h-2 w-2 bg-dim opacity-40" />Thin sample</span>
+        </div>
+        {summary && <span className="font-mono text-[11px] text-dim" data-testid="league-share-summary">{summary}</span>}
       </div>
       <div className="relative z-0 h-[420px] w-full overflow-hidden rounded-2xl border border-line sm:h-[520px]">
         <ResponsiveContainer width="100%" height="100%">
@@ -306,7 +308,7 @@ export default function LeagueSharePlot({ rows }: { rows: LeagueShareRow[] }) {
               domain={[0, axisMax]}
               tickFormatter={(v: number) => `${v}%`}
               stroke={THEME.dim}
-              label={{ value: 'Challenge share', position: 'insideBottom', offset: -16, fill: THEME.dim, fontSize: 12 }}
+              label={{ value: 'Meta share', position: 'insideBottom', offset: -16, fill: THEME.dim, fontSize: 12 }}
             />
             <YAxis
               type="number"
