@@ -90,9 +90,9 @@ export default function Overview({ data }: { data: View }) {
       sections={[
         { id: 'section-scatter', label: 'Meta share vs win rate' },
         { id: 'section-league-share', label: 'Meta share vs 5-0 share' },
+        { id: 'section-tier-table', label: 'Archetype breakdown' },
         { id: 'section-share-trend', label: 'Meta share over time' },
         { id: 'section-win-rate-trend', label: 'Win rate over time' },
-        { id: 'section-tier-table', label: 'Tier and EV table' },
         { id: 'section-staples', label: 'Format staples' },
         { id: 'section-high-impact', label: 'High-impact cards' },
       ]}
@@ -154,8 +154,7 @@ export default function Overview({ data }: { data: View }) {
           </>
         )}
       </Panel>
-      <OverviewTrends source={data.source} size={data.size} names={names} />
-      <Panel id="section-tier-table" title="Tier and EV table" subtitle={`Click a column header to sort. A break under each group names the rows above it. Showing ${shown.length} of ${data.archetypes.length} archetypes (same small-sample and search filters as the chart). Sample (n) is games, not decks.`}>
+      <Panel id="section-tier-table" title="Archetype breakdown" subtitle={`Click a column header to sort. A break under each group names the rows above it. Showing ${shown.length} of ${data.archetypes.length} archetypes (same small-sample and search filters as the chart). Sample (n) is games, not decks.`}>
         {shown.length > 0 ? (
           <TierTable
             archetypes={shown}
@@ -172,6 +171,7 @@ export default function Overview({ data }: { data: View }) {
           </div>
         )}
       </Panel>
+      <OverviewTrends source={data.source} size={data.size} names={names} />
       <Panel
         id="section-staples"
         title="Format staples"
