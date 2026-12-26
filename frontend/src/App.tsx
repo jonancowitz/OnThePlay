@@ -35,7 +35,7 @@ export default function App() {
   return (
     <div className="mx-auto flex min-h-screen max-w-[1760px] flex-col gap-3 px-3 py-3 sm:px-4">
       <ScrollToTop />
-      <header data-testid="app-header" className="flex flex-wrap items-center justify-between gap-2">
+      <header data-testid="app-header" className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
         <div className="flex items-center gap-2">
           <Link to={{ pathname: '/', search }} className="flex items-center gap-2 hover:underline">
             <img
@@ -43,9 +43,9 @@ export default function App() {
               alt=""
               width={47}
               height={28}
-              className="h-7 w-auto"
+              className="relative -top-1.5 block h-7 w-auto shrink-0"
             />
-            <h1 className="font-mono text-lg font-semibold tracking-tight text-accent">OnThePlay</h1>
+            <h1 className="font-mono text-lg font-semibold leading-none tracking-tight text-accent">OnThePlay</h1>
           </Link>
           <span className="rounded-full border border-line px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-dim">Pauper</span>
         </div>
