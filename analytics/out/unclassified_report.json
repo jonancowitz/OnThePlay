@@ -1,12 +1,12 @@
 {
   "format": "pauper",
-  "generated_at": "2026-12-25T23:12:04+00:00",
+  "generated_at": "2026-12-26T22:19:43+00:00",
   "similarity_threshold": 0.75,
-  "total_decks": 16026,
-  "classified_by_rule": 15469,
+  "total_decks": 15953,
+  "classified_by_rule": 15395,
   "classified_by_similarity": 98,
-  "unclassified": 459,
-  "unclassified_share": 0.0286,
+  "unclassified": 460,
+  "unclassified_share": 0.0288,
   "centroid_archetypes": [
     "Affinity",
     "Black Rituals",
@@ -55,225 +55,225 @@
     "White Weenie"
   ],
   "nearest_similarity_histogram": {
-    "0.0": 34,
-    "0.1": 54,
-    "0.2": 88,
-    "0.3": 92,
-    "0.4": 92,
-    "0.5": 51,
-    "0.6": 29,
+    "0.0": 35,
+    "0.1": 52,
+    "0.2": 90,
+    "0.3": 93,
+    "0.4": 94,
+    "0.5": 49,
+    "0.6": 28,
     "0.7": 19
   },
   "top_cards": [
     {
       "name": "Lightning Bolt",
-      "decks": 124,
-      "share": 0.2702
+      "decks": 123,
+      "share": 0.2674
     },
     {
       "name": "Lórien Revealed",
-      "decks": 113,
-      "share": 0.2462
+      "decks": 115,
+      "share": 0.25
     },
     {
       "name": "Hydroblast",
-      "decks": 112,
-      "share": 0.244
-    },
-    {
-      "name": "Pyroblast",
-      "decks": 90,
-      "share": 0.1961
+      "decks": 114,
+      "share": 0.2478
     },
     {
       "name": "Dispel",
-      "decks": 89,
-      "share": 0.1939
+      "decks": 91,
+      "share": 0.1978
+    },
+    {
+      "name": "Pyroblast",
+      "decks": 91,
+      "share": 0.1978
     },
     {
       "name": "Thraben Charm",
       "decks": 87,
-      "share": 0.1895
+      "share": 0.1891
     },
     {
       "name": "Weather the Storm",
-      "decks": 85,
-      "share": 0.1852
+      "decks": 86,
+      "share": 0.187
     },
     {
       "name": "Cast into the Fire",
-      "decks": 84,
-      "share": 0.183
+      "decks": 82,
+      "share": 0.1783
     },
     {
       "name": "Blue Elemental Blast",
       "decks": 82,
-      "share": 0.1786
+      "share": 0.1783
     },
     {
       "name": "Relic of Progenitus",
       "decks": 81,
-      "share": 0.1765
+      "share": 0.1761
     },
     {
       "name": "Nihil Spellbomb",
       "decks": 78,
-      "share": 0.1699
+      "share": 0.1696
     },
     {
       "name": "Counterspell",
       "decks": 76,
-      "share": 0.1656
+      "share": 0.1652
     },
     {
       "name": "Red Elemental Blast",
       "decks": 76,
-      "share": 0.1656
+      "share": 0.1652
     },
     {
       "name": "Duress",
       "decks": 74,
-      "share": 0.1612
+      "share": 0.1609
     },
     {
       "name": "Breath Weapon",
       "decks": 71,
-      "share": 0.1547
+      "share": 0.1543
+    },
+    {
+      "name": "Brainstorm",
+      "decks": 67,
+      "share": 0.1457
     },
     {
       "name": "Sneaky Snacker",
       "decks": 65,
-      "share": 0.1416
+      "share": 0.1413
     },
     {
-      "name": "Brainstorm",
-      "decks": 65,
-      "share": 0.1416
+      "name": "Preordain",
+      "decks": 64,
+      "share": 0.1391
     },
     {
       "name": "Cast Down",
       "decks": 63,
-      "share": 0.1373
-    },
-    {
-      "name": "Preordain",
-      "decks": 62,
-      "share": 0.1351
+      "share": 0.137
     },
     {
       "name": "Dust to Dust",
       "decks": 60,
-      "share": 0.1307
+      "share": 0.1304
     },
     {
       "name": "Writhing Chrysalis",
       "decks": 58,
-      "share": 0.1264
+      "share": 0.1261
     },
     {
       "name": "Cryogen Relic",
       "decks": 58,
-      "share": 0.1264
+      "share": 0.1261
     },
     {
       "name": "Cleansing Wildfire",
       "decks": 58,
-      "share": 0.1264
+      "share": 0.1261
     },
     {
       "name": "Bojuka Bog",
       "decks": 54,
-      "share": 0.1176
+      "share": 0.1174
     },
     {
       "name": "Snap",
       "decks": 50,
-      "share": 0.1089
+      "share": 0.1087
     },
     {
       "name": "Murmuring Mystic",
       "decks": 46,
-      "share": 0.1002
+      "share": 0.1
     },
     {
       "name": "Campfire",
       "decks": 46,
-      "share": 0.1002
+      "share": 0.1
     },
     {
       "name": "Ephemerate",
       "decks": 45,
-      "share": 0.098
+      "share": 0.0978
     },
     {
       "name": "Khalni Garden",
       "decks": 45,
-      "share": 0.098
+      "share": 0.0978
+    },
+    {
+      "name": "Tamiyo's Safekeeping",
+      "decks": 44,
+      "share": 0.0957
     },
     {
       "name": "Journey to Nowhere",
       "decks": 44,
-      "share": 0.0959
+      "share": 0.0957
     },
     {
       "name": "Rustvale Bridge",
       "decks": 44,
-      "share": 0.0959
+      "share": 0.0957
     },
     {
       "name": "Malevolent Rumble",
       "decks": 44,
-      "share": 0.0959
+      "share": 0.0957
     },
     {
       "name": "Mulldrifter",
       "decks": 44,
-      "share": 0.0959
+      "share": 0.0957
     },
     {
-      "name": "Great Furnace",
-      "decks": 43,
-      "share": 0.0937
-    },
-    {
-      "name": "End the Festivities",
-      "decks": 43,
-      "share": 0.0937
+      "name": "Tangled Islet",
+      "decks": 44,
+      "share": 0.0957
     },
     {
       "name": "Ghostly Flicker",
       "decks": 43,
-      "share": 0.0937
+      "share": 0.0935
     },
     {
       "name": "Faerie Macabre",
       "decks": 43,
-      "share": 0.0937
+      "share": 0.0935
     },
     {
-      "name": "Tamiyo's Safekeeping",
+      "name": "End the Festivities",
       "decks": 42,
-      "share": 0.0915
+      "share": 0.0913
     },
     {
-      "name": "Tangled Islet",
+      "name": "Great Furnace",
       "decks": 42,
-      "share": 0.0915
+      "share": 0.0913
     },
     {
-      "name": "Voldaren Epicure",
+      "name": "Utopia Sprawl",
       "decks": 41,
-      "share": 0.0893
+      "share": 0.0891
     }
   ],
   "samples": [
     {
-      "decklist_id": 301,
+      "decklist_id": 268,
       "player": "MichelBiro",
       "tournament": "Pauper Royale 313 - Play Point",
       "date": "2026-10-15",
       "nearest_archetype": "Mono-Blue Flicker",
-      "similarity": 0.7458,
+      "similarity": 0.7462,
       "top_cards": [
         {
           "name": "Azorius Chancery",
@@ -318,19 +318,23 @@
       ]
     },
     {
-      "decklist_id": 16195,
-      "player": "DavideR46",
-      "tournament": "Lega Pauper Genova, Winter Season Lunedi 21 Dicembre Ore 20.30",
-      "date": "2026-12-21",
-      "nearest_archetype": "Simic Petitioners",
-      "similarity": 0.7146,
+      "decklist_id": 13025,
+      "player": "ASDFGHJKJHGFDSA",
+      "tournament": "Pauper League",
+      "date": "2026-12-06",
+      "nearest_archetype": "Dimir Terror",
+      "similarity": 0.7187,
       "top_cards": [
         {
-          "name": "Persistent Petitioners",
-          "quantity": 32
+          "name": "Baleful Strix",
+          "quantity": 4
         },
         {
-          "name": "Blue Elemental Blast",
+          "name": "Brainstorm",
+          "quantity": 4
+        },
+        {
+          "name": "Consider",
           "quantity": 4
         },
         {
@@ -338,34 +342,38 @@
           "quantity": 4
         },
         {
-          "name": "Dramatic Reversal",
+          "name": "Hydroblast",
           "quantity": 4
         },
         {
-          "name": "Preordain",
+          "name": "Ice Tunnel",
           "quantity": 4
         },
         {
-          "name": "Witness Protection",
+          "name": "Lórien Revealed",
           "quantity": 4
         },
         {
-          "name": "Tormod's Crypt",
-          "quantity": 3
+          "name": "Ponder",
+          "quantity": 4
         },
         {
-          "name": "Treasure Hunt",
-          "quantity": 1
+          "name": "Sneaky Snacker",
+          "quantity": 4
+        },
+        {
+          "name": "Thought Scour",
+          "quantity": 4
         }
       ]
     },
     {
-      "decklist_id": 5766,
+      "decklist_id": 6545,
       "player": "DanteWilliams",
-      "tournament": "BRISTOL PAUPER LEAGUE: AUTUMN '26 - STAGE 1",
-      "date": "2026-08-27",
+      "tournament": "BRISTOL PAUPER LEAGUE: AUTUMN '26 - STAGE 4",
+      "date": "2026-09-17",
       "nearest_archetype": "Mono-Red Goblins",
-      "similarity": 0.7002,
+      "similarity": 0.7003,
       "top_cards": [
         {
           "name": "Demand Answers",
@@ -410,7 +418,7 @@
       ]
     },
     {
-      "decklist_id": 11275,
+      "decklist_id": 11135,
       "player": "Phillip Konkle",
       "tournament": "PAUPER | Paup Off for the Dual",
       "date": "2026-08-29",
@@ -460,62 +468,62 @@
       ]
     },
     {
-      "decklist_id": 687,
-      "player": "MarshFlats",
-      "tournament": "Pauper League",
-      "date": "2026-08-29",
-      "nearest_archetype": "Boros Snacker",
-      "similarity": 0.6472,
+      "decklist_id": 15426,
+      "player": "Sunnyboy253",
+      "tournament": "Lega Pauperino Albenga winter season tappa 2",
+      "date": "2026-12-08",
+      "nearest_archetype": "Dimir Faeries",
+      "similarity": 0.6345,
       "top_cards": [
         {
-          "name": "Cleansing Wildfire",
+          "name": "Abandon Attachments",
           "quantity": 4
         },
         {
-          "name": "Drossforge Bridge",
+          "name": "Brainstorm",
           "quantity": 4
         },
         {
-          "name": "Galvanic Blast",
+          "name": "Counterspell",
           "quantity": 4
         },
         {
-          "name": "Glint Hawk",
+          "name": "Faerie Seer",
           "quantity": 4
         },
         {
-          "name": "Kor Skyfisher",
+          "name": "Hydroblast",
           "quantity": 4
         },
         {
-          "name": "Lightning Bolt",
+          "name": "Ice Tunnel",
           "quantity": 4
         },
         {
-          "name": "Melded Moxite",
+          "name": "Lórien Revealed",
           "quantity": 4
         },
         {
-          "name": "Refurbished Familiar",
+          "name": "Moon-Circuit Hacker",
           "quantity": 4
         },
         {
-          "name": "Rustvale Bridge",
+          "name": "Sneaky Snacker",
           "quantity": 4
         },
         {
-          "name": "Shattered Landscape",
+          "name": "Snuff Out",
           "quantity": 4
         }
       ]
     },
     {
-      "decklist_id": 7087,
+      "decklist_id": 6947,
       "player": "Marrai",
       "tournament": "IPT PAUPER APOCALYPSE Domenica 20 settembre ore 10.00",
       "date": "2026-09-20",
       "nearest_archetype": "Mono-Red Goblins",
-      "similarity": 0.6019,
+      "similarity": 0.602,
       "top_cards": [
         {
           "name": "Chain Lightning",
@@ -560,12 +568,12 @@
       ]
     },
     {
-      "decklist_id": 5121,
+      "decklist_id": 5016,
       "player": "Raptor56",
       "tournament": "Pauper League",
       "date": "2026-11-14",
       "nearest_archetype": "Mono-Blue Flicker",
-      "similarity": 0.5815,
+      "similarity": 0.5809,
       "top_cards": [
         {
           "name": "Archaeomancer",
@@ -610,62 +618,62 @@
       ]
     },
     {
-      "decklist_id": 10807,
-      "player": "btc",
-      "tournament": "Invoker Pauper Cup 2026",
-      "date": "2026-11-21",
-      "nearest_archetype": "Affinity",
-      "similarity": 0.5611,
+      "decklist_id": 6308,
+      "player": "Superbificus",
+      "tournament": "Lega Pauper Lipsia Season 3 Stage 4",
+      "date": "2026-09-12",
+      "nearest_archetype": "Mono-Blue Flicker",
+      "similarity": 0.5608,
       "top_cards": [
         {
-          "name": "Baleful Strix",
+          "name": "God-Pharaoh's Faithful",
           "quantity": 4
         },
         {
-          "name": "Counterspell",
+          "name": "Meeting of Minds",
           "quantity": 4
         },
         {
-          "name": "Cryogen Relic",
+          "name": "Memory Lapse",
           "quantity": 4
         },
         {
-          "name": "Mistvault Bridge",
+          "name": "Sunscape Familiar",
           "quantity": 4
         },
         {
-          "name": "Refurbished Familiar",
+          "name": "Temporal Spring",
           "quantity": 4
         },
         {
-          "name": "Seat of the Synod",
+          "name": "Tranquil Landscape",
           "quantity": 4
         },
         {
-          "name": "Vault of Whispers",
-          "quantity": 4
-        },
-        {
-          "name": "Annul",
+          "name": "Azorius Chancery",
           "quantity": 3
         },
         {
-          "name": "Blue Elemental Blast",
+          "name": "Lórien Revealed",
           "quantity": 3
         },
         {
-          "name": "Ghostly Flicker",
+          "name": "Portent",
+          "quantity": 3
+        },
+        {
+          "name": "Sea Gate Oracle",
           "quantity": 3
         }
       ]
     },
     {
-      "decklist_id": 9122,
+      "decklist_id": 7295,
       "player": "João Pedro Thomé",
-      "tournament": "Central Liga Gaucha de Pauper 2026 - Etapa 9",
-      "date": "2026-10-18",
+      "tournament": "Central Liga Gaucha de Pauper 2026 - Etapa 8",
+      "date": "2026-09-27",
       "nearest_archetype": "Dimir Flicker",
-      "similarity": 0.5418,
+      "similarity": 0.5411,
       "top_cards": [
         {
           "name": "Cleansing Wildfire",
@@ -681,6 +689,10 @@
         },
         {
           "name": "Hydroblast",
+          "quantity": 4
+        },
+        {
+          "name": "Mulldrifter",
           "quantity": 4
         },
         {
@@ -702,93 +714,27 @@
         {
           "name": "Thoughtcast",
           "quantity": 4
-        },
-        {
-          "name": "Augur of Bolas",
-          "quantity": 3
         }
       ]
     },
     {
-      "decklist_id": 16037,
-      "player": "TPrado",
-      "tournament": "HOHOHO! PAUPER 2026 [Fantasy Store]",
-      "date": "2026-12-19",
-      "nearest_archetype": "White Leonardo",
-      "similarity": 0.5305,
+      "decklist_id": 7239,
+      "player": "dreamlandgyro",
+      "tournament": "Manaforge Friday Pauper League Week 1",
+      "date": "2026-09-25",
+      "nearest_archetype": "Mono-Red Goblins",
+      "similarity": 0.5282,
       "top_cards": [
         {
-          "name": "Clowning Around",
+          "name": "Clockwork Percussionist",
           "quantity": 4
         },
         {
-          "name": "Hallow",
+          "name": "End the Festivities",
           "quantity": 4
         },
         {
-          "name": "Thraben Charm",
-          "quantity": 4
-        },
-        {
-          "name": "Beckon Apparition",
-          "quantity": 3
-        },
-        {
-          "name": "Halo Hopper",
-          "quantity": 3
-        },
-        {
-          "name": "Khalni Garden",
-          "quantity": 3
-        },
-        {
-          "name": "Lunarch Veteran // Luminous Phantom",
-          "quantity": 3
-        },
-        {
-          "name": "Magitek Infantry",
-          "quantity": 3
-        },
-        {
-          "name": "Martyr's Soul",
-          "quantity": 3
-        },
-        {
-          "name": "Novice Inspector",
-          "quantity": 3
-        }
-      ]
-    },
-    {
-      "decklist_id": 9928,
-      "player": "lazereagle",
-      "tournament": "CPC Championship 2026",
-      "date": "2026-11-01",
-      "nearest_archetype": "Mono-Red Snacker",
-      "similarity": 0.5096,
-      "top_cards": [
-        {
-          "name": "Desperate Ritual",
-          "quantity": 4
-        },
-        {
-          "name": "Fiery Temper",
-          "quantity": 4
-        },
-        {
-          "name": "Grab the Prize",
-          "quantity": 4
-        },
-        {
-          "name": "Guttersnipe",
-          "quantity": 4
-        },
-        {
-          "name": "Kessig Flamebreather",
-          "quantity": 4
-        },
-        {
-          "name": "Lava Spike",
+          "name": "Impact Tremors",
           "quantity": 4
         },
         {
@@ -796,26 +742,188 @@
           "quantity": 4
         },
         {
-          "name": "Manamorphose",
+          "name": "Voldaren Epicure",
           "quantity": 4
         },
         {
-          "name": "End the Festivities",
+          "name": "Abrade",
           "quantity": 3
         },
         {
-          "name": "Faithless Looting",
+          "name": "Devoted Duelist",
+          "quantity": 3
+        },
+        {
+          "name": "Experimental Synthesizer",
+          "quantity": 3
+        },
+        {
+          "name": "Glimpse the Impossible",
+          "quantity": 3
+        },
+        {
+          "name": "Goblin Bushwhacker",
           "quantity": 3
         }
       ]
     },
     {
-      "decklist_id": 11121,
-      "player": "Shadybadger46",
-      "tournament": "UK Pauper Nationals 2026",
-      "date": "2026-11-28",
+      "decklist_id": 10012,
+      "player": "Laurence Hinds",
+      "tournament": "Manaforge Friday Pauper League Week 7",
+      "date": "2026-11-06",
+      "nearest_archetype": "Dimir Flicker",
+      "similarity": 0.507,
+      "top_cards": [
+        {
+          "name": "Baleful Strix",
+          "quantity": 4
+        },
+        {
+          "name": "Counterspell",
+          "quantity": 4
+        },
+        {
+          "name": "Cryogen Relic",
+          "quantity": 4
+        },
+        {
+          "name": "Lórien Revealed",
+          "quantity": 4
+        },
+        {
+          "name": "Pactdoll Terror",
+          "quantity": 4
+        },
+        {
+          "name": "Refurbished Familiar",
+          "quantity": 4
+        },
+        {
+          "name": "Sewer-veillance Cam",
+          "quantity": 4
+        },
+        {
+          "name": "Vedalken Engineer",
+          "quantity": 4
+        },
+        {
+          "name": "Hydroblast",
+          "quantity": 3
+        },
+        {
+          "name": "Mistvault Bridge",
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "decklist_id": 15103,
+      "player": "AlexanderKohl",
+      "tournament": "Paupergeddon Winter 2026 @Eternal Weekend EU",
+      "date": "2026-12-04",
+      "nearest_archetype": "Mono-Black Aristocrats",
+      "similarity": 0.4966,
+      "top_cards": [
+        {
+          "name": "Accursed Marauder",
+          "quantity": 4
+        },
+        {
+          "name": "Ashnod's Altar",
+          "quantity": 4
+        },
+        {
+          "name": "Carrion Feeder",
+          "quantity": 4
+        },
+        {
+          "name": "Dark Ritual",
+          "quantity": 4
+        },
+        {
+          "name": "Eviscerator's Insight",
+          "quantity": 4
+        },
+        {
+          "name": "Infestation Sage",
+          "quantity": 4
+        },
+        {
+          "name": "Mortician Beetle",
+          "quantity": 4
+        },
+        {
+          "name": "Myr Retriever",
+          "quantity": 4
+        },
+        {
+          "name": "Snarling Gorehound",
+          "quantity": 4
+        },
+        {
+          "name": "Unearth",
+          "quantity": 4
+        }
+      ]
+    },
+    {
+      "decklist_id": 195,
+      "player": "Joao_Evangelista",
+      "tournament": "Pauper Royale 311 - Play Point",
+      "date": "2026-10-01",
+      "nearest_archetype": "Izzet Skred",
+      "similarity": 0.4846,
+      "top_cards": [
+        {
+          "name": "Cleansing Wildfire",
+          "quantity": 4
+        },
+        {
+          "name": "Counterspell",
+          "quantity": 4
+        },
+        {
+          "name": "Cryogen Relic",
+          "quantity": 4
+        },
+        {
+          "name": "Dispatch",
+          "quantity": 4
+        },
+        {
+          "name": "Fiery Cannonade",
+          "quantity": 4
+        },
+        {
+          "name": "Hydroblast",
+          "quantity": 4
+        },
+        {
+          "name": "Lightning Bolt",
+          "quantity": 4
+        },
+        {
+          "name": "Rustvale Bridge",
+          "quantity": 4
+        },
+        {
+          "name": "Silverbluff Bridge",
+          "quantity": 4
+        },
+        {
+          "name": "Dust to Dust",
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "decklist_id": 4566,
+      "player": "aleellee",
+      "tournament": "Pauper Challenge 16",
+      "date": "2026-11-04",
       "nearest_archetype": "Affinity",
-      "similarity": 0.4985,
+      "similarity": 0.4723,
       "top_cards": [
         {
           "name": "Ancient Den",
@@ -838,57 +946,7 @@
           "quantity": 4
         },
         {
-          "name": "Kor Skyfisher",
-          "quantity": 4
-        },
-        {
-          "name": "Moon-Circuit Hacker",
-          "quantity": 4
-        },
-        {
-          "name": "Razortide Bridge",
-          "quantity": 4
-        },
-        {
-          "name": "Seat of the Synod",
-          "quantity": 4
-        },
-        {
-          "name": "Spellstutter Sprite",
-          "quantity": 4
-        }
-      ]
-    },
-    {
-      "decklist_id": 8431,
-      "player": "EdoardoNero",
-      "tournament": "Lega Pauper Lipsia Season 3 Stage 5",
-      "date": "2026-10-10",
-      "nearest_archetype": "Affinity",
-      "similarity": 0.4868,
-      "top_cards": [
-        {
-          "name": "Ancient Den",
-          "quantity": 4
-        },
-        {
-          "name": "Blue Elemental Blast",
-          "quantity": 4
-        },
-        {
-          "name": "Counterspell",
-          "quantity": 4
-        },
-        {
-          "name": "Cryogen Relic",
-          "quantity": 4
-        },
-        {
-          "name": "Dispatch",
-          "quantity": 4
-        },
-        {
-          "name": "Faerie Seer",
+          "name": "Hydroblast",
           "quantity": 4
         },
         {
@@ -910,60 +968,10 @@
       ]
     },
     {
-      "decklist_id": 11816,
-      "player": "Vianney Madelin",
-      "tournament": "FirstQualifier",
-      "date": "2026-10-03",
-      "nearest_archetype": "Dimir Terror",
-      "similarity": 0.4726,
-      "top_cards": [
-        {
-          "name": "Blue Elemental Blast",
-          "quantity": 4
-        },
-        {
-          "name": "Brainstorm",
-          "quantity": 4
-        },
-        {
-          "name": "Counterspell",
-          "quantity": 4
-        },
-        {
-          "name": "Feed the Swarm",
-          "quantity": 4
-        },
-        {
-          "name": "Mana Leak",
-          "quantity": 4
-        },
-        {
-          "name": "Sneaky Snacker",
-          "quantity": 4
-        },
-        {
-          "name": "Stab",
-          "quantity": 4
-        },
-        {
-          "name": "Terror",
-          "quantity": 4
-        },
-        {
-          "name": "The Modern Age // Vector Glider",
-          "quantity": 4
-        },
-        {
-          "name": "Thought Scour",
-          "quantity": 4
-        }
-      ]
-    },
-    {
-      "decklist_id": 1906,
-      "player": "Malpyrocky",
-      "tournament": "Pauper League",
-      "date": "2026-09-17",
+      "decklist_id": 4486,
+      "player": "romerito1",
+      "tournament": "Pauper Challenge 32",
+      "date": "2026-11-02",
       "nearest_archetype": "Mono-Red Goblins",
       "similarity": 0.4716,
       "top_cards": [
@@ -1010,19 +1018,19 @@
       ]
     },
     {
-      "decklist_id": 11760,
-      "player": "Lotte Klomp",
-      "tournament": "Amsterdam Pauper League – 7° Leg – 2026",
+      "decklist_id": 11818,
+      "player": "Martin Labarussias",
+      "tournament": "Masters",
       "date": "2026-10-03",
-      "nearest_archetype": "Grixis Affinity",
-      "similarity": 0.4596,
+      "nearest_archetype": "Dimir Control",
+      "similarity": 0.4578,
       "top_cards": [
         {
-          "name": "Black Mage's Rod",
+          "name": "Abandon Attachments",
           "quantity": 4
         },
         {
-          "name": "Cleansing Wildfire",
+          "name": "Blue Elemental Blast",
           "quantity": 4
         },
         {
@@ -1030,42 +1038,92 @@
           "quantity": 4
         },
         {
-          "name": "Cryogen Relic",
+          "name": "Dihada's Ploy",
           "quantity": 4
         },
         {
-          "name": "Fanatical Offering",
+          "name": "Shipwreck Sifters",
           "quantity": 4
         },
         {
-          "name": "Mistvault Bridge",
+          "name": "Sneaky Snacker",
           "quantity": 4
         },
         {
-          "name": "Mysidian Elder",
-          "quantity": 4
+          "name": "Agony Warp",
+          "quantity": 3
         },
         {
-          "name": "Seat of the Synod",
-          "quantity": 4
+          "name": "Contaminated Aquifer",
+          "quantity": 3
         },
         {
-          "name": "Thoughtcast",
-          "quantity": 4
+          "name": "Enigma Eidolon",
+          "quantity": 3
         },
         {
-          "name": "Duress",
+          "name": "Entropic Eidolon",
           "quantity": 3
         }
       ]
     },
     {
-      "decklist_id": 10218,
+      "decklist_id": 15752,
+      "player": "DavideR46",
+      "tournament": "Lega Pauper Genova, Winter Season Lunedi 14 Dicembre Ore 20.30",
+      "date": "2026-12-14",
+      "nearest_archetype": "Mono-Black Control",
+      "similarity": 0.4423,
+      "top_cards": [
+        {
+          "name": "Accursed Marauder",
+          "quantity": 4
+        },
+        {
+          "name": "Dark Ritual",
+          "quantity": 4
+        },
+        {
+          "name": "Darkness",
+          "quantity": 4
+        },
+        {
+          "name": "Evil Presence",
+          "quantity": 4
+        },
+        {
+          "name": "Sign in Blood",
+          "quantity": 4
+        },
+        {
+          "name": "Troll of Khazad-dûm",
+          "quantity": 4
+        },
+        {
+          "name": "Cast Down",
+          "quantity": 3
+        },
+        {
+          "name": "Contaminated Ground",
+          "quantity": 3
+        },
+        {
+          "name": "Duress",
+          "quantity": 3
+        },
+        {
+          "name": "Nihil Spellbomb",
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "decklist_id": 14278,
       "player": "Dario Fiorenza",
-      "tournament": "SFIDA DEI CAMPIONI",
-      "date": "2026-11-08",
+      "tournament": "Paupergeddon Winter 2026 @Eternal Weekend EU",
+      "date": "2026-12-04",
       "nearest_archetype": "Izzet Skred",
-      "similarity": 0.443,
+      "similarity": 0.438,
       "top_cards": [
         {
           "name": "Abjure",
@@ -1110,162 +1168,112 @@
       ]
     },
     {
-      "decklist_id": 2277,
-      "player": "RNicoF",
+      "decklist_id": 4082,
+      "player": "Hansuccio",
       "tournament": "Pauper Challenge 32",
-      "date": "2026-09-24",
-      "nearest_archetype": "Caw-Gates",
-      "similarity": 0.4392,
-      "top_cards": [
-        {
-          "name": "Cleansing Wildfire",
-          "quantity": 4
-        },
-        {
-          "name": "Dust to Dust",
-          "quantity": 4
-        },
-        {
-          "name": "Lightning Bolt",
-          "quantity": 4
-        },
-        {
-          "name": "Malevolent Rumble",
-          "quantity": 4
-        },
-        {
-          "name": "Pursue the Past",
-          "quantity": 4
-        },
-        {
-          "name": "Pyroblast",
-          "quantity": 4
-        },
-        {
-          "name": "Ragged Short Spear",
-          "quantity": 4
-        },
-        {
-          "name": "Rustvale Bridge",
-          "quantity": 4
-        },
-        {
-          "name": "Sheltering Landscape",
-          "quantity": 4
-        },
-        {
-          "name": "Slagwoods Bridge",
-          "quantity": 4
-        }
-      ]
-    },
-    {
-      "decklist_id": 2393,
-      "player": "Raptor56",
-      "tournament": "Pauper League",
-      "date": "2026-09-25",
-      "nearest_archetype": "Mono-Blue Flicker",
-      "similarity": 0.4313,
+      "date": "2026-10-25",
+      "nearest_archetype": "Affinity",
+      "similarity": 0.4293,
       "top_cards": [
         {
           "name": "Baleful Strix",
           "quantity": 4
         },
         {
-          "name": "Foreboding Landscape",
+          "name": "Candy Trail",
           "quantity": 4
         },
         {
-          "name": "Mulldrifter",
+          "name": "Dream Stalker",
           "quantity": 4
         },
         {
-          "name": "Nightscape Familiar",
+          "name": "Duress",
           "quantity": 4
         },
         {
-          "name": "Preordain",
+          "name": "Geistwave",
           "quantity": 4
         },
         {
-          "name": "Snap",
+          "name": "Hopeless Nightmare",
           "quantity": 4
         },
         {
-          "name": "Utopia Sprawl",
+          "name": "Mistvault Bridge",
           "quantity": 4
         },
         {
-          "name": "Archaeomancer",
-          "quantity": 3
+          "name": "Refurbished Familiar",
+          "quantity": 4
         },
         {
-          "name": "Compulsive Research",
-          "quantity": 3
+          "name": "Seat of the Synod",
+          "quantity": 4
         },
         {
-          "name": "Dimir Aqueduct",
-          "quantity": 3
+          "name": "Vault of Whispers",
+          "quantity": 4
         }
       ]
     },
     {
-      "decklist_id": 10673,
-      "player": "DavideR46",
-      "tournament": "Lega Pauper Genova, Winter Season Lunedi 16 Novembre Ore 20.30",
-      "date": "2026-11-16",
-      "nearest_archetype": "Mono-Red Snacker",
-      "similarity": 0.4209,
+      "decklist_id": 9860,
+      "player": "Wild98",
+      "tournament": "Lega Pauper Genova, Autumn Season Lunedi 2 Novembre Ore 20.30",
+      "date": "2026-11-02",
+      "nearest_archetype": "Rakdos Sacrifice",
+      "similarity": 0.4202,
       "top_cards": [
         {
-          "name": "Burst Lightning",
+          "name": "Cast Down",
           "quantity": 4
         },
         {
-          "name": "Forked Bolt",
+          "name": "Cauldron Familiar",
           "quantity": 4
         },
         {
-          "name": "Guttersnipe",
+          "name": "Demand Answers",
           "quantity": 4
         },
         {
-          "name": "Lightning Bolt",
+          "name": "Drossforge Bridge",
           "quantity": 4
         },
         {
-          "name": "Pyroblast",
+          "name": "Gixian Infiltrator",
           "quantity": 4
         },
         {
-          "name": "Skred",
+          "name": "Kitchen Imp",
           "quantity": 4
         },
         {
-          "name": "Smash to Dust",
-          "quantity": 3
+          "name": "Lembas",
+          "quantity": 4
         },
         {
-          "name": "Tormod's Crypt",
-          "quantity": 3
+          "name": "Melded Moxite",
+          "quantity": 4
         },
         {
-          "name": "End the Festivities",
-          "quantity": 2
+          "name": "Nihil Spellbomb",
+          "quantity": 4
         },
         {
-          "name": "Faithless Looting",
-          "quantity": 2
+          "name": "Nutrient Block",
+          "quantity": 4
         }
       ]
     },
     {
-      "decklist_id": 10955,
+      "decklist_id": 10815,
       "player": "cgnco",
       "tournament": "ATL Pauper League - EAV - Week 7",
       "date": "2026-11-26",
       "nearest_archetype": "Mono-Black Aristocrats",
-      "similarity": 0.4092,
+      "similarity": 0.4093,
       "top_cards": [
         {
           "name": "Bloodthrone Vampire",
@@ -1310,23 +1318,85 @@
       ]
     },
     {
-      "decklist_id": 15993,
-      "player": "Maarten Willigenburg",
-      "tournament": "WPC Autumn Ed. 2026",
-      "date": "2026-12-19",
-      "nearest_archetype": "Caw-Gates",
-      "similarity": 0.4034,
+      "decklist_id": 8595,
+      "player": "MicF25",
+      "tournament": "$1K Pauper - SCG CON Los Angeles - Sunday - 10:00 am",
+      "date": "2026-10-11",
+      "nearest_archetype": "Affinity",
+      "similarity": 0.4021,
       "top_cards": [
         {
-          "name": "Bitter Reunion",
+          "name": "Candy Trail",
           "quantity": 4
         },
         {
-          "name": "Cleansing Wildfire",
+          "name": "Cryogen Relic",
           "quantity": 4
         },
         {
-          "name": "Journey to Nowhere",
+          "name": "Dark Ritual",
+          "quantity": 4
+        },
+        {
+          "name": "Darkmoss Bridge",
+          "quantity": 4
+        },
+        {
+          "name": "Dream Stalker",
+          "quantity": 4
+        },
+        {
+          "name": "Fanatical Offering",
+          "quantity": 4
+        },
+        {
+          "name": "Grim Bauble",
+          "quantity": 4
+        },
+        {
+          "name": "Mistvault Bridge",
+          "quantity": 4
+        },
+        {
+          "name": "Refurbished Familiar",
+          "quantity": 4
+        },
+        {
+          "name": "Seat of the Synod",
+          "quantity": 4
+        }
+      ]
+    },
+    {
+      "decklist_id": 10063,
+      "player": "Tbren",
+      "tournament": "Upstate NY Pauper: Not Dead After All - A Consolation Event",
+      "date": "2026-11-07",
+      "nearest_archetype": "Golgari Lembas",
+      "similarity": 0.3878,
+      "top_cards": [
+        {
+          "name": "Bayou Groff",
+          "quantity": 4
+        },
+        {
+          "name": "Cast Down",
+          "quantity": 4
+        },
+        {
+          "name": "Eldrazi Repurposer",
+          "quantity": 4
+        },
+        {
+          "name": "Hamlet Glutton",
+          "quantity": 4
+        },
+        {
+          "name": "Ichor Wellspring",
+          "quantity": 4
+        },
+        {
+          "name": "Khalni Garden",
           "quantity": 4
         },
         {
@@ -1334,188 +1404,126 @@
           "quantity": 4
         },
         {
-          "name": "Midnight Guard",
+          "name": "Rancor",
           "quantity": 4
         },
         {
-          "name": "Presence of Gond",
-          "quantity": 4
-        },
-        {
-          "name": "Pursue the Past",
-          "quantity": 4
-        },
-        {
-          "name": "Rustvale Bridge",
-          "quantity": 4
-        },
-        {
-          "name": "Sheltering Landscape",
-          "quantity": 4
-        },
-        {
-          "name": "Slagwoods Bridge",
-          "quantity": 4
-        }
-      ]
-    },
-    {
-      "decklist_id": 147,
-      "player": "lukaserba",
-      "tournament": "Empanadillahumana's Friday Pauper League 07",
-      "date": "2026-09-18",
-      "nearest_archetype": "Caw-Gates",
-      "similarity": 0.3885,
-      "top_cards": [
-        {
-          "name": "Bitter Reunion",
-          "quantity": 4
-        },
-        {
-          "name": "Cleansing Wildfire",
-          "quantity": 4
-        },
-        {
-          "name": "Malevolent Rumble",
-          "quantity": 4
-        },
-        {
-          "name": "Midnight Guard",
-          "quantity": 4
-        },
-        {
-          "name": "Presence of Gond",
-          "quantity": 4
-        },
-        {
-          "name": "Prismatic Strands",
-          "quantity": 4
-        },
-        {
-          "name": "Pursue the Past",
-          "quantity": 4
-        },
-        {
-          "name": "Rustvale Bridge",
-          "quantity": 4
-        },
-        {
-          "name": "Sheltering Landscape",
-          "quantity": 4
-        },
-        {
-          "name": "Slagwoods Bridge",
-          "quantity": 4
-        }
-      ]
-    },
-    {
-      "decklist_id": 10429,
-      "player": "Polyp",
-      "tournament": "Black Sun Games Competitive Pauper Tournament",
-      "date": "2026-11-14",
-      "nearest_archetype": "Boros Snacker",
-      "similarity": 0.3793,
-      "top_cards": [
-        {
-          "name": "Cleansing Wildfire",
-          "quantity": 4
-        },
-        {
-          "name": "Ragged Short Spear",
-          "quantity": 4
-        },
-        {
-          "name": "Red Elemental Blast",
-          "quantity": 4
-        },
-        {
-          "name": "Rustvale Bridge",
-          "quantity": 4
-        },
-        {
-          "name": "Sneaky Snacker",
-          "quantity": 4
-        },
-        {
-          "name": "Stormshriek Feral // Flush Out",
-          "quantity": 4
-        },
-        {
-          "name": "Cast into the Fire",
+          "name": "Evil Presence",
           "quantity": 3
         },
         {
-          "name": "Darksteel Citadel",
-          "quantity": 3
-        },
-        {
-          "name": "God-Pharaoh's Faithful",
-          "quantity": 3
-        },
-        {
-          "name": "Lightning Bolt",
+          "name": "Feed the Clan",
           "quantity": 3
         }
       ]
     },
     {
-      "decklist_id": 11478,
-      "player": "Garrett Butler",
-      "tournament": "ATL Pauper League Season 5 - Week 11",
-      "date": "2026-09-16",
-      "nearest_archetype": "Izzet Terror",
-      "similarity": 0.3667,
+      "decklist_id": 15177,
+      "player": "Samo Umek",
+      "tournament": "Paupergeddon Winter 2026 @Eternal Weekend EU",
+      "date": "2026-12-04",
+      "nearest_archetype": "Green Ramp",
+      "similarity": 0.375,
       "top_cards": [
+        {
+          "name": "Annoyed Altisaur",
+          "quantity": 4
+        },
+        {
+          "name": "Arboreal Grazer",
+          "quantity": 4
+        },
+        {
+          "name": "Boarding Party",
+          "quantity": 4
+        },
+        {
+          "name": "Bountiful Landscape",
+          "quantity": 4
+        },
         {
           "name": "Brainstorm",
           "quantity": 4
         },
         {
-          "name": "Cyclops Superconductor",
+          "name": "Explore",
           "quantity": 4
         },
         {
-          "name": "Delver of Secrets // Insectile Aberration",
+          "name": "Izzet Boilerworks",
           "quantity": 4
         },
         {
-          "name": "Eroded Canyon",
+          "name": "Mulldrifter",
           "quantity": 4
         },
         {
-          "name": "Lightning Bolt",
+          "name": "Snap",
           "quantity": 4
         },
         {
-          "name": "Lórien Revealed",
+          "name": "Unholy Heat",
           "quantity": 4
-        },
-        {
-          "name": "Ponder",
-          "quantity": 4
-        },
-        {
-          "name": "Seize the Storm",
-          "quantity": 4
-        },
-        {
-          "name": "Breath Weapon",
-          "quantity": 3
-        },
-        {
-          "name": "Cleansing Wildfire",
-          "quantity": 3
         }
       ]
     },
     {
-      "decklist_id": 15907,
+      "decklist_id": 6778,
+      "player": "DevN2",
+      "tournament": "Pauper $1k @ Owl Central Games",
+      "date": "2026-09-19",
+      "nearest_archetype": "Simic Helix",
+      "similarity": 0.3657,
+      "top_cards": [
+        {
+          "name": "Abundant Growth",
+          "quantity": 4
+        },
+        {
+          "name": "Arbor Elf",
+          "quantity": 4
+        },
+        {
+          "name": "Blisterspit Gremlin",
+          "quantity": 4
+        },
+        {
+          "name": "Careful Cultivation",
+          "quantity": 4
+        },
+        {
+          "name": "Dispel",
+          "quantity": 4
+        },
+        {
+          "name": "Guac & Marshmallow Pizza",
+          "quantity": 4
+        },
+        {
+          "name": "Land Grant",
+          "quantity": 4
+        },
+        {
+          "name": "Manamorphose",
+          "quantity": 4
+        },
+        {
+          "name": "Nettle Sentinel",
+          "quantity": 4
+        },
+        {
+          "name": "Retraction Helix",
+          "quantity": 4
+        }
+      ]
+    },
+    {
+      "decklist_id": 15818,
       "player": "SkullFlight",
       "tournament": "Season 2 - Stage 2 (ADM)",
       "date": "2026-12-16",
       "nearest_archetype": "Mono-Red Snacker",
-      "similarity": 0.3591,
+      "similarity": 0.3588,
       "top_cards": [
         {
           "name": "Ancient Grudge",
@@ -1560,35 +1568,89 @@
       ]
     },
     {
-      "decklist_id": 11555,
-      "player": "Garrett Butler",
-      "tournament": "ATL Pauper League Season 5 - Last Chance Qualifier",
-      "date": "2026-09-23",
-      "nearest_archetype": "Izzet Terror",
-      "similarity": 0.3519,
+      "decklist_id": 15971,
+      "player": "PaoloA",
+      "tournament": "Pauper Focaccia Special Christmas Edition Domenica 20 Dicembre Ore 10.00",
+      "date": "2026-12-20",
+      "nearest_archetype": "Mono-Black Control",
+      "similarity": 0.3514,
       "top_cards": [
         {
-          "name": "Brainstorm",
+          "name": "Dark Ritual",
           "quantity": 4
         },
         {
-          "name": "Cyclops Superconductor",
+          "name": "Goldmire Bridge",
           "quantity": 4
         },
         {
-          "name": "Eroded Canyon",
+          "name": "Guardian of the Guildpact",
           "quantity": 4
         },
         {
-          "name": "Kiln Fiend",
+          "name": "Night's Whisper",
           "quantity": 4
         },
         {
-          "name": "Lightning Bolt",
+          "name": "Troll of Khazad-dûm",
           "quantity": 4
         },
         {
-          "name": "Lórien Revealed",
+          "name": "Crypt Rats",
+          "quantity": 3
+        },
+        {
+          "name": "Disenchant",
+          "quantity": 3
+        },
+        {
+          "name": "Pestilence",
+          "quantity": 3
+        },
+        {
+          "name": "Accursed Marauder",
+          "quantity": 2
+        },
+        {
+          "name": "Campfire",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "decklist_id": 7417,
+      "player": "DavideR46",
+      "tournament": "Lega Pauper Genova, Autumn Season Lunedi 28 Settembre Ore 20.30",
+      "date": "2026-09-28",
+      "nearest_archetype": "Mono-Blue Terror",
+      "similarity": 0.3323,
+      "top_cards": [
+        {
+          "name": "Blue Elemental Blast",
+          "quantity": 4
+        },
+        {
+          "name": "Counterspell",
+          "quantity": 4
+        },
+        {
+          "name": "Dream Twist",
+          "quantity": 4
+        },
+        {
+          "name": "Glistener Seer",
+          "quantity": 4
+        },
+        {
+          "name": "Jace's Phantasm",
+          "quantity": 4
+        },
+        {
+          "name": "Merfolk Secretkeeper // Venture Deeper",
+          "quantity": 4
+        },
+        {
+          "name": "Mind Sculpt",
           "quantity": 4
         },
         {
@@ -1596,11 +1658,157 @@
           "quantity": 4
         },
         {
-          "name": "Seize the Storm",
+          "name": "Tolarian Terror",
           "quantity": 4
         },
         {
-          "name": "Ancestral Anger",
+          "name": "Tome Scour",
+          "quantity": 4
+        }
+      ]
+    },
+    {
+      "decklist_id": 10158,
+      "player": "Damonte",
+      "tournament": "Torneo Martedì 10 novembre 2026",
+      "date": "2026-11-10",
+      "nearest_archetype": "Dimir Flicker",
+      "similarity": 0.3252,
+      "top_cards": [
+        {
+          "name": "Counterspell",
+          "quantity": 4
+        },
+        {
+          "name": "Ephemerate",
+          "quantity": 4
+        },
+        {
+          "name": "Forecasting Fortune Teller",
+          "quantity": 4
+        },
+        {
+          "name": "Halimar Excavator",
+          "quantity": 4
+        },
+        {
+          "name": "Kyoshi Warriors",
+          "quantity": 4
+        },
+        {
+          "name": "Ondu Cleric",
+          "quantity": 4
+        },
+        {
+          "name": "Path to Redemption",
+          "quantity": 4
+        },
+        {
+          "name": "Preordain",
+          "quantity": 4
+        },
+        {
+          "name": "Thraben Charm",
+          "quantity": 4
+        },
+        {
+          "name": "Dispel",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "decklist_id": 14530,
+      "player": "EdoC6",
+      "tournament": "Paupergeddon Winter 2026 @Eternal Weekend EU",
+      "date": "2026-12-04",
+      "nearest_archetype": "Rakdos Sacrifice",
+      "similarity": 0.3195,
+      "top_cards": [
+        {
+          "name": "Exhume",
+          "quantity": 4
+        },
+        {
+          "name": "Generous Ent",
+          "quantity": 4
+        },
+        {
+          "name": "Malevolent Rumble",
+          "quantity": 4
+        },
+        {
+          "name": "Masked Vandal",
+          "quantity": 4
+        },
+        {
+          "name": "Nihil Spellbomb",
+          "quantity": 4
+        },
+        {
+          "name": "Pattern Buffer Preservation",
+          "quantity": 4
+        },
+        {
+          "name": "Refurbished Familiar",
+          "quantity": 4
+        },
+        {
+          "name": "Rubblebelt Maverick",
+          "quantity": 4
+        },
+        {
+          "name": "Troll of Khazad-dûm",
+          "quantity": 4
+        },
+        {
+          "name": "Vault of Whispers",
+          "quantity": 4
+        }
+      ]
+    },
+    {
+      "decklist_id": 15964,
+      "player": "Sorre23",
+      "tournament": "Pauper Focaccia Special Christmas Edition Domenica 20 Dicembre Ore 10.00",
+      "date": "2026-12-20",
+      "nearest_archetype": "Green Ramp",
+      "similarity": 0.3091,
+      "top_cards": [
+        {
+          "name": "Abundant Growth",
+          "quantity": 4
+        },
+        {
+          "name": "Armadillo Cloak",
+          "quantity": 4
+        },
+        {
+          "name": "Jewel Thief",
+          "quantity": 4
+        },
+        {
+          "name": "Nylea's Presence",
+          "quantity": 4
+        },
+        {
+          "name": "Pyroblast",
+          "quantity": 4
+        },
+        {
+          "name": "Tribal Flames",
+          "quantity": 4
+        },
+        {
+          "name": "Wild Nacatl",
+          "quantity": 4
+        },
+        {
+          "name": "Writhing Chrysalis",
+          "quantity": 4
+        },
+        {
+          "name": "Aura Gnarlid",
           "quantity": 3
         },
         {
@@ -1610,212 +1818,12 @@
       ]
     },
     {
-      "decklist_id": 13925,
-      "player": "manohito",
-      "tournament": "Pauper Challenge 16",
-      "date": "2026-12-23",
-      "nearest_archetype": "Izzet Skred",
-      "similarity": 0.3343,
-      "top_cards": [
-        {
-          "name": "Esper Sojourners",
-          "quantity": 4
-        },
-        {
-          "name": "Fertile Ground",
-          "quantity": 4
-        },
-        {
-          "name": "Hydroblast",
-          "quantity": 4
-        },
-        {
-          "name": "Land Grant",
-          "quantity": 4
-        },
-        {
-          "name": "Lórien Revealed",
-          "quantity": 4
-        },
-        {
-          "name": "Make It So",
-          "quantity": 4
-        },
-        {
-          "name": "Preordain",
-          "quantity": 4
-        },
-        {
-          "name": "Pyroblast",
-          "quantity": 4
-        },
-        {
-          "name": "Tangled Islet",
-          "quantity": 4
-        },
-        {
-          "name": "Utopia Sprawl",
-          "quantity": 4
-        }
-      ]
-    },
-    {
-      "decklist_id": 16019,
-      "player": "RakiReborn",
-      "tournament": "WPC Autumn Ed. 2026",
-      "date": "2026-12-19",
-      "nearest_archetype": "Green Ramp",
-      "similarity": 0.3268,
-      "top_cards": [
-        {
-          "name": "Ancient Stirrings",
-          "quantity": 4
-        },
-        {
-          "name": "Brood Birthing",
-          "quantity": 4
-        },
-        {
-          "name": "Glimpse the Impossible",
-          "quantity": 4
-        },
-        {
-          "name": "Hand of Emrakul",
-          "quantity": 4
-        },
-        {
-          "name": "Malevolent Rumble",
-          "quantity": 4
-        },
-        {
-          "name": "Nest Invader",
-          "quantity": 4
-        },
-        {
-          "name": "Sheltering Landscape",
-          "quantity": 4
-        },
-        {
-          "name": "Universal Automaton",
-          "quantity": 4
-        },
-        {
-          "name": "Warped Tusker",
-          "quantity": 4
-        },
-        {
-          "name": "Writhing Chrysalis",
-          "quantity": 4
-        }
-      ]
-    },
-    {
-      "decklist_id": 1384,
-      "player": "mikamimtg",
-      "tournament": "Pauper Challenge 16",
-      "date": "2026-09-08",
-      "nearest_archetype": "Izzet Skred",
-      "similarity": 0.3214,
-      "top_cards": [
-        {
-          "name": "Farseek",
-          "quantity": 4
-        },
-        {
-          "name": "Lightning Bolt",
-          "quantity": 4
-        },
-        {
-          "name": "Tribal Flames",
-          "quantity": 4
-        },
-        {
-          "name": "Augur of Bolas",
-          "quantity": 3
-        },
-        {
-          "name": "Blue Elemental Blast",
-          "quantity": 3
-        },
-        {
-          "name": "Meria's Outrider",
-          "quantity": 3
-        },
-        {
-          "name": "Shadow Prophecy",
-          "quantity": 3
-        },
-        {
-          "name": "Weather the Storm",
-          "quantity": 3
-        },
-        {
-          "name": "Wooded Ridgeline",
-          "quantity": 3
-        },
-        {
-          "name": "Ardent Elementalist",
-          "quantity": 2
-        }
-      ]
-    },
-    {
-      "decklist_id": 14083,
-      "player": "MikeSapinighi",
-      "tournament": "1a tappa Winter Season LP VCO",
-      "date": "2026-12-01",
-      "nearest_archetype": "Mono-Blue Terror",
-      "similarity": 0.3089,
-      "top_cards": [
-        {
-          "name": "Slime Against Humanity",
-          "quantity": 16
-        },
-        {
-          "name": "Annul",
-          "quantity": 4
-        },
-        {
-          "name": "Brainstorm",
-          "quantity": 4
-        },
-        {
-          "name": "Deglamer",
-          "quantity": 4
-        },
-        {
-          "name": "Foresight",
-          "quantity": 4
-        },
-        {
-          "name": "Hydroblast",
-          "quantity": 4
-        },
-        {
-          "name": "Lórien Revealed",
-          "quantity": 4
-        },
-        {
-          "name": "Mental Note",
-          "quantity": 4
-        },
-        {
-          "name": "Ponder",
-          "quantity": 4
-        },
-        {
-          "name": "Ram Through",
-          "quantity": 4
-        }
-      ]
-    },
-    {
-      "decklist_id": 13756,
+      "decklist_id": 13616,
       "player": "Walker735",
       "tournament": "Pauper League",
       "date": "2026-12-19",
       "nearest_archetype": "Mono-Blue Flicker",
-      "similarity": 0.3007,
+      "similarity": 0.3011,
       "top_cards": [
         {
           "name": "Brainstorm",
@@ -1860,112 +1868,112 @@
       ]
     },
     {
-      "decklist_id": 9523,
-      "player": "Thyartismrdr",
-      "tournament": "$1K Pauper - SCG CON Hartford - Sunday - 9:30 am",
-      "date": "2026-10-25",
-      "nearest_archetype": "Izzet Skred",
-      "similarity": 0.2904,
+      "decklist_id": 15993,
+      "player": "DavideR46",
+      "tournament": "Pauper Focaccia Special Christmas Edition Domenica 20 Dicembre Ore 10.00",
+      "date": "2026-12-20",
+      "nearest_archetype": "Mono-Red Snacker",
+      "similarity": 0.2909,
       "top_cards": [
         {
-          "name": "Blue Elemental Blast",
+          "name": "Brazen Dwarf",
           "quantity": 4
         },
         {
-          "name": "Counterspell",
+          "name": "Faithless Looting",
           "quantity": 4
         },
         {
-          "name": "Idyllic Beachfront",
+          "name": "Lightning Bolt",
           "quantity": 4
         },
         {
-          "name": "Thraben Charm",
+          "name": "Pyroblast",
           "quantity": 4
         },
         {
-          "name": "Ardenvale Tactician // Dizzying Swoop",
+          "name": "Scorching Dragonfire",
+          "quantity": 4
+        },
+        {
+          "name": "Seven Dwarves",
+          "quantity": 4
+        },
+        {
+          "name": "Skred",
+          "quantity": 4
+        },
+        {
+          "name": "Smash to Smithereens",
+          "quantity": 4
+        },
+        {
+          "name": "Breath Weapon",
           "quantity": 3
         },
         {
-          "name": "Dirgur Island Dragon // Skimming Strike",
-          "quantity": 3
-        },
-        {
-          "name": "Lórien Revealed",
-          "quantity": 3
-        },
-        {
-          "name": "Merfolk Secretkeeper // Venture Deeper",
-          "quantity": 3
-        },
-        {
-          "name": "Queen of Ice // Rage of Winter",
-          "quantity": 3
-        },
-        {
-          "name": "Vantress Transmuter // Croaking Curse",
+          "name": "Dwarven Warriors",
           "quantity": 3
         }
       ]
     },
     {
-      "decklist_id": 8379,
-      "player": "celaya22",
-      "tournament": "$1K Pauper - SCG CON Los Angeles - Saturday - 10:00 am",
-      "date": "2026-10-10",
-      "nearest_archetype": "Golgari Lembas",
-      "similarity": 0.2833,
+      "decklist_id": 12389,
+      "player": "Andrew Bull",
+      "tournament": "IPT Kelpie Quaich 2026",
+      "date": "2026-11-07",
+      "nearest_archetype": "Izzet Terror",
+      "similarity": 0.2841,
       "top_cards": [
         {
-          "name": "Cast Down",
+          "name": "Accumulated Knowledge",
           "quantity": 4
         },
         {
-          "name": "Dark Ritual",
+          "name": "Boomerang",
           "quantity": 4
         },
         {
-          "name": "Dread Return",
+          "name": "Cleansing Wildfire",
           "quantity": 4
         },
         {
-          "name": "Fanatical Offering",
+          "name": "Guttersnipe",
           "quantity": 4
         },
         {
-          "name": "Malboro",
+          "name": "Kessig Flamebreather",
           "quantity": 4
         },
         {
-          "name": "Mirkwood Bats",
+          "name": "Lightning Bolt",
           "quantity": 4
         },
         {
-          "name": "Myr Servitor",
+          "name": "Molten Rain",
           "quantity": 4
         },
         {
-          "name": "Vampire's Kiss",
+          "name": "Murmuring Mystic",
           "quantity": 4
         },
         {
-          "name": "Vault of Whispers",
+          "name": "Stone Rain",
           "quantity": 4
         },
         {
-          "name": "Crypt Rats",
-          "quantity": 3
+          "name": "Thought Scour",
+          "quantity": 4
         }
       ]
     },
     {
-      "decklist_id": 11779,
+      "decklist_id": 11639,
       "player": "Noether",
       "tournament": "Brew Tournament",
       "date": "2026-10-03",
       "nearest_archetype": "Green Ramp",
-      "similarity": 0.2695,
+      "similarity": 0.2699,
       "top_cards": [
         {
           "name": "Ancient Stirrings",
@@ -2010,62 +2018,62 @@
       ]
     },
     {
-      "decklist_id": 8967,
-      "player": "razwastaken",
-      "tournament": "BRISTOL PAUPER LEAGUE: AUTUMN '26 - STAGE 8",
-      "date": "2026-10-15",
-      "nearest_archetype": "Golgari Lembas",
-      "similarity": 0.2614,
+      "decklist_id": 6346,
+      "player": "MichekRodrigues",
+      "tournament": "Super Pauper TnT (Tenda na Taverna)",
+      "date": "2026-09-12",
+      "nearest_archetype": "Mono-Black Control",
+      "similarity": 0.2638,
       "top_cards": [
         {
-          "name": "Ancient Stirrings",
+          "name": "Dark Ritual",
           "quantity": 4
         },
         {
-          "name": "Ashnod's Altar",
+          "name": "Dread Return",
           "quantity": 4
         },
         {
-          "name": "Cauldron Familiar",
+          "name": "Duress",
           "quantity": 4
         },
         {
-          "name": "Clockwork Fox",
+          "name": "Exhume",
           "quantity": 4
         },
         {
-          "name": "Golden Egg",
+          "name": "Faithless Looting",
           "quantity": 4
         },
         {
-          "name": "Lembas",
+          "name": "Lotus Petal",
           "quantity": 4
         },
         {
-          "name": "Malevolent Rumble",
+          "name": "Oliphaunt",
           "quantity": 4
         },
         {
-          "name": "Many Partings",
+          "name": "Red Elemental Blast",
           "quantity": 4
         },
         {
-          "name": "Midnight Tilling",
+          "name": "Simian Spirit Guide",
           "quantity": 4
         },
         {
-          "name": "Moment's Peace",
+          "name": "Stormshriek Feral // Flush Out",
           "quantity": 4
         }
       ]
     },
     {
-      "decklist_id": 7673,
+      "decklist_id": 7533,
       "player": "dansaaan",
       "tournament": "BRISTOL PAUPER LEAGUE: AUTUMN '26 - STAGE 6",
       "date": "2026-10-01",
       "nearest_archetype": "Green Ramp",
-      "similarity": 0.2486,
+      "similarity": 0.2487,
       "top_cards": [
         {
           "name": "Abundant Growth",
@@ -2110,10 +2118,10 @@
       ]
     },
     {
-      "decklist_id": 11503,
+      "decklist_id": 11149,
       "player": "Tyler Cook",
-      "tournament": "🧙🏿‍♀️🍰 POVO PAUPER LEAGUE 🍰🧙🏿‍♀️ 3/5",
-      "date": "2026-09-19",
+      "tournament": "🧙🏿‍♀️🍰 POVO PAUPER LEAGUE 🍰🧙🏿‍♀️",
+      "date": "2026-08-29",
       "nearest_archetype": "Mono-Green Elves",
       "similarity": 0.239,
       "top_cards": [
@@ -2160,62 +2168,62 @@
       ]
     },
     {
-      "decklist_id": 6955,
-      "player": "Jeroen",
-      "tournament": "WPC Summer Ed. 2026",
-      "date": "2026-09-19",
-      "nearest_archetype": "Mono-Blue Faeries",
-      "similarity": 0.2321,
+      "decklist_id": 15927,
+      "player": "Magnus24",
+      "tournament": "WPC Autumn Ed. 2026",
+      "date": "2026-12-19",
+      "nearest_archetype": "Green Ramp",
+      "similarity": 0.2343,
       "top_cards": [
         {
-          "name": "Counterspell",
+          "name": "Abundant Growth",
           "quantity": 4
         },
         {
-          "name": "Dauthi Horror",
+          "name": "Cast into the Fire",
           "quantity": 4
         },
         {
-          "name": "Looter il-Kor",
+          "name": "Elvish Visionary",
           "quantity": 4
         },
         {
-          "name": "Ninja of the Deep Hours",
+          "name": "Gene Pollinator",
           "quantity": 4
         },
         {
-          "name": "Preordain",
+          "name": "Hydroblast",
           "quantity": 4
         },
         {
-          "name": "Raven's Crime",
+          "name": "Keep Watch",
           "quantity": 4
         },
         {
-          "name": "Shadow Rift",
+          "name": "Khalni Garden",
           "quantity": 4
         },
         {
-          "name": "Tormented Soul",
+          "name": "Loam Dryad",
           "quantity": 4
         },
         {
-          "name": "Barren Moor",
-          "quantity": 3
+          "name": "Nest Invader",
+          "quantity": 4
         },
         {
-          "name": "Doom Blade",
-          "quantity": 3
+          "name": "Rites of Initiation",
+          "quantity": 4
         }
       ]
     },
     {
-      "decklist_id": 13531,
+      "decklist_id": 13391,
       "player": "RitualSinkhole",
       "tournament": "Pauper Challenge 32",
       "date": "2026-12-14",
       "nearest_archetype": "Simic Fog",
-      "similarity": 0.2224,
+      "similarity": 0.2228,
       "top_cards": [
         {
           "name": "Brainstorm",
@@ -2260,62 +2268,12 @@
       ]
     },
     {
-      "decklist_id": 13966,
-      "player": "Muka33",
-      "tournament": "Pauper Challenge 16",
-      "date": "2026-12-24",
-      "nearest_archetype": "Mono-Black Control",
-      "similarity": 0.2102,
-      "top_cards": [
-        {
-          "name": "Cast Down",
-          "quantity": 4
-        },
-        {
-          "name": "Dark Ritual",
-          "quantity": 4
-        },
-        {
-          "name": "Darkness",
-          "quantity": 4
-        },
-        {
-          "name": "Dauthi Slayer",
-          "quantity": 4
-        },
-        {
-          "name": "Death Stroke",
-          "quantity": 4
-        },
-        {
-          "name": "Sign in Blood",
-          "quantity": 4
-        },
-        {
-          "name": "Sinister Strength",
-          "quantity": 4
-        },
-        {
-          "name": "Tormented Soul",
-          "quantity": 4
-        },
-        {
-          "name": "Tyrant's Choice",
-          "quantity": 4
-        },
-        {
-          "name": "Unholy Strength",
-          "quantity": 4
-        }
-      ]
-    },
-    {
-      "decklist_id": 10083,
+      "decklist_id": 16175,
       "player": "zapyzapyzapy",
-      "tournament": "BRISTOL PAUPER LEAGUE: AUTUMN '26 - REBOUND",
-      "date": "2026-11-04",
-      "nearest_archetype": "Golgari Lembas",
-      "similarity": 0.203,
+      "tournament": "BRISTOL PAUPER LEAGUE: SPRING '27 - STAGE 3",
+      "date": "2026-12-22",
+      "nearest_archetype": "Tron",
+      "similarity": 0.2106,
       "top_cards": [
         {
           "name": "Ash Barrens",
@@ -2350,79 +2308,341 @@
           "quantity": 4
         },
         {
-          "name": "Not Dead After All",
-          "quantity": 4
-        },
-        {
           "name": "Unearth",
           "quantity": 4
-        }
-      ]
-    },
-    {
-      "decklist_id": 10959,
-      "player": "ChancellorOfTheRoss",
-      "tournament": "BPL BREW OFF: WINTER '26",
-      "date": "2026-11-26",
-      "nearest_archetype": "Mono-Black Aristocrats",
-      "similarity": 0.1941,
-      "top_cards": [
-        {
-          "name": "Blood Aspirant",
-          "quantity": 4
         },
         {
-          "name": "Corrupted Conviction",
-          "quantity": 4
-        },
-        {
-          "name": "Greedy Freebooter",
-          "quantity": 4
-        },
-        {
-          "name": "Impulsive Pilferer",
-          "quantity": 4
-        },
-        {
-          "name": "Jagged Barrens",
-          "quantity": 4
-        },
-        {
-          "name": "Marut",
-          "quantity": 4
-        },
-        {
-          "name": "Razortrap Gorge",
-          "quantity": 4
-        },
-        {
-          "name": "Shambling Ghast",
-          "quantity": 4
-        },
-        {
-          "name": "Village Rites",
-          "quantity": 4
-        },
-        {
-          "name": "Costly Plunder",
+          "name": "Not Dead After All",
           "quantity": 3
         }
       ]
     },
     {
-      "decklist_id": 6021,
-      "player": "fabe111",
-      "tournament": "Pauper Wednesday 2nd of September",
-      "date": "2026-09-02",
-      "nearest_archetype": "Mono-Black Control",
-      "similarity": 0.1765,
+      "decklist_id": 7490,
+      "player": "Matthias53",
+      "tournament": "Pauper Wednesday 30th of September",
+      "date": "2026-09-30",
+      "nearest_archetype": "White Weenie",
+      "similarity": 0.2045,
       "top_cards": [
+        {
+          "name": "Abjure",
+          "quantity": 4
+        },
+        {
+          "name": "Cryogen Relic",
+          "quantity": 4
+        },
+        {
+          "name": "Dream Stalker",
+          "quantity": 4
+        },
+        {
+          "name": "Flicker of Fate",
+          "quantity": 4
+        },
+        {
+          "name": "Journey to Nowhere",
+          "quantity": 4
+        },
+        {
+          "name": "Kor Skyfisher",
+          "quantity": 4
+        },
+        {
+          "name": "Omen of the Sea",
+          "quantity": 4
+        },
+        {
+          "name": "Seeker of the Way",
+          "quantity": 4
+        },
+        {
+          "name": "Spreading Seas",
+          "quantity": 4
+        },
+        {
+          "name": "Dust to Dust",
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "decklist_id": 7928,
+      "player": "Bourgeoise",
+      "tournament": "Curio Cavern Presents: Pauper Half K (.5k)",
+      "date": "2026-10-03",
+      "nearest_archetype": "Dimir Flicker",
+      "similarity": 0.1955,
+      "top_cards": [
+        {
+          "name": "Accursed Marauder",
+          "quantity": 4
+        },
+        {
+          "name": "Baleful Strix",
+          "quantity": 4
+        },
+        {
+          "name": "Coiling Oracle",
+          "quantity": 4
+        },
+        {
+          "name": "Evolution Witness",
+          "quantity": 4
+        },
+        {
+          "name": "Ferocity of the Hunt",
+          "quantity": 4
+        },
+        {
+          "name": "Foreboding Landscape",
+          "quantity": 4
+        },
+        {
+          "name": "Mulldrifter",
+          "quantity": 4
+        },
+        {
+          "name": "Nihil Spellbomb",
+          "quantity": 4
+        },
+        {
+          "name": "Rubblebelt Maverick",
+          "quantity": 4
+        },
+        {
+          "name": "Brindle Boar",
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "decklist_id": 7355,
+      "player": "emanueleciolli",
+      "tournament": "PORCHEDDON",
+      "date": "2026-09-27",
+      "nearest_archetype": "Grixis Affinity",
+      "similarity": 0.1797,
+      "top_cards": [
+        {
+          "name": "Drift of Phantasms",
+          "quantity": 4
+        },
+        {
+          "name": "Etherium Sculptor",
+          "quantity": 4
+        },
+        {
+          "name": "Great Furnace",
+          "quantity": 4
+        },
+        {
+          "name": "Impact Tremors",
+          "quantity": 4
+        },
+        {
+          "name": "Manamorphose",
+          "quantity": 4
+        },
+        {
+          "name": "Muddle the Mixture",
+          "quantity": 4
+        },
+        {
+          "name": "Myr Kinsmith",
+          "quantity": 4
+        },
+        {
+          "name": "Myr Retriever",
+          "quantity": 4
+        },
+        {
+          "name": "Perilous Research",
+          "quantity": 4
+        },
+        {
+          "name": "Seat of the Synod",
+          "quantity": 4
+        }
+      ]
+    },
+    {
+      "decklist_id": 11653,
+      "player": "Antoine LE DREFF",
+      "tournament": "Brew Tournament",
+      "date": "2026-10-03",
+      "nearest_archetype": "Jund Wildfire",
+      "similarity": 0.1673,
+      "top_cards": [
+        {
+          "name": "Adventuring Gear",
+          "quantity": 4
+        },
+        {
+          "name": "Akoum Hellhound",
+          "quantity": 4
+        },
+        {
+          "name": "Crop Rotation",
+          "quantity": 4
+        },
+        {
+          "name": "Escape Tunnel",
+          "quantity": 4
+        },
+        {
+          "name": "Plated Geopede",
+          "quantity": 4
+        },
+        {
+          "name": "Sheltering Landscape",
+          "quantity": 4
+        },
+        {
+          "name": "Twisted Landscape",
+          "quantity": 4
+        },
+        {
+          "name": "Writhing Chrysalis",
+          "quantity": 4
+        },
+        {
+          "name": "Apostle's Blessing",
+          "quantity": 3
+        },
+        {
+          "name": "Siege Smash",
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "decklist_id": 115,
+      "player": "Barradas",
+      "tournament": "Empanadillahumana's Friday Pauper League 07",
+      "date": "2026-09-18",
+      "nearest_archetype": "Mono-Blue Terror",
+      "similarity": 0.1391,
+      "top_cards": [
+        {
+          "name": "Slime Against Humanity",
+          "quantity": 24
+        },
+        {
+          "name": "Fallaji Archaeologist",
+          "quantity": 4
+        },
+        {
+          "name": "Malevolent Rumble",
+          "quantity": 4
+        },
+        {
+          "name": "Mental Note",
+          "quantity": 4
+        },
+        {
+          "name": "Thornwood Falls",
+          "quantity": 4
+        },
+        {
+          "name": "Thought Scour",
+          "quantity": 4
+        },
+        {
+          "name": "Blue Elemental Blast",
+          "quantity": 3
+        },
+        {
+          "name": "Deglamer",
+          "quantity": 3
+        },
+        {
+          "name": "Hydroblast",
+          "quantity": 3
+        },
+        {
+          "name": "Scattershot Archer",
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "decklist_id": 229,
+      "player": "Camilotti",
+      "tournament": "Pauper Royale 312 - Play Point",
+      "date": "2026-10-08",
+      "nearest_archetype": "Mono-Red Mogg Goblins",
+      "similarity": 0.1271,
+      "top_cards": [
+        {
+          "name": "Slime Against Humanity",
+          "quantity": 18
+        },
+        {
+          "name": "Arboreal Grazer",
+          "quantity": 4
+        },
+        {
+          "name": "Demand Answers",
+          "quantity": 4
+        },
+        {
+          "name": "Feed the Clan",
+          "quantity": 4
+        },
+        {
+          "name": "Fiery Cannonade",
+          "quantity": 4
+        },
+        {
+          "name": "Lightning Bolt",
+          "quantity": 4
+        },
+        {
+          "name": "Rugged Highlands",
+          "quantity": 4
+        },
+        {
+          "name": "Thrill of Possibility",
+          "quantity": 4
+        },
+        {
+          "name": "Tormod's Crypt",
+          "quantity": 4
+        },
+        {
+          "name": "Wrenn's Resolve",
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "decklist_id": 11141,
+      "player": "Eric Baker",
+      "tournament": "PAUPER | Paup Off for the Dual",
+      "date": "2026-08-29",
+      "nearest_archetype": "Mono-Black Control",
+      "similarity": 0.1084,
+      "top_cards": [
+        {
+          "name": "Alms of the Vein",
+          "quantity": 4
+        },
         {
           "name": "Black Mage's Rod",
           "quantity": 4
         },
         {
           "name": "Bump in the Night",
+          "quantity": 4
+        },
+        {
+          "name": "Contaminated Ground",
+          "quantity": 4
+        },
+        {
+          "name": "Cornered by Black Mages",
           "quantity": 4
         },
         {
@@ -2434,11 +2654,107 @@
           "quantity": 4
         },
         {
-          "name": "Sign in Blood",
+          "name": "Seething Landscape",
+          "quantity": 4
+        },
+        {
+          "name": "Snuff Out",
           "quantity": 4
         },
         {
           "name": "Soul Reap",
+          "quantity": 4
+        }
+      ]
+    },
+    {
+      "decklist_id": 10823,
+      "player": "lilah",
+      "tournament": "BPL BREW OFF: WINTER '26",
+      "date": "2026-11-26",
+      "nearest_archetype": "Mono-Green Slivers",
+      "similarity": 0.0833,
+      "top_cards": [
+        {
+          "name": "Cleaving Sliver",
+          "quantity": 4
+        },
+        {
+          "name": "Hands of Binding",
+          "quantity": 4
+        },
+        {
+          "name": "Shadow Sliver",
+          "quantity": 4
+        },
+        {
+          "name": "Striking Sliver",
+          "quantity": 4
+        },
+        {
+          "name": "Swiftwater Cliffs",
+          "quantity": 4
+        },
+        {
+          "name": "Dynacharge",
+          "quantity": 3
+        },
+        {
+          "name": "Frost Bite",
+          "quantity": 3
+        },
+        {
+          "name": "Heart Sliver",
+          "quantity": 3
+        },
+        {
+          "name": "Turn Aside",
+          "quantity": 3
+        },
+        {
+          "name": "Two-Headed Sliver",
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "decklist_id": 295,
+      "player": "Super_Pentelho",
+      "tournament": "Pauper Royale 314 - Play Point",
+      "date": "2026-10-22",
+      "nearest_archetype": "Mono-Black Aristocrats",
+      "similarity": 0.0638,
+      "top_cards": [
+        {
+          "name": "Changeling Outcast",
+          "quantity": 4
+        },
+        {
+          "name": "Geth's Verdict",
+          "quantity": 4
+        },
+        {
+          "name": "Morsel Theft",
+          "quantity": 4
+        },
+        {
+          "name": "Night Market Lookout",
+          "quantity": 4
+        },
+        {
+          "name": "Okiba Reckoner Raid // Nezumi Road Captain",
+          "quantity": 4
+        },
+        {
+          "name": "Prickly Boggart",
+          "quantity": 4
+        },
+        {
+          "name": "Soul Reap",
+          "quantity": 4
+        },
+        {
+          "name": "Sovereign's Bite",
           "quantity": 4
         },
         {
@@ -2448,314 +2764,6 @@
         {
           "name": "Vampire's Kiss",
           "quantity": 4
-        },
-        {
-          "name": "Alms of the Vein",
-          "quantity": 3
-        },
-        {
-          "name": "Arms of Hadar",
-          "quantity": 3
-        }
-      ]
-    },
-    {
-      "decklist_id": 6325,
-      "player": "danvit",
-      "tournament": "Lega Pauper Picena 3° tappa autunnale 2026",
-      "date": "2026-09-10",
-      "nearest_archetype": "Bogles",
-      "similarity": 0.167,
-      "top_cards": [
-        {
-          "name": "Dreamtail Heron",
-          "quantity": 4
-        },
-        {
-          "name": "Elven Farsight",
-          "quantity": 4
-        },
-        {
-          "name": "Essence Symbiote",
-          "quantity": 4
-        },
-        {
-          "name": "Migratory Greathorn",
-          "quantity": 4
-        },
-        {
-          "name": "Silhana Ledgewalker",
-          "quantity": 4
-        },
-        {
-          "name": "Slippery Bogle",
-          "quantity": 4
-        },
-        {
-          "name": "Tranquil Landscape",
-          "quantity": 4
-        },
-        {
-          "name": "Vulpikeet",
-          "quantity": 4
-        },
-        {
-          "name": "Winding Way",
-          "quantity": 4
-        },
-        {
-          "name": "Nyxborn Hydra",
-          "quantity": 2
-        }
-      ]
-    },
-    {
-      "decklist_id": 16058,
-      "player": "Dani578",
-      "tournament": "Pauper Focaccia Special Christmas Edition Domenica 20 Dicembre Ore 10.00",
-      "date": "2026-12-20",
-      "nearest_archetype": "Mono-Green Infect",
-      "similarity": 0.1381,
-      "top_cards": [
-        {
-          "name": "Bequeathal",
-          "quantity": 4
-        },
-        {
-          "name": "Cloakwood Swarmkeeper",
-          "quantity": 4
-        },
-        {
-          "name": "Fists of Ironwood",
-          "quantity": 4
-        },
-        {
-          "name": "Glimmer Bairn",
-          "quantity": 4
-        },
-        {
-          "name": "Khalni Garden",
-          "quantity": 4
-        },
-        {
-          "name": "Might of the Masses",
-          "quantity": 4
-        },
-        {
-          "name": "Saproling Migration",
-          "quantity": 4
-        },
-        {
-          "name": "Scatter the Seeds",
-          "quantity": 4
-        },
-        {
-          "name": "Sprout Swarm",
-          "quantity": 4
-        },
-        {
-          "name": "Echoing Courage",
-          "quantity": 3
-        }
-      ]
-    },
-    {
-      "decklist_id": 10479,
-      "player": "Tim Tim",
-      "tournament": "Lega Pauper Lipsia Season 3 Stage 6",
-      "date": "2026-11-14",
-      "nearest_archetype": "Green Ramp",
-      "similarity": 0.1234,
-      "top_cards": [
-        {
-          "name": "Slime Against Humanity",
-          "quantity": 22
-        },
-        {
-          "name": "Adventurer's Inn",
-          "quantity": 4
-        },
-        {
-          "name": "Malevolent Rumble",
-          "quantity": 4
-        },
-        {
-          "name": "Ram Through",
-          "quantity": 4
-        },
-        {
-          "name": "Satyr Wayfinder",
-          "quantity": 4
-        },
-        {
-          "name": "Town Greeter",
-          "quantity": 4
-        },
-        {
-          "name": "Bushwhack",
-          "quantity": 3
-        },
-        {
-          "name": "Gut Shot",
-          "quantity": 3
-        },
-        {
-          "name": "Relic of Progenitus",
-          "quantity": 3
-        },
-        {
-          "name": "Vines of Vastwood",
-          "quantity": 3
-        }
-      ]
-    },
-    {
-      "decklist_id": 12252,
-      "player": "Red Tyranno",
-      "tournament": "the300",
-      "date": "2026-10-04",
-      "nearest_archetype": "Mono-Red Snacker",
-      "similarity": 0.1077,
-      "top_cards": [
-        {
-          "name": "Corrupted Conviction",
-          "quantity": 4
-        },
-        {
-          "name": "Footlight Fiend",
-          "quantity": 4
-        },
-        {
-          "name": "Heartfire",
-          "quantity": 4
-        },
-        {
-          "name": "Jagged Barrens",
-          "quantity": 4
-        },
-        {
-          "name": "Lightning Bolt",
-          "quantity": 4
-        },
-        {
-          "name": "Serrated Scorpion",
-          "quantity": 4
-        },
-        {
-          "name": "Sign in Blood",
-          "quantity": 4
-        },
-        {
-          "name": "Torpid Moloch",
-          "quantity": 4
-        },
-        {
-          "name": "Demonic Gifts",
-          "quantity": 3
-        },
-        {
-          "name": "Infuriate",
-          "quantity": 3
-        }
-      ]
-    },
-    {
-      "decklist_id": 8837,
-      "player": "DavideR46",
-      "tournament": "Lega Pauper Genova, Autumn Season Lunedi 12 Ottobre Ore 20.30",
-      "date": "2026-10-12",
-      "nearest_archetype": "Mono-Green Elves",
-      "similarity": 0.0773,
-      "top_cards": [
-        {
-          "name": "Hare Apparent",
-          "quantity": 18
-        },
-        {
-          "name": "Charge",
-          "quantity": 4
-        },
-        {
-          "name": "Sunlance",
-          "quantity": 4
-        },
-        {
-          "name": "Winding Way",
-          "quantity": 4
-        },
-        {
-          "name": "Wrap in Vigor",
-          "quantity": 4
-        },
-        {
-          "name": "Eagles of the North",
-          "quantity": 3
-        },
-        {
-          "name": "Tormod's Crypt",
-          "quantity": 3
-        },
-        {
-          "name": "Circle of Protection: Red",
-          "quantity": 2
-        },
-        {
-          "name": "Echoing Courage",
-          "quantity": 2
-        },
-        {
-          "name": "Journey to Nowhere",
-          "quantity": 2
-        }
-      ]
-    },
-    {
-      "decklist_id": 10969,
-      "player": "Gareth_",
-      "tournament": "BPL BREW OFF: WINTER '26",
-      "date": "2026-11-26",
-      "nearest_archetype": "Mono-Green Infect",
-      "similarity": 0.0632,
-      "top_cards": [
-        {
-          "name": "Ashcoat Bear",
-          "quantity": 4
-        },
-        {
-          "name": "Little Bear",
-          "quantity": 4
-        },
-        {
-          "name": "Mother Bear",
-          "quantity": 4
-        },
-        {
-          "name": "Nettle Sentinel",
-          "quantity": 4
-        },
-        {
-          "name": "Renegade Freighter",
-          "quantity": 4
-        },
-        {
-          "name": "Adventurer's Airship",
-          "quantity": 3
-        },
-        {
-          "name": "Dathon and Picard at El-Adrel",
-          "quantity": 3
-        },
-        {
-          "name": "Drover Grizzly",
-          "quantity": 3
-        },
-        {
-          "name": "Vines of Vastwood",
-          "quantity": 3
-        },
-        {
-          "name": "Werebear",
-          "quantity": 3
         }
       ]
     }
