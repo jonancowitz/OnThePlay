@@ -181,8 +181,8 @@ export default function Overview({ data }: { data: View }) {
           title="Format staples"
           subtitle={
             priorKnown
-              ? 'Cards in at least 15% of stored lists in this window and in the prior window of the same length. Copy count is not the test: a common 1-of such as Bojuka Bog still counts. Pyroblast counts with Red Elemental Blast, and Hydroblast with Blue Elemental Blast. Click a card to see which decks play it.'
-              : 'Cards in at least 15% of stored lists in this window. The prior window is not in this export, so the long-run check is left blank. Copy count is not the test. Click a card to see which decks play it.'
+              ? 'In 15%+ of stored lists in both this and the prior window, at any copy count. Pyroblast/REB and Hydroblast/BEB are combined. Click a card to see which decks play it.'
+              : 'In 15%+ of stored lists in this window, at any copy count (prior window absent from export). Pyroblast/REB and Hydroblast/BEB are combined. Click a card for decks.'
           }
         >
           <FormatStaples census={data.block.card_census} names={names} images={images} timeWindow={data.preset} />
@@ -190,7 +190,7 @@ export default function Overview({ data }: { data: View }) {
         <Panel
           id="section-high-impact"
           title="High-impact cards"
-          subtitle="A card counts only when lists that are otherwise the same still win more with it than without it. Cards that travel together are scored as one package. Dual lands and ordinary cantrips are not credited on their own. Both sides need at least 40 games and 20 decks. These are associations from registered 75s, not proof that the card caused the result, and they are not split by matchup. Click a deck to open its flex-slot tables. The same small-sample and search filters as the chart apply."
+          subtitle="Cards (or packages) winning more in otherwise matching lists (40+ games, 20+ decks each side; duals/cantrips excluded). Registered-75 associations, not causation. Click a deck for flex slots."
         >
           <HighImpactCards rows={data.block.high_impact} archetypes={shown} images={images} />
         </Panel>
