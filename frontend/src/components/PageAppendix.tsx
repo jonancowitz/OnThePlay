@@ -28,6 +28,22 @@ function currentSectionId(sections: AppendixSection[]): string {
   return current
 }
 
+function rowPartnerIds(sections: AppendixSection[], targetId: string): Set<string> {
+  const active = new Set<string>([targetId])
+  const targetEl = document.getElementById(targetId)
+  if (!targetEl) return active
+  const targetTop = targetEl.getBoundingClientRect().top
+  for (const section of sections) {
+    if (section.id === targetId) continue
+    const el = document.getElementById(section.id)
+    if (!el) continue
+    if (Math.abs(el.getBoundingClientRect().top - targetTop) <= 8) {
+      active.add(section.id)
+    }
+  }
+  return active
+}
+
 export default function PageAppendix({
   sections,
   children,
@@ -37,6 +53,7 @@ export default function PageAppendix({
 }) {
   const sectionKey = useMemo(() => sections.map((s) => `${s.id}:${s.label}`).join('|'), [sections])
   const [activeId, setActiveId] = useState(sections[0]?.id ?? '')
+  const [activeIds, setActiveIds] = useState<Set<string>>(() => new Set(sections[0] ? [sections[0].id] : []))
   const [desktopSlot, setDesktopSlot] = useState<HTMLElement | null>(null)
   const jumpingTo = useRef<string | null>(null)
 
@@ -48,13 +65,16 @@ export default function PageAppendix({
     const update = () => {
       const next = currentSectionId(sections)
       if (jumpingTo.current) {
-        if (next === jumpingTo.current) jumpingTo.current = null
+        const partners = rowPartnerIds(sections, jumpingTo.current)
+        if (partners.has(next)) jumpingTo.current = null
         else {
           setActiveId(jumpingTo.current)
+          setActiveIds(partners)
           return
         }
       }
       setActiveId(next)
+      setActiveIds(rowPartnerIds(sections, next))
     }
     update()
     window.addEventListener('scroll', update, { passive: true })
@@ -70,6 +90,7 @@ export default function PageAppendix({
     if (!el) return
     jumpingTo.current = id
     setActiveId(id)
+    setActiveIds(rowPartnerIds(sections, id))
     el.scrollIntoView({ behavior: 'smooth', block: 'start' })
     window.setTimeout(() => {
       if (jumpingTo.current === id) jumpingTo.current = null
@@ -87,7 +108,7 @@ export default function PageAppendix({
         <p className="px-2 font-mono text-[10px] font-medium uppercase tracking-wider text-dim">On this page</p>
         <ul className="mt-1.5 flex flex-col gap-0.5">
           {sections.map((section) => {
-            const active = section.id === current?.id
+            const active = activeIds.has(section.id)
             return (
               <li key={section.id}>
                 <button

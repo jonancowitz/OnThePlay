@@ -55,17 +55,19 @@ export default function HighImpactCards({
   }
 
   return (
-    <div className="relative" data-testid="high-impact-cards">
-      <ScrollHint />
+    <div className="@container relative" data-testid="high-impact-cards">
+      <div className="@min-[580px]:hidden">
+        <ScrollHint />
+      </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-line text-left text-xs uppercase tracking-wider text-dim">
-              <th scope="col" className="min-w-40 px-3 py-2 font-medium">Card</th>
-              <th scope="col" className="px-3 py-2 font-medium">Deck</th>
-              <th scope="col" className="px-3 py-2 font-medium">Without</th>
-              <th scope="col" className="px-3 py-2 font-medium">With</th>
-              <th scope="col" className="px-3 py-2 font-medium">Gap</th>
+              <th scope="col" className="min-w-36 px-2 py-2 font-medium @min-[660px]:min-w-40 @min-[660px]:px-3">Card</th>
+              <th scope="col" className="px-2 py-2 font-medium @min-[660px]:px-3">Deck</th>
+              <th scope="col" className="px-2 py-2 font-medium @min-[660px]:px-3">Without</th>
+              <th scope="col" className="px-2 py-2 font-medium @min-[660px]:px-3">With</th>
+              <th scope="col" className="px-2 py-2 font-medium @min-[660px]:px-3">Gap</th>
             </tr>
           </thead>
           <tbody>
@@ -109,7 +111,7 @@ function ImpactRow({
   return (
     <tr className="border-b border-line/60">
       <td
-        className="min-w-40 cursor-default px-3 py-2 font-medium"
+        className="min-w-36 cursor-default px-2 py-2 font-medium @min-[660px]:min-w-40 @min-[660px]:px-3"
         data-testid="high-impact-card"
         onMouseEnter={(e) => onHover(row.card, e.clientX, e.clientY)}
         onMouseMove={(e) => onHover(row.card, e.clientX, e.clientY)}
@@ -122,20 +124,20 @@ function ImpactRow({
           </span>
         </CardNameArt>
       </td>
-      <td className="px-3 py-2">
+      <td className="px-2 py-2 @min-[660px]:px-3">
         <Link to={{ pathname: `/archetype/${row.archetypeId}`, search }} className="text-accent hover:underline">
           {row.archetypeName}
         </Link>
       </td>
-      <td className="whitespace-nowrap px-3 py-2 tabular-nums">
+      <td className="whitespace-nowrap px-2 py-2 tabular-nums @min-[660px]:px-3">
         {pct(row.withoutRate)}
-        <div className="text-[11px] text-dim">n={row.withoutN} · {row.withoutDecks} decks</div>
+        <div className="text-[10px] text-dim @min-[660px]:text-[11px]">n={row.withoutN} · {row.withoutDecks} decks</div>
       </td>
-      <td className="whitespace-nowrap px-3 py-2 tabular-nums">
+      <td className="whitespace-nowrap px-2 py-2 tabular-nums @min-[660px]:px-3">
         {pct(row.withRate)}
-        <div className="text-[11px] text-dim">n={row.withN} · {row.withDecks} decks</div>
+        <div className="text-[10px] text-dim @min-[660px]:text-[11px]">n={row.withN} · {row.withDecks} decks</div>
       </td>
-      <td className="whitespace-nowrap px-3 py-2 tabular-nums text-good">+{(row.gap * 100).toFixed(1)} pts</td>
+      <td className="whitespace-nowrap px-2 py-2 tabular-nums text-good @min-[660px]:px-3">+{(row.gap * 100).toFixed(1)} pts</td>
     </tr>
   )
 }

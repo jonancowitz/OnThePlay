@@ -172,24 +172,29 @@ export default function Overview({ data }: { data: View }) {
         )}
       </Panel>
       <OverviewTrends source={data.source} size={data.size} names={names} />
-      <Panel
-        id="section-staples"
-        title="Format staples"
-        subtitle={
-          priorKnown
-            ? 'Cards in at least 15% of stored lists in this window and in the prior window of the same length. Copy count is not the test: a common 1-of such as Bojuka Bog still counts. Pyroblast counts with Red Elemental Blast, and Hydroblast with Blue Elemental Blast. Click a card to see which decks play it.'
-            : 'Cards in at least 15% of stored lists in this window. The prior window is not in this export, so the long-run check is left blank. Copy count is not the test. Click a card to see which decks play it.'
-        }
+      <div
+        className="grid grid-cols-1 gap-3 min-[1440px]:grid-cols-[minmax(0,46fr)_minmax(0,54fr)] 2xl:grid-cols-2"
+        data-testid="card-tables-grid"
       >
-        <FormatStaples census={data.block.card_census} names={names} images={images} timeWindow={data.preset} />
-      </Panel>
-      <Panel
-        id="section-high-impact"
-        title="High-impact cards"
-        subtitle="A card counts only when lists that are otherwise the same still win more with it than without it. Cards that travel together are scored as one package. Dual lands and ordinary cantrips are not credited on their own. Both sides need at least 40 games and 20 decks. These are associations from registered 75s, not proof that the card caused the result, and they are not split by matchup. Click a deck to open its flex-slot tables. The same small-sample and search filters as the chart apply."
-      >
-        <HighImpactCards rows={data.block.high_impact} archetypes={shown} images={images} />
-      </Panel>
+        <Panel
+          id="section-staples"
+          title="Format staples"
+          subtitle={
+            priorKnown
+              ? 'Cards in at least 15% of stored lists in this window and in the prior window of the same length. Copy count is not the test: a common 1-of such as Bojuka Bog still counts. Pyroblast counts with Red Elemental Blast, and Hydroblast with Blue Elemental Blast. Click a card to see which decks play it.'
+              : 'Cards in at least 15% of stored lists in this window. The prior window is not in this export, so the long-run check is left blank. Copy count is not the test. Click a card to see which decks play it.'
+          }
+        >
+          <FormatStaples census={data.block.card_census} names={names} images={images} timeWindow={data.preset} />
+        </Panel>
+        <Panel
+          id="section-high-impact"
+          title="High-impact cards"
+          subtitle="A card counts only when lists that are otherwise the same still win more with it than without it. Cards that travel together are scored as one package. Dual lands and ordinary cantrips are not credited on their own. Both sides need at least 40 games and 20 decks. These are associations from registered 75s, not proof that the card caused the result, and they are not split by matchup. Click a deck to open its flex-slot tables. The same small-sample and search filters as the chart apply."
+        >
+          <HighImpactCards rows={data.block.high_impact} archetypes={shown} images={images} />
+        </Panel>
+      </div>
     </div>
     </PageAppendix>
   )

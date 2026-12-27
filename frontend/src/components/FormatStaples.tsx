@@ -112,7 +112,7 @@ export default function FormatStaples({
   }
 
   return (
-    <div className="relative" data-testid="format-staples">
+    <div className="@container relative" data-testid="format-staples">
       <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[11px] text-dim">
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block h-2 w-3 rounded-sm bg-accent" aria-hidden="true" />
@@ -205,7 +205,7 @@ function StapleRow({
     : `${row.card}: ${pct(row.play_rate)} in ${headers.current.toLowerCase()}`
 
   return (
-    <div className="grid grid-cols-1 items-center gap-x-3 gap-y-2 px-3 py-2 md:grid-cols-[minmax(11rem,18rem)_minmax(8rem,1fr)_auto]">
+    <div className="grid grid-cols-1 items-center gap-x-2.5 gap-y-2 px-2 py-2 @min-[420px]:grid-cols-[minmax(9.5rem,13.25rem)_minmax(4.5rem,1fr)_auto] @min-[660px]:grid-cols-[minmax(11rem,17.5rem)_minmax(6rem,1fr)_auto] @min-[660px]:gap-x-3 @min-[660px]:px-3 @min-[750px]:grid-cols-[minmax(11rem,18rem)_minmax(8rem,1fr)_auto]">
       <button
         type="button"
         onClick={() => {
@@ -247,19 +247,24 @@ function StapleRow({
           />
         )}
       </div>
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-sm tabular-nums md:justify-end">
-        <span data-testid="staple-rate">
-          {pct(row.play_rate)}
-          <span className="ml-1 text-[11px] text-dim">{row.decks} lists</span>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-sm tabular-nums @min-[420px]:grid @min-[420px]:grid-cols-[minmax(3.75rem,auto)_minmax(4.75rem,auto)] @min-[420px]:justify-items-end @min-[420px]:gap-x-2 @min-[420px]:gap-y-0.5 @min-[750px]:flex @min-[750px]:flex-wrap @min-[750px]:items-baseline @min-[750px]:justify-end @min-[750px]:gap-x-3">
+        <span data-testid="staple-rate" className="@min-[420px]:contents @min-[750px]:inline">
+          <span className="@min-[420px]:order-1 @min-[750px]:order-none">{pct(row.play_rate)}</span>
+          <span className="ml-1 text-[11px] text-dim @min-[420px]:order-3 @min-[420px]:ml-0 @min-[750px]:order-none @min-[750px]:ml-1">
+            {row.decks} lists
+          </span>
         </span>
         {delta === null ? (
-          <span className="text-dim" data-testid="staple-delta">–</span>
+          <span className="text-dim @min-[420px]:order-2 @min-[750px]:order-none" data-testid="staple-delta">–</span>
         ) : (
-          <span className={deltaClass(delta)} data-testid="staple-delta">
+          <span className={`${deltaClass(delta)} @min-[420px]:order-2 @min-[750px]:order-none`} data-testid="staple-delta">
             {formatDelta(delta)}
           </span>
         )}
-        <span className="text-dim" data-testid="staple-avg-copies">
+        <span
+          className="text-dim @min-[420px]:order-4 @min-[420px]:text-[11px] @min-[750px]:order-none @min-[750px]:text-sm"
+          data-testid="staple-avg-copies"
+        >
           <span className="mr-1 text-[11px] uppercase tracking-wider">avg</span>
           {row.avg_copies === null ? '–' : row.avg_copies.toFixed(2)}
         </span>
