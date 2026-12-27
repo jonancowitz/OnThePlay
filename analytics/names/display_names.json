@@ -1,26 +1,26 @@
 {
   "format": "pauper",
-  "generated_at": "2026-12-20T23:00:23+00:00",
-  "week": "2026-W51",
+  "generated_at": "2026-12-27T23:23:56+00:00",
+  "week": "2026-W52",
   "window": {
-    "since": "2026-10-22",
-    "until": "2026-12-20",
+    "since": "2026-10-29",
+    "until": "2026-12-27",
     "days": 60,
     "events": "all"
   },
   "min_votes": 3,
   "lead_weeks": 2,
   "stats": {
-    "melee_decks": 4129,
-    "unclassified_skipped": 161,
-    "titled": 3968,
-    "parsed": 3254,
-    "accepted": 2995,
-    "dropped_no_color": 254,
-    "parsed_free_form": 1136,
-    "dropped_color_only": 460,
-    "rejected_color_not_in_cluster": 120,
-    "rejected_family_not_in_cluster": 113,
+    "melee_decks": 3850,
+    "unclassified_skipped": 159,
+    "titled": 3691,
+    "parsed": 3018,
+    "accepted": 2782,
+    "dropped_color_only": 435,
+    "parsed_free_form": 1057,
+    "dropped_no_color": 238,
+    "rejected_color_not_in_cluster": 102,
+    "rejected_family_not_in_cluster": 108,
     "rejected_family_reserved": 26,
     "fetch_failed_total": 0
   },
@@ -31,49 +31,50 @@
       "label_source": "hardcoded",
       "leader": {
         "title": "Esper Affinity",
-        "decks": 128
+        "decks": 114
       },
       "history": {
         "2026-W47": "esper affinity",
         "2026-W48": "esper affinity",
-        "2026-W51": "esper affinity"
+        "2026-W51": "esper affinity",
+        "2026-W52": "esper affinity"
       },
       "candidates": [
         {
           "title": "Esper Affinity",
-          "decks": 128
+          "decks": 114
         },
         {
           "title": "Esper Glintblade",
-          "decks": 12
-        },
-        {
-          "title": "Esper Aggro",
           "decks": 10
         },
         {
-          "title": "Dimir Affinity",
+          "title": "Esper Aggro",
           "decks": 9
         },
         {
+          "title": "Dimir Affinity",
+          "decks": 6
+        },
+        {
           "title": "Azorius Affinity",
-          "decks": 5
+          "decks": 3
         }
       ],
       "cluster_colors": "WUB",
       "counts": {
-        "melee_decks": 245,
-        "titled": 245,
-        "parsed": 196,
-        "accepted": 188,
-        "dropped_color_only": 29,
-        "parsed_free_form": 34,
+        "melee_decks": 217,
+        "titled": 217,
+        "dropped_color_only": 28,
+        "parsed": 169,
+        "accepted": 161,
+        "parsed_free_form": 29,
         "dropped_no_color": 20,
         "rejected_family_not_in_cluster": 7,
         "rejected_color_not_in_cluster": 1
       },
       "warnings": {
-        "extra_color": 27
+        "extra_color": 19
       },
       "kept_previous": false
     },
@@ -85,37 +86,39 @@
       "history": {
         "2026-W47": null,
         "2026-W48": null,
-        "2026-W51": null
+        "2026-W51": null,
+        "2026-W52": null
       },
       "candidates": [],
       "cluster_colors": "WBR",
       "counts": {
-        "melee_decks": 12,
-        "titled": 12,
-        "dropped_color_only": 5,
-        "parsed": 7,
-        "rejected_family_not_in_cluster": 7
+        "melee_decks": 8,
+        "titled": 8,
+        "dropped_color_only": 3,
+        "parsed": 5,
+        "rejected_family_not_in_cluster": 5
       },
       "warnings": {},
       "kept_previous": false
     },
     "bogles": {
       "rule_name": "Bogles",
-      "display_label": "Bogles",
-      "label_source": "rule",
+      "display_label": "Selesnya Bogles",
+      "label_source": "melee",
       "leader": {
         "title": "Selesnya Bogles",
-        "decks": 67
+        "decks": 60
       },
       "history": {
         "2026-W47": "selesnya bogles",
         "2026-W48": "selesnya bogles",
-        "2026-W51": "selesnya bogles"
+        "2026-W51": "selesnya bogles",
+        "2026-W52": "selesnya bogles"
       },
       "candidates": [
         {
           "title": "Selesnya Bogles",
-          "decks": 67
+          "decks": 60
         },
         {
           "title": "Selesnya Bully",
@@ -124,13 +127,13 @@
       ],
       "cluster_colors": "WG",
       "counts": {
-        "melee_decks": 78,
-        "titled": 78,
-        "parsed": 70,
-        "accepted": 68,
-        "rejected_family_not_in_cluster": 2,
+        "melee_decks": 70,
+        "titled": 70,
+        "parsed": 62,
+        "accepted": 61,
         "dropped_color_only": 6,
         "parsed_free_form": 1,
+        "rejected_family_not_in_cluster": 1,
         "dropped_no_color": 2
       },
       "warnings": {},
@@ -142,35 +145,36 @@
       "label_source": "hardcoded",
       "leader": {
         "title": "Boros Inside Out Combo",
-        "decks": 23
+        "decks": 22
       },
       "history": {
         "2026-W47": "boros inside out combo",
         "2026-W48": "boros inside out combo",
-        "2026-W51": "boros inside out combo"
+        "2026-W51": "boros inside out combo",
+        "2026-W52": "boros inside out combo"
       },
       "candidates": [
         {
           "title": "Boros Inside Out Combo",
-          "decks": 23
+          "decks": 22
         },
         {
           "title": "Boros Tribe",
-          "decks": 11
+          "decks": 10
         }
       ],
       "cluster_colors": "WUBR",
       "counts": {
-        "melee_decks": 38,
-        "titled": 38,
-        "parsed": 34,
-        "parsed_free_form": 34,
-        "accepted": 34,
+        "melee_decks": 36,
+        "titled": 36,
+        "parsed": 32,
+        "parsed_free_form": 32,
+        "accepted": 32,
         "dropped_no_color": 2,
         "dropped_color_only": 2
       },
       "warnings": {
-        "extra_color": 34
+        "extra_color": 32
       },
       "kept_previous": false
     },
@@ -180,25 +184,26 @@
       "label_source": "hardcoded",
       "leader": {
         "title": "Mardu Moxite",
-        "decks": 44
+        "decks": 45
       },
       "history": {
         "2026-W47": "mardu metalcraft",
         "2026-W48": "mardu metalcraft",
-        "2026-W51": "mardu moxite"
+        "2026-W51": "mardu moxite",
+        "2026-W52": "mardu moxite"
       },
       "candidates": [
         {
           "title": "Mardu Moxite",
-          "decks": 44
+          "decks": 45
         },
         {
           "title": "Mardu Metalcraft",
-          "decks": 24
+          "decks": 23
         },
         {
           "title": "Boros Moxite",
-          "decks": 13
+          "decks": 14
         },
         {
           "title": "Mardu Bully",
@@ -211,38 +216,39 @@
       ],
       "cluster_colors": "WUBR",
       "counts": {
-        "melee_decks": 161,
-        "titled": 161,
-        "parsed": 124,
-        "parsed_free_form": 120,
-        "accepted": 120,
-        "dropped_color_only": 36,
+        "melee_decks": 164,
+        "titled": 164,
         "dropped_no_color": 1,
+        "dropped_color_only": 38,
+        "parsed": 125,
+        "parsed_free_form": 121,
+        "accepted": 121,
         "rejected_family_not_in_cluster": 3,
         "rejected_color_not_in_cluster": 1
       },
       "warnings": {
-        "extra_color": 123
+        "extra_color": 124
       },
       "kept_previous": false
     },
     "boros-synthesizer": {
       "rule_name": "Boros Synthesizer",
       "display_label": "Boros Synthesizer",
-      "label_source": "rule",
+      "label_source": "melee",
       "leader": {
         "title": "Boros Synthesizer",
-        "decks": 10
+        "decks": 6
       },
       "history": {
         "2026-W47": "boros synthesizer",
         "2026-W48": "boros synthesizer",
-        "2026-W51": "boros synthesizer"
+        "2026-W51": "boros synthesizer",
+        "2026-W52": "boros synthesizer"
       },
       "candidates": [
         {
           "title": "Boros Synthesizer",
-          "decks": 10
+          "decks": 6
         },
         {
           "title": "Mardu Synthesizer",
@@ -250,7 +256,7 @@
         },
         {
           "title": "Boros Robots",
-          "decks": 3
+          "decks": 2
         },
         {
           "title": "Boros Pinger Burn",
@@ -263,43 +269,40 @@
       ],
       "cluster_colors": "WBR",
       "counts": {
-        "melee_decks": 24,
-        "titled": 24,
-        "parsed": 22,
-        "accepted": 22,
-        "parsed_free_form": 7,
+        "melee_decks": 19,
+        "titled": 19,
+        "parsed": 17,
+        "parsed_free_form": 6,
+        "accepted": 17,
         "dropped_color_only": 2
       },
       "warnings": {
-        "extra_color": 17
+        "extra_color": 12
       },
       "kept_previous": false
     },
     "caw-gates": {
       "rule_name": "Caw-Gates",
-      "display_label": "Caw-Gates",
-      "label_source": "rule",
+      "display_label": "Azorius Cawgate",
+      "label_source": "melee",
       "leader": {
         "title": "Azorius Cawgate",
-        "decks": 10
+        "decks": 9
       },
       "history": {
         "2026-W47": "azorius cawgate",
         "2026-W48": "azorius cawgate",
-        "2026-W51": "azorius cawgate"
+        "2026-W51": "azorius cawgate",
+        "2026-W52": "azorius cawgate"
       },
       "candidates": [
         {
           "title": "Azorius Cawgate",
-          "decks": 10
+          "decks": 9
         },
         {
           "title": "Naya Gates",
           "decks": 4
-        },
-        {
-          "title": "Azorius Control",
-          "decks": 2
         },
         {
           "title": "Esper Cawgate",
@@ -308,40 +311,45 @@
         {
           "title": "Jeskai Cawgate",
           "decks": 1
+        },
+        {
+          "title": "Esper Gates Soup",
+          "decks": 1
         }
       ],
       "cluster_colors": "WUBRG",
       "counts": {
-        "melee_decks": 83,
-        "titled": 83,
-        "dropped_no_color": 53,
-        "parsed": 25,
-        "accepted": 25,
-        "parsed_free_form": 3,
-        "dropped_color_only": 5
+        "melee_decks": 77,
+        "titled": 77,
+        "parsed": 23,
+        "accepted": 23,
+        "dropped_no_color": 49,
+        "dropped_color_only": 5,
+        "parsed_free_form": 2
       },
       "warnings": {
-        "extra_color": 25
+        "extra_color": 23
       },
       "kept_previous": false
     },
     "dimir-control": {
       "rule_name": "Dimir Control",
       "display_label": "Dimir Control",
-      "label_source": "rule",
+      "label_source": "melee",
       "leader": {
         "title": "Dimir Control",
-        "decks": 137
+        "decks": 129
       },
       "history": {
         "2026-W47": "dimir control",
         "2026-W48": "dimir control",
-        "2026-W51": "dimir control"
+        "2026-W51": "dimir control",
+        "2026-W52": "dimir control"
       },
       "candidates": [
         {
           "title": "Dimir Control",
-          "decks": 137
+          "decks": 129
         },
         {
           "title": "Grixis Control",
@@ -362,37 +370,38 @@
       ],
       "cluster_colors": "UBR",
       "counts": {
-        "melee_decks": 186,
-        "titled": 186,
-        "parsed": 166,
-        "parsed_free_form": 154,
-        "accepted": 153,
-        "rejected_family_not_in_cluster": 11,
-        "dropped_color_only": 20,
-        "rejected_color_not_in_cluster": 2
+        "melee_decks": 179,
+        "titled": 179,
+        "parsed": 160,
+        "parsed_free_form": 146,
+        "accepted": 145,
+        "dropped_color_only": 19,
+        "rejected_color_not_in_cluster": 2,
+        "rejected_family_not_in_cluster": 13
       },
       "warnings": {
-        "extra_color": 158
+        "extra_color": 152
       },
       "kept_previous": false
     },
     "dimir-faeries": {
       "rule_name": "Dimir Faeries",
       "display_label": "Dimir Faeries",
-      "label_source": "rule",
+      "label_source": "melee",
       "leader": {
         "title": "Dimir Faeries",
-        "decks": 158
+        "decks": 159
       },
       "history": {
         "2026-W47": "dimir faeries",
         "2026-W48": "dimir faeries",
-        "2026-W51": "dimir faeries"
+        "2026-W51": "dimir faeries",
+        "2026-W52": "dimir faeries"
       },
       "candidates": [
         {
           "title": "Dimir Faeries",
-          "decks": 158
+          "decks": 159
         },
         {
           "title": "Dimir Control",
@@ -413,40 +422,41 @@
       ],
       "cluster_colors": "UBR",
       "counts": {
-        "melee_decks": 242,
-        "titled": 242,
-        "parsed": 208,
-        "accepted": 202,
-        "dropped_color_only": 34,
+        "melee_decks": 239,
+        "titled": 239,
+        "parsed": 209,
+        "accepted": 203,
         "parsed_free_form": 44,
+        "dropped_color_only": 30,
         "rejected_family_not_in_cluster": 6
       },
       "warnings": {
-        "extra_color": 208
+        "extra_color": 209
       },
       "kept_previous": false
     },
     "dimir-flicker": {
       "rule_name": "Dimir Flicker",
-      "display_label": "Dimir Flicker",
-      "label_source": "rule",
+      "display_label": "Esper Ephemerate",
+      "label_source": "melee",
       "leader": {
         "title": "Esper Ephemerate",
-        "decks": 15
+        "decks": 12
       },
       "history": {
         "2026-W47": "esper ephemerate",
         "2026-W48": "esper ephemerate",
-        "2026-W51": "esper ephemerate"
+        "2026-W51": "esper ephemerate",
+        "2026-W52": "esper ephemerate"
       },
       "candidates": [
         {
           "title": "Esper Ephemerate",
-          "decks": 15
+          "decks": 12
         },
         {
           "title": "Esper Control",
-          "decks": 2
+          "decks": 1
         },
         {
           "title": "Esper Metalcraft",
@@ -455,12 +465,12 @@
       ],
       "cluster_colors": "WUB",
       "counts": {
-        "melee_decks": 23,
-        "titled": 23,
-        "dropped_color_only": 4,
-        "parsed": 18,
-        "parsed_free_form": 3,
-        "accepted": 18,
+        "melee_decks": 18,
+        "titled": 18,
+        "parsed": 14,
+        "parsed_free_form": 2,
+        "accepted": 14,
+        "dropped_color_only": 3,
         "dropped_no_color": 1
       },
       "warnings": {},
@@ -474,53 +484,55 @@
       "history": {
         "2026-W47": "dimir terror",
         "2026-W48": "dimir terror",
-        "2026-W51": null
+        "2026-W51": null,
+        "2026-W52": null
       },
       "candidates": [
         {
           "title": "Dimir Terror",
-          "decks": 2
+          "decks": 1
         }
       ],
       "cluster_colors": "UB",
       "counts": {
-        "melee_decks": 2,
-        "titled": 2,
-        "parsed": 2,
-        "accepted": 2
+        "melee_decks": 1,
+        "titled": 1,
+        "parsed": 1,
+        "accepted": 1
       },
       "warnings": {},
       "kept_previous": false
     },
     "eldrazi-ramp": {
       "rule_name": "Eldrazi Ramp",
-      "display_label": "Eldrazi Ramp",
-      "label_source": "rule",
+      "display_label": "Gruul Ponza",
+      "label_source": "melee",
       "leader": {
         "title": "Gruul Ponza",
-        "decks": 24
+        "decks": 22
       },
       "history": {
         "2026-W47": "gruul ponza",
         "2026-W48": "gruul ponza",
-        "2026-W51": "gruul ponza"
+        "2026-W51": "gruul ponza",
+        "2026-W52": "gruul ponza"
       },
       "candidates": [
         {
           "title": "Gruul Ponza",
-          "decks": 24
+          "decks": 22
         },
         {
           "title": "Gruul Ramp",
-          "decks": 14
+          "decks": 13
         },
         {
           "title": "Gruul Monsters",
-          "decks": 8
+          "decks": 7
         },
         {
           "title": "Gruul Aggro",
-          "decks": 7
+          "decks": 6
         },
         {
           "title": "Gruul Stompy",
@@ -529,13 +541,13 @@
       ],
       "cluster_colors": "RG",
       "counts": {
-        "melee_decks": 69,
-        "titled": 69,
-        "parsed": 58,
-        "parsed_free_form": 58,
-        "accepted": 56,
-        "dropped_color_only": 11,
-        "rejected_color_not_in_cluster": 2
+        "melee_decks": 62,
+        "titled": 62,
+        "dropped_color_only": 10,
+        "parsed": 52,
+        "parsed_free_form": 52,
+        "accepted": 51,
+        "rejected_color_not_in_cluster": 1
       },
       "warnings": {},
       "kept_previous": false
@@ -545,49 +557,46 @@
       "display_label": "Dredge",
       "label_source": "hardcoded",
       "leader": {
-        "title": "Golgari Spy Combo",
-        "decks": 209
+        "title": "Jund Dredge",
+        "decks": 8
       },
       "history": {
         "2026-W47": "golgari spy combo",
         "2026-W48": "golgari spy combo",
-        "2026-W51": "golgari spy combo"
+        "2026-W51": "golgari spy combo",
+        "2026-W52": "jund dredge"
       },
       "candidates": [
         {
-          "title": "Golgari Spy Combo",
-          "decks": 209
+          "title": "Jund Dredge",
+          "decks": 8
         },
         {
-          "title": "Golgari Walls Combo",
-          "decks": 4
+          "title": "Mono-Red Dredge",
+          "decks": 2
+        },
+        {
+          "title": "Abzan Dredge",
+          "decks": 2
         },
         {
           "title": "Golgari Dredge",
-          "decks": 4
-        },
-        {
-          "title": "Golgari Hot Dogs",
-          "decks": 2
-        },
-        {
-          "title": "Golgari Reanimator",
           "decks": 2
         }
       ],
-      "cluster_colors": "BG",
+      "cluster_colors": "WBRG",
       "counts": {
-        "melee_decks": 283,
-        "titled": 283,
-        "parsed": 245,
-        "accepted": 224,
-        "parsed_free_form": 31,
-        "dropped_color_only": 28,
-        "rejected_color_not_in_cluster": 20,
-        "dropped_no_color": 10,
-        "rejected_family_not_in_cluster": 1
+        "melee_decks": 26,
+        "titled": 26,
+        "parsed": 17,
+        "parsed_free_form": 17,
+        "accepted": 14,
+        "dropped_no_color": 9,
+        "rejected_color_not_in_cluster": 3
       },
-      "warnings": {},
+      "warnings": {
+        "extra_color": 14
+      },
       "kept_previous": false
     },
     "golgari-lembas": {
@@ -596,21 +605,22 @@
       "label_source": "hardcoded",
       "leader": {
         "title": "Golgari Gardens",
-        "decks": 30
+        "decks": 29
       },
       "history": {
         "2026-W47": "golgari gardens",
         "2026-W48": "golgari gardens",
-        "2026-W51": "golgari gardens"
+        "2026-W51": "golgari gardens",
+        "2026-W52": "golgari gardens"
       },
       "candidates": [
         {
           "title": "Golgari Gardens",
-          "decks": 30
+          "decks": 29
         },
         {
           "title": "Golgari Pestilence",
-          "decks": 21
+          "decks": 19
         },
         {
           "title": "Golgari Control",
@@ -618,27 +628,75 @@
         },
         {
           "title": "Mono-Black Gardens",
-          "decks": 3
+          "decks": 4
         },
         {
           "title": "Mono-Black Control",
-          "decks": 2
+          "decks": 1
         }
       ],
       "cluster_colors": "BG",
       "counts": {
-        "melee_decks": 87,
-        "titled": 87,
-        "parsed": 73,
-        "parsed_free_form": 73,
-        "accepted": 67,
-        "rejected_color_not_in_cluster": 6,
+        "melee_decks": 82,
+        "titled": 82,
+        "parsed": 68,
+        "parsed_free_form": 68,
+        "accepted": 63,
         "dropped_color_only": 11,
+        "rejected_color_not_in_cluster": 5,
         "dropped_no_color": 3
       },
       "warnings": {
         "extra_color": 5
       },
+      "kept_previous": false
+    },
+    "golgari-spy-combo": {
+      "rule_name": "Golgari Spy Combo",
+      "display_label": "Golgari Spy Combo",
+      "label_source": "rule",
+      "leader": {
+        "title": "Golgari Spy Combo",
+        "decks": 202
+      },
+      "history": {
+        "2026-W52": "golgari spy combo"
+      },
+      "candidates": [
+        {
+          "title": "Golgari Spy Combo",
+          "decks": 202
+        },
+        {
+          "title": "Golgari Walls Combo",
+          "decks": 3
+        },
+        {
+          "title": "Golgari Reanimator",
+          "decks": 2
+        },
+        {
+          "title": "Golgari Hot Dogs",
+          "decks": 1
+        },
+        {
+          "title": "Golgari Aggro",
+          "decks": 1
+        }
+      ],
+      "cluster_colors": "BG",
+      "counts": {
+        "melee_decks": 247,
+        "titled": 247,
+        "parsed": 218,
+        "accepted": 212,
+        "dropped_color_only": 25,
+        "parsed_free_form": 11,
+        "dropped_no_color": 4,
+        "rejected_color_not_in_cluster": 5,
+        "rejected_family_not_in_cluster": 1
+      },
+      "warnings": {},
       "kept_previous": false
     },
     "green-ramp": {
@@ -652,7 +710,8 @@
       "history": {
         "2026-W47": "gruul ponza",
         "2026-W48": "gruul ponza",
-        "2026-W51": "gruul ponza"
+        "2026-W51": "gruul ponza",
+        "2026-W52": "gruul ponza"
       },
       "candidates": [
         {
@@ -664,25 +723,25 @@
           "decks": 3
         },
         {
-          "title": "Gruul Ramp",
-          "decks": 2
-        },
-        {
-          "title": "Gruul Pinger Burn",
-          "decks": 2
-        },
-        {
           "title": "Gruul Gardens",
+          "decks": 1
+        },
+        {
+          "title": "Gruul Ramp",
+          "decks": 1
+        },
+        {
+          "title": "Mono-Green Aggro",
           "decks": 1
         }
       ],
       "cluster_colors": "RG",
       "counts": {
-        "melee_decks": 26,
-        "titled": 26,
-        "parsed": 24,
-        "parsed_free_form": 23,
-        "accepted": 17,
+        "melee_decks": 24,
+        "titled": 24,
+        "parsed": 22,
+        "parsed_free_form": 21,
+        "accepted": 15,
         "rejected_color_not_in_cluster": 7,
         "dropped_color_only": 2
       },
@@ -697,29 +756,30 @@
       "label_source": "hardcoded",
       "leader": {
         "title": "Temur Tron",
-        "decks": 69
+        "decks": 64
       },
       "history": {
         "2026-W47": "temur monster tron",
         "2026-W48": "temur monster tron",
-        "2026-W51": "temur tron"
+        "2026-W51": "temur tron",
+        "2026-W52": "temur tron"
       },
       "candidates": [
         {
           "title": "Temur Tron",
-          "decks": 69
+          "decks": 64
         },
         {
           "title": "Temur Monster Tron",
-          "decks": 68
+          "decks": 61
         },
         {
           "title": "Gruul Tron",
-          "decks": 5
+          "decks": 4
         },
         {
           "title": "Gruul Monster Tron",
-          "decks": 4
+          "decks": 3
         },
         {
           "title": "Simic Monster Tron",
@@ -728,41 +788,42 @@
       ],
       "cluster_colors": "UBRG",
       "counts": {
-        "melee_decks": 235,
-        "titled": 235,
-        "parsed": 164,
-        "accepted": 160,
-        "dropped_no_color": 49,
-        "parsed_free_form": 9,
-        "dropped_color_only": 22,
-        "rejected_family_not_in_cluster": 4
+        "melee_decks": 208,
+        "titled": 208,
+        "dropped_no_color": 39,
+        "parsed": 148,
+        "accepted": 145,
+        "dropped_color_only": 21,
+        "parsed_free_form": 8,
+        "rejected_family_not_in_cluster": 3
       },
       "warnings": {
-        "extra_color": 164
+        "extra_color": 148
       },
       "kept_previous": false
     },
     "grixis-affinity": {
       "rule_name": "Grixis Affinity",
       "display_label": "Grixis Affinity",
-      "label_source": "rule",
+      "label_source": "melee",
       "leader": {
         "title": "Grixis Affinity",
-        "decks": 131
+        "decks": 123
       },
       "history": {
         "2026-W47": "grixis affinity",
         "2026-W48": "grixis affinity",
-        "2026-W51": "grixis affinity"
+        "2026-W51": "grixis affinity",
+        "2026-W52": "grixis affinity"
       },
       "candidates": [
         {
           "title": "Grixis Affinity",
-          "decks": 131
+          "decks": 123
         },
         {
           "title": "Grixis Aggro",
-          "decks": 7
+          "decks": 5
         },
         {
           "title": "Dimir Affinity",
@@ -773,19 +834,19 @@
           "decks": 2
         },
         {
-          "title": "Grixis Midrange",
+          "title": "Grixis Glitters",
           "decks": 1
         }
       ],
       "cluster_colors": "UBR",
       "counts": {
-        "melee_decks": 202,
-        "titled": 202,
-        "parsed": 151,
-        "accepted": 148,
-        "dropped_no_color": 30,
-        "parsed_free_form": 14,
+        "melee_decks": 188,
+        "titled": 188,
+        "parsed": 140,
+        "accepted": 137,
         "dropped_color_only": 21,
+        "parsed_free_form": 11,
+        "dropped_no_color": 27,
         "rejected_color_not_in_cluster": 3
       },
       "warnings": {
@@ -795,21 +856,22 @@
     },
     "gruul-storm": {
       "rule_name": "Gruul Storm",
-      "display_label": "Gruul Storm",
-      "label_source": "rule",
+      "display_label": "Gruul Ruby Storm",
+      "label_source": "melee",
       "leader": {
         "title": "Gruul Ruby Storm",
-        "decks": 96
+        "decks": 90
       },
       "history": {
         "2026-W47": "gruul ruby storm",
         "2026-W48": "gruul ruby storm",
-        "2026-W51": "gruul ruby storm"
+        "2026-W51": "gruul ruby storm",
+        "2026-W52": "gruul ruby storm"
       },
       "candidates": [
         {
           "title": "Gruul Ruby Storm",
-          "decks": 96
+          "decks": 90
         },
         {
           "title": "Ruby Storm",
@@ -830,22 +892,22 @@
       ],
       "cluster_colors": "BRG",
       "counts": {
-        "melee_decks": 112,
-        "titled": 112,
-        "parsed": 108,
-        "accepted": 108,
+        "melee_decks": 106,
+        "titled": 106,
+        "parsed": 102,
+        "accepted": 102,
         "dropped_color_only": 4,
         "parsed_free_form": 4
       },
       "warnings": {
-        "extra_color": 107
+        "extra_color": 101
       },
       "kept_previous": false
     },
     "izzet-skred": {
       "rule_name": "Izzet Skred",
       "display_label": "Izzet Skred",
-      "label_source": "rule",
+      "label_source": "melee",
       "leader": {
         "title": "Izzet Skred",
         "decks": 12
@@ -853,7 +915,8 @@
       "history": {
         "2026-W47": "jeskai ephemerate",
         "2026-W48": "jeskai ephemerate",
-        "2026-W51": "izzet skred"
+        "2026-W51": "izzet skred",
+        "2026-W52": "izzet skred"
       },
       "candidates": [
         {
@@ -866,7 +929,7 @@
         },
         {
           "title": "Jeskai Control",
-          "decks": 4
+          "decks": 3
         },
         {
           "title": "Izzet Tempo",
@@ -879,15 +942,15 @@
       ],
       "cluster_colors": "WUR",
       "counts": {
-        "melee_decks": 75,
-        "titled": 75,
-        "parsed": 69,
-        "rejected_family_not_in_cluster": 29,
-        "parsed_free_form": 22,
-        "accepted": 29,
-        "dropped_no_color": 2,
+        "melee_decks": 74,
+        "titled": 74,
+        "parsed": 66,
+        "parsed_free_form": 21,
+        "accepted": 28,
+        "rejected_family_not_in_cluster": 27,
+        "dropped_no_color": 3,
         "rejected_color_not_in_cluster": 11,
-        "dropped_color_only": 4
+        "dropped_color_only": 5
       },
       "warnings": {
         "extra_color": 27
@@ -896,28 +959,29 @@
     },
     "izzet-terror": {
       "rule_name": "Izzet Terror",
-      "display_label": "Izzet Terror",
-      "label_source": "rule",
+      "display_label": "Izzet Skred",
+      "label_source": "melee",
       "leader": {
         "title": "Izzet Skred",
-        "decks": 5
+        "decks": 4
       },
       "history": {
         "2026-W47": "izzet skred",
         "2026-W48": "izzet skred",
-        "2026-W51": "izzet skred"
+        "2026-W51": "izzet skred",
+        "2026-W52": "izzet skred"
       },
       "candidates": [
         {
           "title": "Izzet Skred",
-          "decks": 5
-        },
-        {
-          "title": "Temur Skred",
-          "decks": 2
+          "decks": 4
         },
         {
           "title": "Izzet Control",
+          "decks": 3
+        },
+        {
+          "title": "Temur Skred",
           "decks": 2
         },
         {
@@ -931,12 +995,13 @@
       ],
       "cluster_colors": "WURG",
       "counts": {
-        "melee_decks": 13,
-        "titled": 13,
+        "melee_decks": 14,
+        "titled": 14,
         "parsed": 13,
         "accepted": 12,
-        "parsed_free_form": 5,
-        "rejected_family_not_in_cluster": 1
+        "parsed_free_form": 6,
+        "rejected_family_not_in_cluster": 1,
+        "dropped_color_only": 1
       },
       "warnings": {
         "extra_color": 13
@@ -946,20 +1011,21 @@
     "jund-wildfire": {
       "rule_name": "Jund Wildfire",
       "display_label": "Jund Wildfire",
-      "label_source": "rule",
+      "label_source": "melee",
       "leader": {
         "title": "Jund Wildfire",
-        "decks": 47
+        "decks": 44
       },
       "history": {
         "2026-W47": "jund wildfire",
         "2026-W48": "jund wildfire",
-        "2026-W51": "jund wildfire"
+        "2026-W51": "jund wildfire",
+        "2026-W52": "jund wildfire"
       },
       "candidates": [
         {
           "title": "Jund Wildfire",
-          "decks": 47
+          "decks": 44
         },
         {
           "title": "Jund Midrange",
@@ -968,10 +1034,10 @@
       ],
       "cluster_colors": "BRG",
       "counts": {
-        "melee_decks": 60,
-        "titled": 60,
-        "parsed": 50,
-        "accepted": 50,
+        "melee_decks": 57,
+        "titled": 57,
+        "parsed": 47,
+        "accepted": 47,
         "dropped_color_only": 9,
         "dropped_no_color": 1,
         "parsed_free_form": 3
@@ -983,22 +1049,20 @@
       "rule_name": "Kiln Fiend",
       "display_label": "Kiln Fiend",
       "label_source": "rule",
-      "leader": {
-        "title": "Mono-Red Kiln Fiend",
-        "decks": 5
-      },
+      "leader": null,
       "history": {
         "2026-W47": "mono red kiln fiend",
         "2026-W48": "mono red kiln fiend",
-        "2026-W51": "mono red kiln fiend"
+        "2026-W51": "mono red kiln fiend",
+        "2026-W52": null
       },
       "candidates": [
         {
-          "title": "Mono-Red Kiln Fiend",
-          "decks": 5
+          "title": "Mono-Red Hot Dogs",
+          "decks": 4
         },
         {
-          "title": "Mono-Red Hot Dogs",
+          "title": "Mono-Red Kiln Fiend",
           "decks": 4
         },
         {
@@ -1008,12 +1072,12 @@
       ],
       "cluster_colors": "R",
       "counts": {
-        "melee_decks": 15,
-        "titled": 15,
-        "parsed": 13,
-        "parsed_free_form": 13,
-        "accepted": 10,
+        "melee_decks": 14,
+        "titled": 14,
         "dropped_color_only": 2,
+        "parsed": 12,
+        "parsed_free_form": 12,
+        "accepted": 9,
         "rejected_color_not_in_cluster": 3
       },
       "warnings": {},
@@ -1025,21 +1089,22 @@
       "label_source": "hardcoded",
       "leader": {
         "title": "Mono-Black Aggro",
-        "decks": 24
+        "decks": 19
       },
       "history": {
         "2026-W47": "mono black aggro",
         "2026-W48": "mono black aggro",
-        "2026-W51": "mono black aggro"
+        "2026-W51": "mono black aggro",
+        "2026-W52": "mono black aggro"
       },
       "candidates": [
         {
           "title": "Mono-Black Aggro",
-          "decks": 24
+          "decks": 19
         },
         {
           "title": "Mono-Black Aristocrats",
-          "decks": 7
+          "decks": 6
         },
         {
           "title": "Mono-Black Zombies",
@@ -1052,13 +1117,13 @@
       ],
       "cluster_colors": "B",
       "counts": {
-        "melee_decks": 51,
-        "titled": 51,
-        "parsed": 42,
-        "parsed_free_form": 42,
-        "accepted": 40,
+        "melee_decks": 46,
+        "titled": 46,
+        "parsed": 36,
+        "parsed_free_form": 36,
         "rejected_color_not_in_cluster": 2,
-        "dropped_color_only": 9
+        "dropped_color_only": 10,
+        "accepted": 34
       },
       "warnings": {},
       "kept_previous": false
@@ -1066,20 +1131,21 @@
     "mono-black-control": {
       "rule_name": "Mono-Black Control",
       "display_label": "Mono-Black Control",
-      "label_source": "rule",
+      "label_source": "melee",
       "leader": {
         "title": "Mono-Black Control",
-        "decks": 5
+        "decks": 4
       },
       "history": {
         "2026-W47": "mono black control",
         "2026-W48": "mono black control",
-        "2026-W51": "mono black control"
+        "2026-W51": "mono black control",
+        "2026-W52": "mono black control"
       },
       "candidates": [
         {
           "title": "Mono-Black Control",
-          "decks": 5
+          "decks": 4
         },
         {
           "title": "Mono-Black Midrange",
@@ -1096,13 +1162,13 @@
       ],
       "cluster_colors": "B",
       "counts": {
-        "melee_decks": 15,
-        "titled": 15,
-        "dropped_color_only": 4,
-        "parsed": 10,
-        "parsed_free_form": 10,
-        "accepted": 10,
-        "dropped_no_color": 1
+        "melee_decks": 13,
+        "titled": 13,
+        "dropped_color_only": 3,
+        "dropped_no_color": 1,
+        "parsed": 9,
+        "parsed_free_form": 9,
+        "accepted": 9
       },
       "warnings": {},
       "kept_previous": false
@@ -1110,27 +1176,28 @@
     "mono-blue-faeries": {
       "rule_name": "Mono-Blue Faeries",
       "display_label": "Mono-Blue Faeries",
-      "label_source": "rule",
+      "label_source": "melee",
       "leader": {
         "title": "Mono-Blue Faeries",
-        "decks": 44
+        "decks": 38
       },
       "history": {
         "2026-W47": "mono blue faeries",
         "2026-W48": "mono blue faeries",
-        "2026-W51": "mono blue faeries"
+        "2026-W51": "mono blue faeries",
+        "2026-W52": "mono blue faeries"
       },
       "candidates": [
         {
           "title": "Mono-Blue Faeries",
-          "decks": 44
-        },
-        {
-          "title": "Mono-Blue Aggro",
-          "decks": 4
+          "decks": 38
         },
         {
           "title": "Mono-Blue Control",
+          "decks": 3
+        },
+        {
+          "title": "Mono-Blue Aggro",
           "decks": 3
         },
         {
@@ -1140,12 +1207,12 @@
       ],
       "cluster_colors": "U",
       "counts": {
-        "melee_decks": 64,
-        "titled": 64,
-        "parsed": 53,
-        "accepted": 52,
-        "dropped_color_only": 11,
-        "parsed_free_form": 9,
+        "melee_decks": 52,
+        "titled": 52,
+        "parsed": 46,
+        "accepted": 45,
+        "dropped_color_only": 6,
+        "parsed_free_form": 8,
         "rejected_color_not_in_cluster": 1
       },
       "warnings": {},
@@ -1157,25 +1224,22 @@
       "label_source": "hardcoded",
       "leader": {
         "title": "Jeskai Ephemerate",
-        "decks": 6
+        "decks": 5
       },
       "history": {
         "2026-W47": "jeskai ephemerate",
         "2026-W48": "jeskai ephemerate",
-        "2026-W51": "jeskai ephemerate"
+        "2026-W51": "jeskai ephemerate",
+        "2026-W52": "jeskai ephemerate"
       },
       "candidates": [
         {
           "title": "Jeskai Ephemerate",
-          "decks": 6
+          "decks": 5
         },
         {
           "title": "Azorius Control",
           "decks": 3
-        },
-        {
-          "title": "Azorius Red Deck Wins",
-          "decks": 1
         },
         {
           "title": "Jeskai Control",
@@ -1188,42 +1252,43 @@
       ],
       "cluster_colors": "WUBR",
       "counts": {
-        "melee_decks": 55,
-        "titled": 55,
-        "parsed": 45,
-        "accepted": 12,
-        "rejected_family_not_in_cluster": 32,
-        "parsed_free_form": 6,
+        "melee_decks": 52,
+        "titled": 52,
         "dropped_color_only": 7,
+        "parsed": 42,
+        "parsed_free_form": 5,
+        "accepted": 10,
+        "rejected_family_not_in_cluster": 31,
         "rejected_color_not_in_cluster": 1,
         "dropped_no_color": 3
       },
       "warnings": {
-        "extra_color": 44
+        "extra_color": 41
       },
       "kept_previous": false
     },
     "mono-blue-terror": {
       "rule_name": "Mono-Blue Terror",
       "display_label": "Mono-Blue Terror",
-      "label_source": "rule",
+      "label_source": "melee",
       "leader": {
         "title": "Mono-Blue Terror",
-        "decks": 153
+        "decks": 145
       },
       "history": {
         "2026-W47": "mono blue terror",
         "2026-W48": "mono blue terror",
-        "2026-W51": "mono blue terror"
+        "2026-W51": "mono blue terror",
+        "2026-W52": "mono blue terror"
       },
       "candidates": [
         {
           "title": "Mono-Blue Terror",
-          "decks": 153
+          "decks": 145
         },
         {
           "title": "Mono-Blue Delver",
-          "decks": 48
+          "decks": 38
         },
         {
           "title": "Mono-Blue Tempo",
@@ -1240,11 +1305,11 @@
       ],
       "cluster_colors": "U",
       "counts": {
-        "melee_decks": 230,
-        "titled": 230,
-        "parsed": 211,
-        "parsed_free_form": 55,
-        "accepted": 208,
+        "melee_decks": 212,
+        "titled": 212,
+        "parsed": 193,
+        "parsed_free_form": 45,
+        "accepted": 190,
         "dropped_color_only": 19,
         "rejected_color_not_in_cluster": 3
       },
@@ -1254,36 +1319,37 @@
     "mono-green-elves": {
       "rule_name": "Mono-Green Elves",
       "display_label": "Mono-Green Elves",
-      "label_source": "rule",
+      "label_source": "melee",
       "leader": {
         "title": "Mono-Green Elves",
-        "decks": 148
+        "decks": 140
       },
       "history": {
         "2026-W47": "mono green elves",
         "2026-W48": "mono green elves",
-        "2026-W51": "mono green elves"
+        "2026-W51": "mono green elves",
+        "2026-W52": "mono green elves"
       },
       "candidates": [
         {
           "title": "Mono-Green Elves",
-          "decks": 148
+          "decks": 140
         },
         {
           "title": "Mono-Green Aggro",
-          "decks": 2
+          "decks": 3
         }
       ],
       "cluster_colors": "G",
       "counts": {
-        "melee_decks": 218,
-        "titled": 218,
-        "parsed": 173,
-        "accepted": 150,
+        "melee_decks": 207,
+        "titled": 207,
+        "parsed": 163,
+        "accepted": 143,
+        "rejected_color_not_in_cluster": 20,
         "dropped_no_color": 30,
-        "rejected_color_not_in_cluster": 23,
-        "dropped_color_only": 15,
-        "parsed_free_form": 8
+        "dropped_color_only": 14,
+        "parsed_free_form": 10
       },
       "warnings": {},
       "kept_previous": false
@@ -1291,20 +1357,21 @@
     "mono-green-infect": {
       "rule_name": "Mono-Green Infect",
       "display_label": "Mono-Green Infect",
-      "label_source": "rule",
+      "label_source": "melee",
       "leader": {
         "title": "Mono-Green Infect",
-        "decks": 6
+        "decks": 4
       },
       "history": {
         "2026-W47": "mono green infect",
         "2026-W48": "mono green infect",
-        "2026-W51": "mono green infect"
+        "2026-W51": "mono green infect",
+        "2026-W52": "mono green infect"
       },
       "candidates": [
         {
           "title": "Mono-Green Infect",
-          "decks": 6
+          "decks": 4
         },
         {
           "title": "Mono-Green Aggro",
@@ -1313,12 +1380,12 @@
       ],
       "cluster_colors": "G",
       "counts": {
-        "melee_decks": 11,
-        "titled": 11,
-        "parsed": 10,
-        "parsed_free_form": 10,
-        "rejected_color_not_in_cluster": 3,
-        "accepted": 7,
+        "melee_decks": 8,
+        "titled": 8,
+        "parsed": 7,
+        "parsed_free_form": 7,
+        "accepted": 5,
+        "rejected_color_not_in_cluster": 2,
         "dropped_color_only": 1
       },
       "warnings": {},
@@ -1332,7 +1399,8 @@
       "history": {
         "2026-W47": "naya slivers",
         "2026-W48": "naya slivers",
-        "2026-W51": null
+        "2026-W51": null,
+        "2026-W52": null
       },
       "candidates": [
         {
@@ -1344,7 +1412,7 @@
           "decks": 1
         }
       ],
-      "cluster_colors": "WURG",
+      "cluster_colors": "WRG",
       "counts": {
         "melee_decks": 5,
         "titled": 5,
@@ -1354,9 +1422,7 @@
         "dropped_color_only": 1,
         "dropped_no_color": 1
       },
-      "warnings": {
-        "extra_color": 3
-      },
+      "warnings": {},
       "kept_previous": false
     },
     "mono-red-goblins": {
@@ -1365,25 +1431,26 @@
       "label_source": "hardcoded",
       "leader": {
         "title": "Mono-Red Aggro",
-        "decks": 79
+        "decks": 76
       },
       "history": {
         "2026-W47": "mono red aggro",
         "2026-W48": "mono red aggro",
-        "2026-W51": "mono red aggro"
+        "2026-W51": "mono red aggro",
+        "2026-W52": "mono red aggro"
       },
       "candidates": [
         {
           "title": "Mono-Red Aggro",
-          "decks": 79
+          "decks": 76
         },
         {
           "title": "Mono-Red Deck Wins",
-          "decks": 61
+          "decks": 56
         },
         {
           "title": "Mono-Red Burn",
-          "decks": 14
+          "decks": 12
         },
         {
           "title": "Mono Red Rally",
@@ -1391,19 +1458,19 @@
         },
         {
           "title": "Mono-Red Synthesizer",
-          "decks": 7
+          "decks": 6
         }
       ],
       "cluster_colors": "R",
       "counts": {
-        "melee_decks": 210,
-        "titled": 210,
-        "parsed": 183,
-        "parsed_free_form": 163,
-        "accepted": 177,
-        "dropped_color_only": 26,
+        "melee_decks": 198,
+        "titled": 198,
+        "parsed": 172,
+        "accepted": 165,
+        "dropped_color_only": 25,
+        "parsed_free_form": 154,
         "dropped_no_color": 1,
-        "rejected_color_not_in_cluster": 3,
+        "rejected_color_not_in_cluster": 4,
         "rejected_family_not_in_cluster": 3
       },
       "warnings": {},
@@ -1417,20 +1484,21 @@
       "history": {
         "2026-W47": null,
         "2026-W48": null,
-        "2026-W51": null
+        "2026-W51": null,
+        "2026-W52": null
       },
       "candidates": [
         {
           "title": "Mono-Red Goblins",
-          "decks": 2
+          "decks": 1
         }
       ],
       "cluster_colors": "R",
       "counts": {
-        "melee_decks": 2,
-        "titled": 2,
-        "parsed": 2,
-        "accepted": 2
+        "melee_decks": 1,
+        "titled": 1,
+        "parsed": 1,
+        "accepted": 1
       },
       "warnings": {},
       "kept_previous": false
@@ -1441,76 +1509,78 @@
       "label_source": "hardcoded",
       "leader": {
         "title": "Mono-Red Madness Burn",
-        "decks": 190
+        "decks": 159
       },
       "history": {
         "2026-W47": "mono red madness burn",
         "2026-W48": "mono red madness burn",
-        "2026-W51": "mono red madness burn"
+        "2026-W51": "mono red madness burn",
+        "2026-W52": "mono red madness burn"
       },
       "candidates": [
         {
           "title": "Mono-Red Madness Burn",
-          "decks": 190
-        },
-        {
-          "title": "Mono-Red Madness",
-          "decks": 61
+          "decks": 159
         },
         {
           "title": "Mono-Red Burn",
           "decks": 60
         },
         {
+          "title": "Mono-Red Madness",
+          "decks": 56
+        },
+        {
           "title": "Rakdos Madness Burn",
-          "decks": 20
+          "decks": 21
         },
         {
           "title": "Rakdos Madness",
-          "decks": 19
+          "decks": 16
         }
       ],
       "cluster_colors": "UBR",
       "counts": {
-        "melee_decks": 446,
-        "titled": 446,
-        "parsed": 375,
-        "accepted": 370,
-        "dropped_color_only": 71,
-        "parsed_free_form": 79,
+        "melee_decks": 399,
+        "titled": 399,
+        "parsed": 335,
+        "accepted": 330,
+        "dropped_color_only": 64,
+        "parsed_free_form": 76,
         "rejected_family_not_in_cluster": 5
       },
       "warnings": {
-        "extra_color": 375
+        "extra_color": 334
       },
       "kept_previous": false
     },
     "mono-white-auras": {
       "rule_name": "Mono-White Auras",
-      "display_label": "Mono-White Auras",
-      "label_source": "rule",
+      "display_label": "Mono-White Heroic",
+      "label_source": "melee",
       "leader": {
         "title": "Mono-White Heroic",
-        "decks": 10
+        "decks": 9
       },
       "history": {
         "2026-W47": "mono white heroic",
         "2026-W48": "mono white heroic",
-        "2026-W51": "mono white heroic"
+        "2026-W51": "mono white heroic",
+        "2026-W52": "mono white heroic"
       },
       "candidates": [
         {
           "title": "Mono-White Heroic",
-          "decks": 10
+          "decks": 9
         }
       ],
       "cluster_colors": "W",
       "counts": {
-        "melee_decks": 10,
-        "titled": 10,
-        "parsed": 10,
-        "parsed_free_form": 10,
-        "accepted": 10
+        "melee_decks": 9,
+        "titled": 9,
+        "parsed": 9,
+        "parsed_free_form": 9,
+        "accepted": 9
       },
       "warnings": {},
       "kept_previous": false
@@ -1523,7 +1593,8 @@
       "history": {
         "2026-W47": null,
         "2026-W48": null,
-        "2026-W51": null
+        "2026-W51": null,
+        "2026-W52": null
       },
       "candidates": [],
       "cluster_colors": "",
@@ -1535,8 +1606,8 @@
     },
     "orzhov-hawks": {
       "rule_name": "Orzhov Hawks",
-      "display_label": "Orzhov Hawks",
-      "label_source": "rule",
+      "display_label": "Orzhov Glintblade",
+      "label_source": "melee",
       "leader": {
         "title": "Orzhov Glintblade",
         "decks": 19
@@ -1544,7 +1615,8 @@
       "history": {
         "2026-W47": "orzhov glintblade",
         "2026-W48": "orzhov glintblade",
-        "2026-W51": "orzhov glintblade"
+        "2026-W51": "orzhov glintblade",
+        "2026-W52": "orzhov glintblade"
       },
       "candidates": [
         {
@@ -1552,11 +1624,11 @@
           "decks": 19
         },
         {
-          "title": "Orzhov Blade",
-          "decks": 4
+          "title": "Orzhov Midrange",
+          "decks": 3
         },
         {
-          "title": "Orzhov Midrange",
+          "title": "Orzhov Blade",
           "decks": 3
         },
         {
@@ -1570,12 +1642,12 @@
       ],
       "cluster_colors": "WB",
       "counts": {
-        "melee_decks": 42,
-        "titled": 42,
-        "parsed": 37,
-        "parsed_free_form": 13,
-        "accepted": 28,
+        "melee_decks": 41,
+        "titled": 41,
+        "parsed": 36,
         "rejected_color_not_in_cluster": 8,
+        "parsed_free_form": 12,
+        "accepted": 27,
         "dropped_no_color": 1,
         "dropped_color_only": 4,
         "rejected_family_not_in_cluster": 1
@@ -1585,8 +1657,8 @@
     },
     "pentad-prism-storm": {
       "rule_name": "Pentad Prism Storm",
-      "display_label": "Pentad Prism Storm",
-      "label_source": "rule",
+      "display_label": "Sultai Poison Storm",
+      "label_source": "melee",
       "leader": {
         "title": "Sultai Poison Storm",
         "decks": 9
@@ -1594,7 +1666,8 @@
       "history": {
         "2026-W47": "sultai poison storm",
         "2026-W48": "sultai poison storm",
-        "2026-W51": "sultai poison storm"
+        "2026-W51": "sultai poison storm",
+        "2026-W52": "sultai poison storm"
       },
       "candidates": [
         {
@@ -1629,12 +1702,13 @@
       "history": {
         "2026-W47": "orzhov reanimator",
         "2026-W48": "orzhov reanimator",
-        "2026-W51": null
+        "2026-W51": null,
+        "2026-W52": null
       },
       "candidates": [
         {
           "title": "Orzhov Reanimator",
-          "decks": 2
+          "decks": 1
         },
         {
           "title": "Golgari Gardens",
@@ -1655,16 +1729,16 @@
       ],
       "cluster_colors": "WBG",
       "counts": {
-        "melee_decks": 13,
-        "titled": 13,
-        "parsed": 9,
-        "parsed_free_form": 9,
-        "accepted": 9,
+        "melee_decks": 12,
+        "titled": 12,
+        "parsed": 8,
+        "parsed_free_form": 8,
+        "accepted": 8,
         "dropped_color_only": 3,
         "dropped_no_color": 1
       },
       "warnings": {
-        "extra_color": 7
+        "extra_color": 6
       },
       "kept_previous": false
     },
@@ -1676,7 +1750,8 @@
       "history": {
         "2026-W47": null,
         "2026-W48": null,
-        "2026-W51": null
+        "2026-W51": null,
+        "2026-W52": null
       },
       "candidates": [
         {
@@ -1714,17 +1789,18 @@
       "label_source": "hardcoded",
       "leader": {
         "title": "Simic Turbofog",
-        "decks": 17
+        "decks": 16
       },
       "history": {
         "2026-W47": "simic turbofog",
         "2026-W48": "simic turbofog",
-        "2026-W51": "simic turbofog"
+        "2026-W51": "simic turbofog",
+        "2026-W52": "simic turbofog"
       },
       "candidates": [
         {
           "title": "Simic Turbofog",
-          "decks": 17
+          "decks": 16
         },
         {
           "title": "Sultai Turbofog",
@@ -1733,15 +1809,14 @@
       ],
       "cluster_colors": "UBG",
       "counts": {
-        "melee_decks": 37,
-        "titled": 37,
-        "dropped_no_color": 1,
-        "parsed": 32,
-        "accepted": 32,
+        "melee_decks": 35,
+        "titled": 35,
+        "parsed": 31,
+        "accepted": 31,
         "dropped_color_only": 4
       },
       "warnings": {
-        "extra_color": 17
+        "extra_color": 16
       },
       "kept_previous": false
     },
@@ -1753,7 +1828,8 @@
       "history": {
         "2026-W47": null,
         "2026-W48": null,
-        "2026-W51": null
+        "2026-W51": null,
+        "2026-W52": null
       },
       "candidates": [],
       "cluster_colors": "URG",
@@ -1767,21 +1843,22 @@
     },
     "simic-petitioners": {
       "rule_name": "Simic Petitioners",
-      "display_label": "Simic Petitioners",
-      "label_source": "rule",
+      "display_label": "Simic Persistent Petitioners",
+      "label_source": "melee",
       "leader": {
         "title": "Simic Persistent Petitioners",
-        "decks": 11
+        "decks": 10
       },
       "history": {
         "2026-W47": "simic persistent petitioners",
         "2026-W48": "simic persistent petitioners",
-        "2026-W51": "simic persistent petitioners"
+        "2026-W51": "simic persistent petitioners",
+        "2026-W52": "simic persistent petitioners"
       },
       "candidates": [
         {
           "title": "Simic Persistent Petitioners",
-          "decks": 11
+          "decks": 10
         },
         {
           "title": "Simic Heroic",
@@ -1790,10 +1867,10 @@
       ],
       "cluster_colors": "UG",
       "counts": {
-        "melee_decks": 19,
-        "titled": 19,
-        "parsed": 14,
-        "accepted": 12,
+        "melee_decks": 18,
+        "titled": 18,
+        "parsed": 13,
+        "accepted": 11,
         "dropped_color_only": 3,
         "dropped_no_color": 2,
         "rejected_color_not_in_cluster": 2,
@@ -1808,67 +1885,69 @@
       "label_source": "hardcoded",
       "leader": {
         "title": "Golgari Altar Tron",
-        "decks": 47
+        "decks": 41
       },
       "history": {
         "2026-W47": "golgari altar tron",
         "2026-W48": "golgari altar tron",
-        "2026-W51": "golgari altar tron"
+        "2026-W51": "golgari altar tron",
+        "2026-W52": "golgari altar tron"
       },
       "candidates": [
         {
           "title": "Golgari Altar Tron",
-          "decks": 47
+          "decks": 41
         },
         {
           "title": "Golgari Tron",
-          "decks": 7
+          "decks": 8
         },
         {
           "title": "Jund Tron",
           "decks": 2
         },
         {
-          "title": "Temur Tron",
+          "title": "Golgari Aggro",
           "decks": 1
         },
         {
-          "title": "Golgari Aggro",
+          "title": "Sultai Tron",
           "decks": 1
         }
       ],
       "cluster_colors": "WUBRG",
       "counts": {
-        "melee_decks": 100,
-        "titled": 100,
-        "dropped_no_color": 38,
-        "parsed": 59,
-        "accepted": 59,
+        "melee_decks": 92,
+        "titled": 92,
+        "dropped_no_color": 36,
+        "parsed": 53,
+        "accepted": 53,
         "parsed_free_form": 1,
         "dropped_color_only": 3
       },
       "warnings": {
-        "extra_color": 59
+        "extra_color": 53
       },
       "kept_previous": false
     },
     "white-leonardo": {
       "rule_name": "White Leonardo",
-      "display_label": "White Leonardo",
-      "label_source": "rule",
+      "display_label": "Mono-White Aggro",
+      "label_source": "melee",
       "leader": {
         "title": "Mono-White Aggro",
-        "decks": 29
+        "decks": 27
       },
       "history": {
         "2026-W47": "mono white aggro",
         "2026-W48": "mono white aggro",
-        "2026-W51": "mono white aggro"
+        "2026-W51": "mono white aggro",
+        "2026-W52": "mono white aggro"
       },
       "candidates": [
         {
           "title": "Mono-White Aggro",
-          "decks": 29
+          "decks": 27
         },
         {
           "title": "Mono White Clowns",
@@ -1879,60 +1958,61 @@
           "decks": 3
         },
         {
-          "title": "Mono-White Tempo",
+          "title": "Mono White Convoke",
           "decks": 1
         },
         {
-          "title": "Mono White Convoke",
+          "title": "Mono-White Battlebots",
           "decks": 1
         }
       ],
       "cluster_colors": "W",
       "counts": {
-        "melee_decks": 82,
-        "titled": 82,
-        "parsed": 78,
-        "parsed_free_form": 47,
-        "accepted": 41,
+        "melee_decks": 79,
+        "titled": 79,
+        "parsed": 75,
+        "parsed_free_form": 44,
+        "accepted": 38,
         "rejected_family_reserved": 26,
-        "dropped_color_only": 4,
-        "rejected_color_not_in_cluster": 11
+        "rejected_color_not_in_cluster": 11,
+        "dropped_color_only": 4
       },
       "warnings": {},
       "kept_previous": false
     },
     "white-weenie": {
       "rule_name": "White Weenie",
-      "display_label": "White Weenie",
-      "label_source": "rule",
+      "display_label": "Mono-White Weenie",
+      "label_source": "melee",
       "leader": {
         "title": "Mono-White Weenie",
-        "decks": 39
+        "decks": 38
       },
       "history": {
         "2026-W47": "mono white weenie",
         "2026-W48": "mono white weenie",
-        "2026-W51": "mono white weenie"
+        "2026-W51": "mono white weenie",
+        "2026-W52": "mono white weenie"
       },
       "candidates": [
         {
           "title": "Mono-White Weenie",
-          "decks": 39
+          "decks": 38
         },
         {
           "title": "Mono-White Aggro",
-          "decks": 8
+          "decks": 6
         }
       ],
       "cluster_colors": "W",
       "counts": {
-        "melee_decks": 67,
-        "titled": 67,
-        "parsed": 53,
-        "parsed_free_form": 13,
-        "rejected_color_not_in_cluster": 6,
-        "accepted": 47,
-        "dropped_color_only": 14
+        "melee_decks": 62,
+        "titled": 62,
+        "parsed": 49,
+        "accepted": 44,
+        "parsed_free_form": 10,
+        "dropped_color_only": 13,
+        "rejected_color_not_in_cluster": 5
       },
       "warnings": {},
       "kept_previous": false
