@@ -30,7 +30,7 @@ export default function Panel({ id, title, subtitle, exportName, repeatTitle = t
   }
 
   return (
-    <section id={id} className={`rounded-2xl border border-line bg-panel p-3${id ? ' scroll-mt-5' : ''}`}>
+    <section id={id} className={`min-w-0 rounded-2xl border border-line bg-panel p-3${id ? ' scroll-mt-5' : ''}`}>
       <div className="mb-2">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
           <h2 className="font-mono text-sm font-semibold uppercase leading-snug tracking-wide">{title}</h2>
